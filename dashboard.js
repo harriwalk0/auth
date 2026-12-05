@@ -2650,7 +2650,8 @@ std::thread([&]() {
                   ${UI_ICONS.copy}
                 </button>
               </div>
-              <div class="text-[10px] text-secondary mt-0.5 truncate max-w-[140px]">${lic.customer_name || lic.notes || ''}</div>
+              <div class="text-[10px] text-secondary mt-0.5 truncate max-w-[160px]">${escapeHtml(lic.customer_name || lic.notes || '')}</div>
+              ${lic.hwid ? `<div class="text-[9px] text-white/40 font-mono truncate max-w-[160px]" title="${escapeHtml(lic.hwid)}">HWID: ${escapeHtml(lic.hwid.slice(0, 14))}…</div>` : ''}
             </td>
             <td class="py-3 px-3">${statusBadge}</td>
             <td class="py-3 px-3 text-secondary">${lic.plan}</td>
@@ -2660,12 +2661,15 @@ std::thread([&]() {
             <td class="py-3 px-3 text-secondary text-[11px]">${lastActivation}</td>
             <td class="py-3 px-3 text-secondary text-[11px]">${lastSeen}</td>
             <td class="py-3 px-3 text-right">
-              <div class="inline-flex items-center gap-1.5">
+              <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
                 <button class="btn-extend-lic text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Extend">
                   Extend
                 </button>
                 <button class="btn-reset-device text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Reset HWID">
                   Reset HWID
+                </button>
+                <button class="btn-ban-lic-hwid text-[11px] px-2 py-1 rounded ${lic.hwid ? 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25' : 'opacity-30 cursor-not-allowed bg-white/[0.04] text-secondary'}" data-hwid="${escapeHtml(lic.hwid || '')}" data-key="${lic.key}" ${lic.hwid ? '' : 'disabled'} title="${lic.hwid ? 'Ban bound HWID' : 'No HWID bound'}">
+                  Ban HWID
                 </button>
                 <button class="btn-revoke-lic text-[11px] px-2 py-1 rounded ${isRevoked ? 'opacity-30 cursor-not-allowed' : 'bg-accent-crimson/15 text-accent-crimson hover:bg-accent-crimson/25'}" data-id="${lic.id}" data-key="${lic.key}" ${isRevoked ? 'disabled' : ''} title="Revoke license">
                   Revoke
@@ -2732,6 +2736,26 @@ std::thread([&]() {
           async () => {
             const res = await apiFetch(`/api/licenses/${licId}/reset-device`, { method: 'POST' });
             showToast(`HWID reset for ${key} (unbound: ${res.removedCount})`, 'info');
+            loadLicensesView();
+          }
+        );
+      });
+    });
+
+    document.querySelectorAll('.btn-ban-lic-hwid').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hwid = btn.getAttribute('data-hwid');
+        const key = btn.getAttribute('data-key');
+        if (!hwid) return;
+        showConfirmDialog(
+          `Ban HWID for ${key}?`,
+          `Blacklist hardware ID "${hwid}"? All future activations and logins from this PC will be blocked.`,
+          async () => {
+            await apiFetch('/api/blacklist', {
+              method: 'POST',
+              body: JSON.stringify({ type: 'hwid', value: hwid, reason: `Banned from license ${key}` })
+            });
+            showToast(`HWID ${hwid.slice(0, 12)}... blacklisted`, 'error');
             loadLicensesView();
           }
         );
@@ -3474,27 +3498,129 @@ std::thread([&]() {
           <table class="w-full text-left text-xs font-mono">
             <thead>
               <tr class="border-b border-white/10 text-secondary uppercase pb-2">
-                <th class="py-2.5">Customer</th>
-                <th class="py-2.5">Username / Contact</th>
-                <th class="py-2.5">Company</th>
-                <th class="py-2.5">Plan</th>
-                <th class="py-2.5">Registered</th>
+                <th class="py-2.5 px-2">Customer</th>
+                <th class="py-2.5 px-2">License Key</th>
+                <th class="py-2.5 px-2">HWID / IP</th>
+                <th class="py-2.5 px-2">Plan / Status</th>
+                <th class="py-2.5 px-2">Registered</th>
+                <th class="py-2.5 px-2 text-right">Dev Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/[0.04]">
-              ${customers.map(c => `
+              ${customers.map(c => {
+                const isRevoked = c.license_status === 'revoked';
+                const statusCls = isRevoked ? 'badge-revoked' : (c.license_status === 'expired' ? 'badge-expired' : 'badge-active');
+                return `
                 <tr>
-                  <td class="py-3 font-bold text-white">${c.name}</td>
-                  <td class="py-3 text-secondary">${c.username || c.company || '—'}</td>
-                  <td class="py-3 text-white/80">${c.company || '—'}</td>
-                  <td class="py-3"><span class="badge-status badge-active">${c.plan}</span></td>
-                  <td class="py-3 text-secondary">${new Date(c.created_at).toLocaleDateString()}</td>
+                  <td class="py-3 px-2">
+                    <div class="font-bold text-white">${escapeHtml(c.name || '—')}</div>
+                    <div class="text-[10px] text-secondary">${escapeHtml(c.company || 'LarpClient')}</div>
+                  </td>
+                  <td class="py-3 px-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-white/90">${escapeHtml(c.username || '—')}</span>
+                      ${c.username ? `<button class="btn-cust-copy text-secondary hover:text-white" data-copy="${escapeHtml(c.username)}" title="Copy key">${UI_ICONS.copy}</button>` : ''}
+                    </div>
+                  </td>
+                  <td class="py-3 px-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-secondary truncate max-w-[130px]" title="${escapeHtml(c.hwid || '')}">${c.hwid ? escapeHtml(c.hwid.slice(0, 14)) + '…' : 'Unbound'}</span>
+                      ${c.hwid ? `<button class="btn-cust-copy text-secondary hover:text-white" data-copy="${escapeHtml(c.hwid)}" title="Copy HWID">${UI_ICONS.copy}</button>` : ''}
+                    </div>
+                    ${c.last_ip ? `<div class="text-[10px] text-white/40">IP: ${escapeHtml(c.last_ip)}</div>` : ''}
+                  </td>
+                  <td class="py-3 px-2">
+                    <span class="badge-status ${statusCls}">${escapeHtml(c.plan || 'Standard')}</span>
+                    ${c.expires_at ? `<div class="text-[10px] text-secondary mt-0.5">Exp: ${new Date(c.expires_at).toLocaleDateString()}</div>` : ''}
+                  </td>
+                  <td class="py-3 px-2 text-secondary">
+                    <div>${new Date(c.created_at).toLocaleDateString()}</div>
+                    ${c.last_login_at ? `<div class="text-[10px] text-white/40">Seen: ${new Date(c.last_login_at).toLocaleDateString()}</div>` : ''}
+                  </td>
+                  <td class="py-3 px-2 text-right">
+                    <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                      ${c.license_id ? `
+                        <button class="btn-cust-extend text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${c.license_id}" data-key="${escapeHtml(c.username || '')}" title="Extend license">+30d</button>
+                        <button class="btn-cust-reset-hwid text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${c.license_id}" data-key="${escapeHtml(c.username || '')}" title="Reset HWID">Reset HWID</button>
+                      ` : ''}
+                      ${c.hwid ? `<button class="btn-cust-ban-hwid text-[11px] px-2 py-1 rounded bg-amber-500/15 text-amber-300 hover:bg-amber-500/25" data-hwid="${escapeHtml(c.hwid)}" data-name="${escapeHtml(c.name || '')}" title="Ban HWID">Ban HWID</button>` : ''}
+                      ${c.license_id ? `<button class="btn-cust-revoke text-[11px] px-2 py-1 rounded ${isRevoked ? 'opacity-30 cursor-not-allowed' : 'bg-accent-crimson/15 text-accent-crimson hover:bg-accent-crimson/25'}" data-id="${c.license_id}" data-key="${escapeHtml(c.username || '')}" ${isRevoked ? 'disabled' : ''} title="Revoke license">Revoke</button>` : ''}
+                      ${c.name ? `<button class="btn-cust-ban-user text-[11px] px-2 py-1 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/25" data-user="${escapeHtml(c.name)}" title="Ban username">Ban User</button>` : ''}
+                    </div>
+                  </td>
                 </tr>
-              `).join('')}
+              `;
+              }).join('')}
             </tbody>
           </table>
         </div>
       `;
+
+      container.querySelectorAll('.btn-cust-copy').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-copy');
+          navigator.clipboard.writeText(val).then(() => showToast(`Copied ${val.slice(0, 16)}`, 'info'));
+        });
+      });
+
+      container.querySelectorAll('.btn-cust-extend').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.extendTargetLicId = btn.getAttribute('data-id');
+          if (extendLicKeyTitle) extendLicKeyTitle.textContent = btn.getAttribute('data-key');
+          modalExtendLic?.classList.remove('hidden');
+        });
+      });
+
+      container.querySelectorAll('.btn-cust-reset-hwid').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const licId = btn.getAttribute('data-id');
+          const key = btn.getAttribute('data-key');
+          showConfirmDialog(`Reset HWID for ${key}?`, `Unbind hardware ID for "${key}"?`, async () => {
+            const r = await apiFetch(`/api/licenses/${licId}/reset-device`, { method: 'POST' });
+            showToast(`HWID reset (unbound: ${r.removedCount})`, 'info');
+            loadCustomersView();
+          });
+        });
+      });
+
+      container.querySelectorAll('.btn-cust-ban-hwid').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hwid = btn.getAttribute('data-hwid');
+          const name = btn.getAttribute('data-name');
+          showConfirmDialog(`Ban HWID for ${name}?`, `Blacklist HWID "${hwid}"?`, async () => {
+            await apiFetch('/api/blacklist', {
+              method: 'POST',
+              body: JSON.stringify({ type: 'hwid', value: hwid, reason: `Banned customer ${name}` })
+            });
+            showToast(`HWID blacklisted`, 'error');
+          });
+        });
+      });
+
+      container.querySelectorAll('.btn-cust-revoke').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const licId = btn.getAttribute('data-id');
+          const key = btn.getAttribute('data-key');
+          showConfirmDialog(`Revoke ${key}?`, `Revoke license "${key}"?`, async () => {
+            await apiFetch(`/api/licenses/${licId}/revoke`, { method: 'POST' });
+            showToast(`License ${key} revoked`, 'error');
+            loadCustomersView();
+          });
+        });
+      });
+
+      container.querySelectorAll('.btn-cust-ban-user').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uname = btn.getAttribute('data-user');
+          showConfirmDialog(`Ban user ${uname}?`, `Add username "${uname}" to the blacklist?`, async () => {
+            await apiFetch('/api/blacklist', {
+              method: 'POST',
+              body: JSON.stringify({ type: 'user', value: uname, reason: `Banned from Customers` })
+            });
+            showToast(`User ${uname} banned`, 'error');
+          });
+        });
+      });
     } catch (e) {
       container.innerHTML = `<div class="text-accent-crimson text-xs">Error loading customers</div>`;
     }

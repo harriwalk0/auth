@@ -2184,7 +2184,8 @@ const sqlOps = {
 
     const dataSql = `
       SELECT l.*, a.name as appName,
-        (SELECT COUNT(*) FROM devices d WHERE d.license_id = l.id) as devices_count
+        (SELECT COUNT(*) FROM devices d WHERE d.license_id = l.id) as devices_count,
+        (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id AND d.status = 'active' ORDER BY d.last_seen_at DESC LIMIT 1) as hwid
       FROM licenses l
       LEFT JOIN applications a ON l.app_id = a.id
       ${whereSql}
@@ -2976,6 +2977,12 @@ const sqlOps = {
         a.name as company,
         l.plan as plan,
         ca.created_at as created_at,
+        ca.license_id as license_id,
+        ca.hwid as hwid,
+        l.status as license_status,
+        l.expires_at as expires_at,
+        l.last_ip as last_ip,
+        ca.last_login_at as last_login_at,
         1 as active_licenses_count
       FROM client_accounts ca
       JOIN licenses l ON ca.license_id = l.id
