@@ -2668,9 +2668,9 @@ std::thread([&]() {
                 <button class="btn-reset-device text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Reset HWID">
                   Reset HWID
                 </button>
-                <button class="btn-ban-lic-hwid text-[11px] px-2 py-1 rounded ${lic.hwid ? 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25' : 'opacity-30 cursor-not-allowed bg-white/[0.04] text-secondary'}" data-hwid="${escapeHtml(lic.hwid || '')}" data-key="${lic.key}" ${lic.hwid ? '' : 'disabled'} title="${lic.hwid ? 'Ban bound HWID' : 'No HWID bound'}">
-                  Ban HWID
-                </button>
+                ${lic.hwid_ban_id
+                  ? `<button class="btn-unban-lic-hwid text-[11px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25" data-ban-id="${lic.hwid_ban_id}" data-hwid="${escapeHtml(lic.hwid || '')}" title="Unban bound HWID">Unban HWID</button>`
+                  : `<button class="btn-ban-lic-hwid text-[11px] px-2 py-1 rounded ${lic.hwid ? 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25' : 'opacity-30 cursor-not-allowed bg-white/[0.04] text-secondary'}" data-hwid="${escapeHtml(lic.hwid || '')}" data-key="${lic.key}" ${lic.hwid ? '' : 'disabled'} title="${lic.hwid ? 'Ban bound HWID' : 'No HWID bound'}">Ban HWID</button>`}
                 <button class="btn-revoke-lic text-[11px] px-2 py-1 rounded ${isRevoked ? 'opacity-30 cursor-not-allowed' : 'bg-accent-crimson/15 text-accent-crimson hover:bg-accent-crimson/25'}" data-id="${lic.id}" data-key="${lic.key}" ${isRevoked ? 'disabled' : ''} title="Revoke license">
                   Revoke
                 </button>
@@ -2736,6 +2736,23 @@ std::thread([&]() {
           async () => {
             const res = await apiFetch(`/api/licenses/${licId}/reset-device`, { method: 'POST' });
             showToast(`HWID reset for ${key} (unbound: ${res.removedCount})`, 'info');
+            loadLicensesView();
+          }
+        );
+      });
+    });
+
+    document.querySelectorAll('.btn-unban-lic-hwid').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const banId = btn.getAttribute('data-ban-id');
+        const hwid = btn.getAttribute('data-hwid');
+        if (!banId) return;
+        showConfirmDialog(
+          `Unban HWID?`,
+          `Remove "${hwid}" from the hardware blacklist?`,
+          async () => {
+            await apiFetch(`/api/blacklist/${banId}`, { method: 'DELETE' });
+            showToast(`HWID ${hwid.slice(0, 12)}... unbanned`, 'success');
             loadLicensesView();
           }
         );
@@ -3543,9 +3560,13 @@ std::thread([&]() {
                         <button class="btn-cust-extend text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${c.license_id}" data-key="${escapeHtml(c.username || '')}" title="Extend license">+30d</button>
                         <button class="btn-cust-reset-hwid text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${c.license_id}" data-key="${escapeHtml(c.username || '')}" title="Reset HWID">Reset HWID</button>
                       ` : ''}
-                      ${c.hwid ? `<button class="btn-cust-ban-hwid text-[11px] px-2 py-1 rounded bg-amber-500/15 text-amber-300 hover:bg-amber-500/25" data-hwid="${escapeHtml(c.hwid)}" data-name="${escapeHtml(c.name || '')}" title="Ban HWID">Ban HWID</button>` : ''}
+                      ${c.hwid ? (c.hwid_ban_id
+                        ? `<button class="btn-cust-unban-hwid text-[11px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25" data-ban-id="${c.hwid_ban_id}" data-name="${escapeHtml(c.name || '')}" title="Unban HWID">Unban HWID</button>`
+                        : `<button class="btn-cust-ban-hwid text-[11px] px-2 py-1 rounded bg-amber-500/15 text-amber-300 hover:bg-amber-500/25" data-hwid="${escapeHtml(c.hwid)}" data-name="${escapeHtml(c.name || '')}" title="Ban HWID">Ban HWID</button>`) : ''}
                       ${c.license_id ? `<button class="btn-cust-revoke text-[11px] px-2 py-1 rounded ${isRevoked ? 'opacity-30 cursor-not-allowed' : 'bg-accent-crimson/15 text-accent-crimson hover:bg-accent-crimson/25'}" data-id="${c.license_id}" data-key="${escapeHtml(c.username || '')}" ${isRevoked ? 'disabled' : ''} title="Revoke license">Revoke</button>` : ''}
-                      ${c.name ? `<button class="btn-cust-ban-user text-[11px] px-2 py-1 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/25" data-user="${escapeHtml(c.name)}" title="Ban username">Ban User</button>` : ''}
+                      ${c.name ? (c.user_ban_id
+                        ? `<button class="btn-cust-unban-user text-[11px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25" data-ban-id="${c.user_ban_id}" data-user="${escapeHtml(c.name)}" title="Unban username">Unban User</button>`
+                        : `<button class="btn-cust-ban-user text-[11px] px-2 py-1 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/25" data-user="${escapeHtml(c.name)}" title="Ban username">Ban User</button>`) : ''}
                     </div>
                   </td>
                 </tr>
@@ -3583,6 +3604,18 @@ std::thread([&]() {
         });
       });
 
+      container.querySelectorAll('.btn-cust-unban-hwid').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const banId = btn.getAttribute('data-ban-id');
+          const name = btn.getAttribute('data-name');
+          showConfirmDialog(`Unban HWID for ${name}?`, `Remove this HWID from the blacklist?`, async () => {
+            await apiFetch(`/api/blacklist/${banId}`, { method: 'DELETE' });
+            showToast(`HWID unbanned`, 'success');
+            loadCustomersView();
+          });
+        });
+      });
+
       container.querySelectorAll('.btn-cust-ban-hwid').forEach(btn => {
         btn.addEventListener('click', () => {
           const hwid = btn.getAttribute('data-hwid');
@@ -3593,6 +3626,7 @@ std::thread([&]() {
               body: JSON.stringify({ type: 'hwid', value: hwid, reason: `Banned customer ${name}` })
             });
             showToast(`HWID blacklisted`, 'error');
+            loadCustomersView();
           });
         });
       });
@@ -3609,6 +3643,18 @@ std::thread([&]() {
         });
       });
 
+      container.querySelectorAll('.btn-cust-unban-user').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const banId = btn.getAttribute('data-ban-id');
+          const uname = btn.getAttribute('data-user');
+          showConfirmDialog(`Unban user ${uname}?`, `Remove "${uname}" from the blacklist?`, async () => {
+            await apiFetch(`/api/blacklist/${banId}`, { method: 'DELETE' });
+            showToast(`User ${uname} unbanned`, 'success');
+            loadCustomersView();
+          });
+        });
+      });
+
       container.querySelectorAll('.btn-cust-ban-user').forEach(btn => {
         btn.addEventListener('click', () => {
           const uname = btn.getAttribute('data-user');
@@ -3618,6 +3664,7 @@ std::thread([&]() {
               body: JSON.stringify({ type: 'user', value: uname, reason: `Banned from Customers` })
             });
             showToast(`User ${uname} banned`, 'error');
+            loadCustomersView();
           });
         });
       });

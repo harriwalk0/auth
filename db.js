@@ -2185,7 +2185,8 @@ const sqlOps = {
     const dataSql = `
       SELECT l.*, a.name as appName,
         (SELECT COUNT(*) FROM devices d WHERE d.license_id = l.id) as devices_count,
-        (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id AND d.status = 'active' ORDER BY d.last_seen_at DESC LIMIT 1) as hwid
+        (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid,
+        (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) LIMIT 1) as hwid_ban_id
       FROM licenses l
       LEFT JOIN applications a ON l.app_id = a.id
       ${whereSql}
@@ -2983,6 +2984,8 @@ const sqlOps = {
         l.expires_at as expires_at,
         l.last_ip as last_ip,
         ca.last_login_at as last_login_at,
+        (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = ca.hwid LIMIT 1) as hwid_ban_id,
+        (SELECT b.id FROM blacklist b WHERE b.type = 'user' AND LOWER(b.value) = LOWER(ca.username) LIMIT 1) as user_ban_id,
         1 as active_licenses_count
       FROM client_accounts ca
       JOIN licenses l ON ca.license_id = l.id
