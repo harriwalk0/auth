@@ -251,7 +251,20 @@
     ['(список приложений)', '(app list)'],
     ['(управление вебхуками)', '(manage webhooks)'],
     ['(чтение вебхуков)', '(read webhooks)'],
-    ['0 — без ограничения кол-ва', '0 — unlimited']
+    ['0 — без ограничения кол-ва', '0 — unlimited'],
+    ['Массовая генерация лицензий', 'Bulk License Generation'],
+    ['Создание партии ключей для продажи на FunPay, Plati и выгрузки реселлерам', 'Generate a batch of license keys'],
+    ['Создать право доступа', 'Create Entitlement'],
+    ['Монетизация', 'Monetization'],
+    ['Мой Магазин (Боты)', 'My Shop (Bots)'],
+    ['Права доступа', 'Entitlements'],
+    ['Срок действия', 'Expiration'],
+    ['Лицензий', 'Licenses'],
+    ['Приложений', 'Applications'],
+    ['Устройств', 'Devices'],
+    ['Пользователей', 'Users'],
+    ['Сессий', 'Sessions'],
+    ['Событий', 'Events']
   ];
 
   // Whole-word Russian replacements (safe inside Cyrillic text).

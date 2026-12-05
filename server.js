@@ -371,7 +371,7 @@ function requireAuth(req, res, requiredScope = null) {
   const auth = getRequestAuth(req, clientIp);
 
   if (!auth) {
-    sendJson(res, 401, { error: 'Необходима авторизация' });
+    sendJson(res, 401, { error: 'Authorization required' });
     return null;
   }
 
@@ -882,7 +882,7 @@ const server = http.createServer(async (req, res) => {
           userAgent,
           metadata: { reason: 'invalid_credentials', identifier }
         });
-        return sendJson(res, 401, { error: 'Неверный логин или пароль' });
+        return sendJson(res, 401, { error: 'Invalid username or password' });
       }
 
       const remember = body.remember !== false;

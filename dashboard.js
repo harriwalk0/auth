@@ -176,10 +176,10 @@ function initDashboardApp() {
     } catch (networkErr) {
       console.warn(`Network/Server connection error on [${endpoint}]:`, networkErr.message);
       if (sysStatusDot) sysStatusDot.className = 'ua-dot ua-dot-bad';
-      if (sysStatusText) sysStatusText.textContent = 'Сервер офлайн';
+      if (sysStatusText) sysStatusText.textContent = 'Server offline';
       if (globalErrorBanner) {
         globalErrorBanner.classList.remove('hidden');
-        if (globalErrorText) globalErrorText.textContent = `Сбой связи с сервером UnoAuth (${networkErr.message}). Убедитесь, что сервер запущен (npm start).`;
+        if (globalErrorText) globalErrorText.textContent = `Connection error with LarpAuth server (${networkErr.message}).`;
       }
       throw networkErr;
     }
@@ -187,8 +187,15 @@ function initDashboardApp() {
     const ping = Math.round(performance.now() - startTime);
     if (sysPingText) sysPingText.textContent = `${ping}ms`;
     if (sysStatusDot) sysStatusDot.className = 'ua-dot ua-dot-ok';
-    if (sysStatusText) sysStatusText.textContent = 'Сервер онлайн';
+    if (sysStatusText) sysStatusText.textContent = 'Server online';
     if (globalErrorBanner) globalErrorBanner.classList.add('hidden');
+
+    if (res.status === 401) {
+      localStorage.removeItem('unoauth_token');
+      sessionStorage.removeItem('unoauth_token');
+      window.location.href = '/index.html?auth=login';
+      throw new Error('Authorization required');
+    }
 
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
