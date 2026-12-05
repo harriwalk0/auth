@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>UnoAuth — Бескомпромиссная защита и лицензирование софта нового поколения</title>
-  <meta name="description" content="UnoAuth — платформа криптографической защиты, аппаратной привязки HWID, анти-дампа и лицензирования для разработчиков программного обеспечения.">
+  <title>LarpAuth — Бескомпромиссная защита и лицензирование софта нового поколения</title>
+  <meta name="description" content="LarpAuth — платформа криптографической защиты, аппаратной привязки HWID, анти-дампа и лицензирования для разработчиков программного обеспечения.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -60,8 +60,8 @@
   <header id="main-header" class="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none" role="banner">
     <nav class="nav-glass relative flex items-center justify-between w-full max-w-5xl px-4 sm:px-6 py-2.5 sm:py-3 rounded-full pointer-events-auto" aria-label="Основная навигация">
       <!-- Логотип -->
-      <a href="#" id="nav-brand" class="nav-brand flex items-center gap-2 group flex-shrink-0" aria-label="UnoAuth на главную">
-        <span class="nav-logo-text font-bold text-base sm:text-lg tracking-tight text-white select-none">UnoAuth</span>
+      <a href="#" id="nav-brand" class="nav-brand flex items-center gap-2 group flex-shrink-0" aria-label="LarpAuth на главную">
+        <span class="nav-logo-text font-bold text-base sm:text-lg tracking-tight text-white select-none">LarpAuth</span>
       </a>
 
       <!-- Ссылки меню -->
@@ -153,7 +153,7 @@
             <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-security"></span>
           </span>
           <span class="text-xs font-medium text-secondary">
-            UnoAuth Shield v2.4 • Защита софта C++, C#, Rust, Python, Go
+            LarpAuth Shield v2.4 • Защита софта C++, C#, Rust, Python, Go
           </span>
           <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-brand-blue/20 text-brand-blue border border-brand-blue/30">
             PRO CORE
@@ -193,20 +193,19 @@
           <span class="blur-word-subtle" style="--delay: 1420ms;">piracy.</span>
         </p>
 
-        <!-- Кнопки действия в Hero с BlurFade анимацией -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-          <a href="#pricing" class="btn-apple-glow hero-btn-blur w-full sm:w-auto px-7 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-3 cursor-pointer" style="--delay: 1500ms;">
+          <button type="button" class="btn-apple-glow hero-btn-blur w-full sm:w-auto px-7 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-3 cursor-pointer" style="--delay: 1500ms;" data-open-auth="login">
             <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             </svg>
-            <span>Выбрать тариф</span>
-          </a>
-          <a href="#features" class="btn-apple-glass hero-btn-blur w-full sm:w-auto px-7 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-3 cursor-pointer" style="--delay: 1600ms;">
+            <span>Admin Login</span>
+          </button>
+          <a href="/dashboard.html" class="btn-apple-glass hero-btn-blur w-full sm:w-auto px-7 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-3 cursor-pointer" style="--delay: 1600ms;">
             <svg width="16" height="16" class="w-4 h-4 text-brand-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
             </svg>
-            <span>Возможности защиты</span>
+            <span>Open Dashboard</span>
           </a>
         </div>
 
@@ -231,484 +230,22 @@
         </div>
       </div>
     </section>
-
-    <!-- СЕКЦИЯ: BENTO GRID ТЕХНОЛОГИЙ ЗАЩИТЫ (Apple Bento Grid) -->
-    <section id="features" class="container mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-32 max-w-6xl">
-      <div class="text-center mb-16">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-3">
-          Технологическая основа
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-          Инженерия защиты, доведенная до идеала.
-        </h2>
-        <p class="text-secondary text-base sm:text-lg max-w-2xl mx-auto">
-          Каждый компонент UnoAuth спроектирован так, чтобы сломать экономику взлома: 
-          время, затраченное на анализ вашего софта, превысит любую выгоду.
-        </p>
-      </div>
-
-      <!-- Bento Grid Раскладка -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-        
-        <!-- Карточка 1: HWID Fingerprinting Pro (Большая карточка 8 колонок) -->
-        <div class="bento-card md:col-span-8 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
-          <div class="relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-brand-blue mb-6">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="4" y="4" width="16" height="16" rx="2"/>
-                <rect x="9" y="9" width="6" height="6"/>
-                <line x1="9" y1="1" x2="9" y2="4"/>
-                <line x1="15" y1="1" x2="15" y2="4"/>
-                <line x1="9" y1="20" x2="9" y2="23"/>
-                <line x1="15" y1="20" x2="15" y2="23"/>
-                <line x1="20" y1="9" x2="23" y2="9"/>
-                <line x1="20" y1="14" x2="23" y2="14"/>
-                <line x1="1" y1="9" x2="4" y2="9"/>
-                <line x1="1" y1="14" x2="4" y2="14"/>
-              </svg>
-            </div>
-            <span class="text-xs font-bold tracking-wider text-brand-blue uppercase">Zero-Spoof Architecture</span>
-            <h3 class="text-2xl font-bold text-white mt-2 mb-3">
-              Многофакторная привязка железа (HWID)
-            </h3>
-            <p class="text-secondary text-sm leading-relaxed max-w-lg">
-              Мы не верим одному MAC-адресу или серийнику диска. UnoAuth собирает композитный аппаратный хэш из микрокода процессора, физических серийных номеров NVMe, UUID материнской платы и аппаратного модуля TPM 2.0.
-            </p>
-          </div>
-
-          <!-- Интерактивная плашка отпечатка -->
-          <div class="mt-8 p-4 rounded-xl bg-black/50 border border-white/[0.08] font-mono text-xs">
-            <div class="flex items-center justify-between text-secondary pb-2 border-b border-white/[0.06] mb-2">
-              <span>HARDWARE_TRUST_ENCLAVE</span>
-              <span class="text-accent-security">MULTI-VECTOR OK</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="text-white/80">CPU Microcode: <span class="text-brand-blue">OxA8B17F02</span></div>
-              <div class="text-white/80">TPM 2.0 PCR: <span class="text-brand-blue">VALIDATED</span></div>
-              <div class="text-white/80">Hypervisor VM Check: <span class="text-accent-security">BARE-METAL</span></div>
-              <div class="text-white/80">SMBIOS Table Integrity: <span class="text-accent-security">MATCHED</span></div>
-            </div>
-          </div>
-          <!-- Фоновый градиент карточки -->
-          <div class="bento-glow bg-brand-blue/10"></div>
-        </div>
-
-        <!-- Карточка 2: Dynamic Anti-Debug (4 колонки) -->
-        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
-          <div class="relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-accent-crimson/15 border border-accent-crimson/30 flex items-center justify-center text-accent-crimson mb-6">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-              </svg>
-            </div>
-            <span class="text-xs font-bold tracking-wider text-accent-crimson uppercase">Anti-Tamper Core</span>
-            <h3 class="text-xl font-bold text-white mt-2 mb-3">
-              Анти-отладка и Anti-Dump
-            </h3>
-            <p class="text-secondary text-sm leading-relaxed">
-              Мгновенное обнаружение точек останова (Hardware & Software Breakpoints), ScyllaHide, скрытых хуков и перехватчиков IAT.
-            </p>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
-            <span>Direct Syscalls</span>
-            <span class="text-emerald-400">Ring-3 Evasion Blocked</span>
-          </div>
-          <div class="bento-glow bg-accent-crimson/10"></div>
-        </div>
-
-        <!-- Карточка 3: Global Edge Cloud (4 колонки) -->
-        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
-          <div class="relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-accent-security/15 border border-accent-security/30 flex items-center justify-center text-accent-security mb-6">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="2" y1="12" x2="22" y2="12"/>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-              </svg>
-            </div>
-            <span class="text-xs font-bold tracking-wider text-accent-security uppercase">Ultra-Low Latency</span>
-            <h3 class="text-xl font-bold text-white mt-2 mb-3">
-              Глобальный Edge на Rust
-            </h3>
-            <p class="text-secondary text-sm leading-relaxed">
-              Серверы валидации развернуты в 18 точках мира. Ваши пользователи даже не заметят проверки: авторизация занимает менее 15 мс.
-            </p>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
-            <span>Global Anycast</span>
-            <span class="text-accent-security">&lt; 15 ms ping</span>
-          </div>
-          <div class="bento-glow bg-accent-security/10"></div>
-        </div>
-
-        <!-- Карточка 4: Code-on-Demand (Payload Streaming) (4 колонки) -->
-        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
-          <div class="relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-accent-purple/15 border border-accent-purple/30 flex items-center justify-center text-accent-purple mb-6">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                <line x1="12" y1="22.08" x2="12" y2="12"/>
-              </svg>
-            </div>
-            <span class="text-xs font-bold tracking-wider text-accent-purple uppercase">Zero Local Footprint</span>
-            <h3 class="text-xl font-bold text-white mt-2 mb-3">
-              Code-on-Demand
-            </h3>
-            <p class="text-secondary text-sm leading-relaxed">
-              Не оставляйте ключевой функционал в бинарнике. Критические функции загружаются из защищенного облака в зашифрованную память только после успешного входа.
-            </p>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
-            <span>Payload Stream</span>
-            <span class="text-accent-purple">In-Memory Decrypt</span>
-          </div>
-          <div class="bento-glow bg-accent-purple/10"></div>
-        </div>
-
-        <!-- Карточка 5: Subscription & Key Matrix (4 колонки) -->
-        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
-          <div class="relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-white/[0.08] border border-white/20 flex items-center justify-center text-white mb-6">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
-              </svg>
-            </div>
-            <span class="text-xs font-bold tracking-wider text-white uppercase">License Management</span>
-            <h3 class="text-xl font-bold text-white mt-2 mb-3">
-              Матрица лицензий
-            </h3>
-            <p class="text-secondary text-sm leading-relaxed">
-              Lifetime-ключи, подписки на дни/месяцы, автоматический кулдаун на сброс HWID, бан подозрительных сессий и интеграция с любым биллингом через Webhooks.
-            </p>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
-            <span>Automated Resets</span>
-            <span class="text-white">Webhooks Ready</span>
-          </div>
-          <div class="bento-glow bg-white/10"></div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- СЕКЦИЯ: ТАРИФЫ (APPLE-STYLE PRICING) с фоновым видео play2.mp4 -->
-    <section id="pricing" class="pricing-section relative w-full mt-32 py-16 sm:py-24 overflow-hidden">
-      <!-- Фоновое видео контейнер в границах секции тарифов -->
-      <div class="pricing-video-container pointer-events-none select-none" aria-hidden="true">
-        <video 
-          id="pricing-bg-video"
-          class="pricing-video-element"
-          autoplay 
-          loop 
-          muted 
-          playsinline 
-          webkit-playsinline
-          preload="auto"
-        >
-          <source src="media/play2.mp4" type="video/mp4">
-          <source src="play2.mp4" type="video/mp4">
-        </video>
-        <!-- Премиальный оверлей и плавные переходы сверху и снизу -->
-        <div class="pricing-video-overlay"></div>
-        <div class="pricing-video-fade-top"></div>
-        <div class="pricing-video-fade-bottom"></div>
-      </div>
-
-      <div class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-        <div class="text-center mb-12">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-security/10 border border-accent-security/20 text-accent-security text-xs font-semibold uppercase tracking-wider mb-3">
-          Прозрачные условия
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-          Тарифы, масштабируемые вместе с вами.
-        </h2>
-        <p class="text-secondary text-base sm:text-lg max-w-2xl mx-auto mb-8">
-          Никаких скрытых комиссий. Оплата за реальные активные проверки и инфраструктуру защиты.
-        </p>
-
-        <!-- Переключатель периодов: Месяц / Год -->
-        <div id="billing-switcher-container" class="relative inline-flex items-center p-1 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-xl select-none">
-          <!-- Скользящая плашка (Apple Sliding Pill) -->
-          <div id="billing-switcher-pill"></div>
-
-          <button id="billing-monthly" type="button" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold text-white transition-colors duration-200 cursor-pointer" aria-pressed="true">
-            Помесячно
-          </button>
-          <button id="billing-yearly" type="button" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold text-secondary hover:text-white transition-colors duration-200 flex items-center gap-1.5 cursor-pointer" aria-pressed="false">
-            <span>Ежегодно</span>
-            <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-brand-blue/20 text-brand-blue border border-brand-blue/30 tracking-tight">
-              Скидка 20%
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Карточки тарифов -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-        
-        <!-- Тариф 1: Starter -->
-        <div class="pricing-card p-8 rounded-3xl border border-white/10 bg-[#0a0a0f]/60 backdrop-blur-xl flex flex-col justify-between">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-secondary mb-2">Для инди-разработчиков</div>
-            <h3 class="text-2xl font-bold text-white mb-1">Starter Core</h3>
-            <p class="text-xs text-secondary mb-6">Базовая защита от базового взлома и пиратства</p>
-            
-            <div class="flex items-baseline gap-1 mb-6">
-              <span class="price-val text-4xl font-extrabold text-white font-mono tabular-nums" data-monthly="990" data-yearly="790">990</span>
-              <span class="text-secondary text-sm">₽ / месяц</span>
-            </div>
-
-            <ul class="space-y-3 text-xs text-secondary mb-8">
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>До 500 активных пользователей</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Стандартная привязка HWID (SMBIOS + CPU)</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Анти-отладка (x64dbg / Cheat Engine)</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Веб-панель управления ключами</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-secondary">
-                <svg class="w-4 h-4 text-secondary/40 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                <span class="line-through">Code-on-Demand Payload</span>
-              </li>
-            </ul>
-          </div>
-
-          <button type="button" class="btn-apple-glass btn-choose-plan w-full py-3 rounded-xl font-semibold text-xs text-white cursor-pointer" data-plan="starter" data-name="Starter Core" data-price-30="790" data-price-90="2130" data-price-life="4990">
-            Купить Starter Core — от 990 ₽
-          </button>
-        </div>
-
-        <!-- Тариф 2: Developer Pro (Популярный выбор, выделенный) -->
-        <div class="pricing-card popular relative p-8 rounded-3xl border border-brand-blue/40 bg-gradient-to-b from-[#111624] to-[#0a0a0f] backdrop-blur-2xl flex flex-col justify-between shadow-glow-md">
-          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand-blue text-white text-[10px] font-bold uppercase tracking-wider shadow-md">
-            Рекомендуемый выбор
-          </div>
-
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue mb-2">Для коммерческого софта</div>
-            <h3 class="text-2xl font-bold text-white mb-1">Developer Pro</h3>
-            <p class="text-xs text-secondary mb-6">Полный арсенал защиты и неограниченный масштаб</p>
-            
-            <div class="flex items-baseline gap-1 mb-6">
-              <span class="price-val text-4xl font-extrabold text-white font-mono tabular-nums" data-monthly="2490" data-yearly="1990">2490</span>
-              <span class="text-secondary text-sm">₽ / месяц</span>
-            </div>
-
-            <ul class="space-y-3 text-xs text-secondary mb-8">
-              <li class="flex items-center gap-2.5 text-white font-medium">
-                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Неограниченное число лицензий</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white font-medium">
-                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>TPM 2.0 + Microcode Fingerprinting Pro</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white font-medium">
-                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Code-on-Demand (шифрование критических функций)</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white font-medium">
-                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Защита от виртуальных машин и гипервизоров</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white font-medium">
-                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Webhooks для биллинга (Stripe, Crypto, СБП)</span>
-              </li>
-            </ul>
-          </div>
-
-          <button type="button" class="btn-apple-primary btn-choose-plan w-full py-3 rounded-xl font-semibold text-xs text-white cursor-pointer" data-plan="pro" data-name="Developer Pro" data-price-30="1990" data-price-90="4990" data-price-life="11990">
-            Купить Developer Pro — от 2 490 ₽
-          </button>
-        </div>
-
-        <!-- Тариф 3: Enterprise -->
-        <div class="pricing-card p-8 rounded-3xl border border-white/10 bg-[#0a0a0f]/60 backdrop-blur-xl flex flex-col justify-between">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-accent-purple mb-2">Корпорациям и Студиям</div>
-            <h3 class="text-2xl font-bold text-white mb-1">Enterprise Studio</h3>
-            <p class="text-xs text-secondary mb-6">Выделенная инфраструктура и кастомные протекторы</p>
-            
-            <div class="flex items-baseline gap-1 mb-6">
-              <span class="price-val text-4xl font-extrabold text-white font-mono tabular-nums" data-monthly="7990" data-yearly="6390">7990</span>
-              <span class="text-secondary text-sm">₽ / месяц</span>
-            </div>
-
-            <ul class="space-y-3 text-xs text-secondary mb-8">
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Выделенный Anycast Edge кластер</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Индивидуальный алгоритм обфускации байткода</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>SLA доступности 99.999% с юридической гарантией</span>
-              </li>
-              <li class="flex items-center gap-2.5 text-white/90">
-                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Персональный реверс-инженер для пентеста</span>
-              </li>
-            </ul>
-          </div>
-
-          <button type="button" class="btn-apple-glass btn-choose-plan w-full py-3 rounded-xl font-semibold text-xs text-white cursor-pointer" data-plan="enterprise" data-name="Enterprise Studio" data-price-30="6390" data-price-90="16990" data-price-life="39990">
-            Купить Enterprise Studio — от 7 990 ₽
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-    <!-- СЕКЦИЯ: ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ (FAQ ACCORDION) -->
-    <section id="faq" class="container mx-auto px-4 sm:px-6 lg:px-8 mt-32 max-w-4xl">
-      <div class="text-center mb-16">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-3">
-          Ответы на вопросы
-        </div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
-          Все, что разработчики спрашивают о UnoAuth
-        </h2>
-      </div>
-
-      <div class="space-y-4">
-        <!-- Вопрос 1 -->
-        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
-          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
-            <span>Спасет ли UnoAuth от анализа в IDA Pro и Ghidra?</span>
-            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
-            Да. UnoAuth использует трехуровневую защиту: во-первых, бинарный код обфусцируется полиморфными мутациями инструкций. Во-вторых, с помощью функции Code-on-Demand самые важные функции вашей программы вообще отсутствуют в скомпилированном файле и догружаются с облака только при наличии валидного криптографического токена.
-          </div>
-        </div>
-
-        <!-- Вопрос 2 -->
-        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
-          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
-            <span>Как работает защита от спуферов железа (HWID Spoofer)?</span>
-            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
-            Большинство простых систем защиты считывают только серийный номер диска или MAC-адрес сетевой карты, которые легко подменить за секунду. UnoAuth задействует прямое обращение к микрокоду процессора через Ring-0/Direct Syscalls, считывает TPM 2.0 PCR-регистры, контрольные суммы BIOS и кэши процессора, делая спуфинг практически невозможным без физической замены ПК.
-          </div>
-        </div>
-
-        <!-- Вопрос 3 -->
-        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
-          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
-            <span>Что произойдет, если у пользователя временно пропадет интернет?</span>
-            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
-            Вы можете настроить в панели управления политику Grace Period (льготный период). UnoAuth выпускает зашифрованный эфемерный оффлайн-токен с ограниченным сроком жизни (например, 24 часа), подписанный асимметричным ключом RSA-4096. Софт продолжает работать без сбоев.
-          </div>
-        </div>
-
-        <!-- Вопрос 4 -->
-        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
-          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
-            <span>Будут ли антивирусы ругаться ложными срабатываниями (False Positive)?</span>
-            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
-            Наш SDK протестирован с Windows Defender, Kaspersky, Malwarebytes и CrowdStrike. Мы используем чистые белые системные вызовы без вредоносных паттернов инжектов, что минимизирует риск ложных детектов до нуля.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- СЕКЦИЯ: ВАЖНЫЕ ЛЮДИ (IMPORTANT PEOPLE) -->
-    <section id="important-people" class="container mx-auto px-4 sm:px-6 lg:px-8 mt-28 max-w-5xl">
-      <div class="text-center mb-14">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-3">
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-pulse"></span>
-          Ключевые персоны
-        </div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
-          Важные люди экосистемы UnoAuth
-        </h2>
-        <p class="text-secondary text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Архитекторы безопасности, ключевые разработчики и партнёры платформы. Нажмите на профиль, чтобы узнать подробнее.
-        </p>
-      </div>
-
-      <!-- Сетка карточек важных людей -->
-      <div id="important-people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="p-8 text-center text-secondary text-xs col-span-full flex items-center justify-center gap-2">
-          <span class="w-4 h-4 border-2 border-brand-blue border-t-transparent rounded-full animate-spin"></span>
-          <span>Загрузка профилей...</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- СЕКЦИЯ: ИТОГОВЫЙ ПРИЗЫВ К ДЕЙСТВИЮ (GRAND APPLE CTA) -->
-    <section class="container mx-auto px-4 sm:px-6 lg:px-8 mt-32 max-w-5xl">
-      <div class="cta-banner relative rounded-3xl p-10 sm:p-16 overflow-hidden text-center border border-white/10 bg-gradient-to-b from-[#11131c] via-[#090a10] to-[#040407] shadow-2xl">
-        <div class="relative z-10 max-w-2xl mx-auto">
-          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-            Защитите свой труд уже сегодня.
-          </h2>
-          <p class="text-secondary text-sm sm:text-base mb-8 leading-relaxed">
-            Подключите UnoAuth к своей программе за 5 минут. Начните с бесплатного пробного периода без привязки банковской карты.
-          </p>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="#pricing" class="btn-apple-glow w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm">
-              Создать аккаунт разработчика
-            </a>
-            <a href="#faq" class="btn-apple-glass w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm">
-              Частые вопросы
-            </a>
-          </div>
-        </div>
-        <div class="cta-bg-glow" aria-hidden="true"></div>
-      </div>
-    </section>
   </main>
 
-  <!-- ФУТЕР (APPLE CLEAN FOOTER) -->
   <footer id="main-footer" class="border-t border-white/[0.08] bg-[#050508] py-14" role="contentinfo">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-10 border-b border-white/[0.06]">
         <div class="flex items-center gap-3">
           <div class="w-7 h-7 rounded-lg bg-brand-blue flex items-center justify-center text-white font-bold text-xs">
-            U
+            L
           </div>
-          <span class="font-bold text-base text-white">UnoAuth Security</span>
-          <span class="text-xs text-secondary pl-3 border-l border-white/10">The Cryptographic Shield for Software</span>
+          <span class="font-bold text-base text-white">LarpAuth</span>
+          <span class="text-xs text-secondary pl-3 border-l border-white/10">Private Licensing for LarpClient</span>
         </div>
 
-        <!-- Живой индикатор статуса систем -->
         <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono">
           <span class="w-2 h-2 rounded-full bg-accent-security animate-pulse"></span>
-          <span class="text-white/80">Все системы функционируют в штатном режиме (99.99%)</span>
+          <span class="text-white/80">All systems operational (99.99%)</span>
         </div>
       </div>
 
@@ -743,8 +280,8 @@
         <div>
           <div class="font-semibold text-white uppercase tracking-wider mb-3">Компания & Сообщество</div>
           <ul class="space-y-2 text-secondary">
-            <li><a href="https://t.me/UnoAUTHOffisial_bot" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Бот (@UnoAUTHOffisial_bot)</a></li>
-            <li><a href="https://t.me/unoauth_support" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Поддержка (24/7)</a></li>
+            <li><a href="https://t.me/LarpAuthOffisial_bot" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Бот (@LarpAuthOffisial_bot)</a></li>
+            <li><a href="https://t.me/LarpAuth_support" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Поддержка (24/7)</a></li>
             <li><a href="terms.html" class="hover:text-white transition-colors">Условия обслуживания</a></li>
             <li><a href="privacy.html" class="hover:text-white transition-colors">Политика конфиденциальности</a></li>
           </ul>
@@ -753,7 +290,7 @@
 
       <div class="flex flex-col sm:flex-row items-center justify-between pt-8 border-t border-white/[0.06] text-xs text-secondary gap-4">
         <div>
-          © 2026 UnoAuth Technologies Inc. Все права защищены.
+          © 2026 LarpAuth Technologies Inc. Все права защищены.
         </div>
         <div class="flex items-center gap-6">
           <a href="status.html" class="hover:text-white transition-colors">Статус серверов</a>
@@ -776,7 +313,7 @@
       <!-- Заголовок -->
       <div class="text-center mb-6">
         <h3 id="auth-modal-title" class="text-2xl font-bold text-white tracking-tight">
-          UnoAuth Studio
+          LarpAuth Studio
         </h3>
         <p id="auth-modal-subtitle" class="text-xs text-secondary mt-1">
           Панель управления защитой и лицензиями софта
@@ -808,7 +345,7 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label for="login-password" class="block text-xs font-medium text-secondary">Пароль</label>
-            <a href="https://t.me/unoauth_support" target="_blank" rel="noopener" class="text-[11px] text-brand-blue hover:underline">Забыли пароль?</a>
+            <a href="https://t.me/LarpAuth_support" target="_blank" rel="noopener" class="text-[11px] text-brand-blue hover:underline">Забыли пароль?</a>
           </div>
           <div class="relative">
             <input type="password" id="login-password" name="password" required placeholder="••••••••••••" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors pr-10">
@@ -827,7 +364,7 @@
         </div>
 
         <!-- Проверка безопасности -->
-        <div id="login-meme-captcha" class="unoshield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
+        <div id="login-meme-captcha" class="LarpShield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
           <!-- Хедер виджета -->
           <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <div class="flex flex-col">
@@ -860,22 +397,22 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="unoshield-slider-row" id="login-slider-row-0">
-                <span class="unoshield-slider-label">Тест 1</span>
-                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="login-slider-0" data-idx="0">
-                <span class="unoshield-slider-val" id="login-slider-val-0">0%</span>
+              <div class="LarpShield-slider-row" id="login-slider-row-0">
+                <span class="LarpShield-slider-label">Тест 1</span>
+                <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="login-slider-0" data-idx="0">
+                <span class="LarpShield-slider-val" id="login-slider-val-0">0%</span>
               </div>
 
-              <div class="unoshield-slider-row" id="login-slider-row-1">
-                <span class="unoshield-slider-label">Тест 2</span>
-                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="login-slider-1" data-idx="1">
-                <span class="unoshield-slider-val" id="login-slider-val-1">0%</span>
+              <div class="LarpShield-slider-row" id="login-slider-row-1">
+                <span class="LarpShield-slider-label">Тест 2</span>
+                <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="login-slider-1" data-idx="1">
+                <span class="LarpShield-slider-val" id="login-slider-val-1">0%</span>
               </div>
 
-              <div class="unoshield-slider-row" id="login-slider-row-2">
-                <span class="unoshield-slider-label">Тест 3</span>
-                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="login-slider-2" data-idx="2">
-                <span class="unoshield-slider-val" id="login-slider-val-2">0%</span>
+              <div class="LarpShield-slider-row" id="login-slider-row-2">
+                <span class="LarpShield-slider-label">Тест 3</span>
+                <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="login-slider-2" data-idx="2">
+                <span class="LarpShield-slider-val" id="login-slider-val-2">0%</span>
               </div>
             </div>
           </div>
@@ -912,7 +449,7 @@
         </div>
 
         <!-- Проверка безопасности -->
-        <div id="reg-meme-captcha" class="unoshield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
+        <div id="reg-meme-captcha" class="LarpShield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
           <!-- Хедер виджета -->
           <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <div class="flex flex-col">
@@ -945,22 +482,22 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="unoshield-slider-row" id="reg-slider-row-0">
-                <span class="unoshield-slider-label">Тест 1</span>
-                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="reg-slider-0" data-idx="0">
-                <span class="unoshield-slider-val" id="reg-slider-val-0">0%</span>
+              <div class="LarpShield-slider-row" id="reg-slider-row-0">
+                <span class="LarpShield-slider-label">Тест 1</span>
+                <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="reg-slider-0" data-idx="0">
+                <span class="LarpShield-slider-val" id="reg-slider-val-0">0%</span>
               </div>
 
-              <div class="unoshield-slider-row" id="reg-slider-row-1">
-                <span class="unoshield-slider-label">Тест 2</span>
-                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="reg-slider-1" data-idx="1">
-                <span class="unoshield-slider-val" id="reg-slider-val-1">0%</span>
+              <div class="LarpShield-slider-row" id="reg-slider-row-1">
+                <span class="LarpShield-slider-label">Тест 2</span>
+                <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="reg-slider-1" data-idx="1">
+                <span class="LarpShield-slider-val" id="reg-slider-val-1">0%</span>
               </div>
 
-              <div class="unoshield-slider-row" id="reg-slider-row-2">
-                <span class="unoshield-slider-label">Тест 3</span>
-                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="reg-slider-2" data-idx="2">
-                <span class="unoshield-slider-val" id="reg-slider-val-2">0%</span>
+              <div class="LarpShield-slider-row" id="reg-slider-row-2">
+                <span class="LarpShield-slider-label">Тест 3</span>
+                <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="reg-slider-2" data-idx="2">
+                <span class="LarpShield-slider-val" id="reg-slider-val-2">0%</span>
               </div>
             </div>
           </div>
@@ -1096,7 +633,7 @@
   <div id="payment-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md hidden" role="dialog" aria-modal="true">
     <div class="relative w-full max-w-[960px] rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-[#0c0e18] text-white flex flex-col animate-in fade-in zoom-in-95 duration-200">
 
-      <!-- Хедер модального окна в стиле UnoAuth -->
+      <!-- Хедер модального окна в стиле LarpAuth -->
       <div class="px-6 py-4 border-b border-white/[0.08] bg-[#111322] flex items-center justify-between select-none">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-brand-blue text-sm shadow-glow-sm">
@@ -1106,7 +643,7 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight">Оформление подписки UnoAuth</h3>
+            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight">Оформление подписки LarpAuth</h3>
             <p class="text-[11px] text-secondary">Безопасная оплата через шлюз Platega.io</p>
           </div>
         </div>
@@ -1169,7 +706,7 @@
                 <input 
                   type="text" 
                   id="pay-username-input" 
-                  placeholder="Логин в UnoAuth для автоматической активации" 
+                  placeholder="Логин в LarpAuth для автоматической активации" 
                   class="w-full px-4 py-2 rounded-xl bg-[#131520] border border-white/10 text-xs text-white placeholder-secondary/50 focus:outline-none focus:border-brand-blue font-sans"
                 />
               </div>
@@ -1266,7 +803,7 @@
                 <span>Мгновенная активация</span>
               </div>
               <p class="text-[11px] text-secondary leading-relaxed font-sans">
-                После успешной оплаты в шлюзе Platega.io доступ к тарифам и функционалу UnoShield предоставляется автоматически.
+                После успешной оплаты в шлюзе Platega.io доступ к тарифам и функционалу LarpShield предоставляется автоматически.
               </p>
             </div>
           </div>
@@ -1300,7 +837,7 @@
             <div class="p-3.5 rounded-xl bg-accent-amber/10 border border-accent-amber/20 text-[11px] text-accent-amber text-center">
               Для прямого оформления или ручной активации лицензии обратитесь в службу поддержки:
               <div class="mt-2 font-bold text-white flex flex-wrap items-center justify-center gap-3 font-mono">
-                <a href="https://t.me/unoauth_support" target="_blank" class="hover:underline text-brand-blue inline-flex items-center gap-1.5"><i class="bi bi-telegram"></i> @unoauth_support</a>
+                <a href="https://t.me/LarpAuth_support" target="_blank" class="hover:underline text-brand-blue inline-flex items-center gap-1.5"><i class="bi bi-telegram"></i> @LarpAuth_support</a>
               </div>
             </div>
 
@@ -1325,7 +862,7 @@
             <div class="p-3 rounded-xl bg-black/50 border border-white/10 space-y-2 font-mono text-xs">
               <div class="flex items-center justify-between text-secondary">
                 <span>Получатель:</span>
-                <span class="text-white font-sans">UnoAuth Enterprise</span>
+                <span class="text-white font-sans">LarpAuth Enterprise</span>
               </div>
               <div class="flex items-center justify-between text-secondary">
                 <span>Реквизиты:</span>

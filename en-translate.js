@@ -3,10 +3,10 @@
 
   // Full multi-word / sentence translations (longest matched first, safe substring).
   const PHRASES = [
-    ['UnoAuth — Бескомпромиссная защита и лицензирование софта нового поколения', 'UnoAuth — Next-Gen Software Protection & Licensing'],
-    ['UnoAuth Studio — Корпоративная панель управления защитой и лицензированием', 'UnoAuth Studio — Software Protection & Licensing Dashboard'],
-    ['© 2026 UnoAuth Technologies Inc. Все системы защищены.', '© 2026 UnoAuth Technologies Inc. All systems protected.'],
-    ['© 2026 UnoAuth Technologies Inc. Все права защищены.', '© 2026 UnoAuth Technologies Inc. All rights reserved.'],
+    ['UnoAuth — Бескомпромиссная защита и лицензирование софта нового поколения', 'LarpAuth — Private Software Licensing & Protection'],
+    ['UnoAuth Studio — Корпоративная панель управления защитой и лицензированием', 'LarpAuth Studio — Private Licensing Dashboard'],
+    ['© 2026 UnoAuth Technologies Inc. Все системы защищены.', '© 2026 LarpAuth. All systems protected.'],
+    ['© 2026 UnoAuth Technologies Inc. Все права защищены.', '© 2026 LarpAuth. All rights reserved.'],
     ['Все системы функционируют в штатном режиме (99.99%)', 'All systems operational (99.99%)'],
     ['Защита софта C++, C#, Rust, Python, Go', 'Software Protection for C++, C#, Rust, Python, Go'],
     ['Многовекторная привязка к железу HWID, мгновенная блокировка дамперов и отладчиков, криптографическое рукопожатие с облаком за 12 мс. Защитите свой софт от взлома и пиратства.', 'Multi-vector HWID locking, instant anti-dump & anti-debug protection, and 12 ms cloud cryptographic handshake. Protect your software from cracking and piracy.'],
@@ -237,8 +237,11 @@
     ]);
 
   function translateText(str) {
-    if (!str || !/[\u0400-\u04FF]/.test(str)) return str;
+    if (!str) return str;
     let out = str;
+    if (out.indexOf('UnoAuth') !== -1) out = out.split('UnoAuth').join('LarpAuth');
+    if (out.indexOf('UnoShield') !== -1) out = out.split('UnoShield').join('LarpShield');
+    if (!/[\u0400-\u04FF]/.test(out)) return out;
     for (let i = 0; i < PHRASES.length; i++) {
       if (out.indexOf(PHRASES[i][0]) !== -1) {
         out = out.split(PHRASES[i][0]).join(PHRASES[i][1]);

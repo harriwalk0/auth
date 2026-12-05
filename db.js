@@ -2261,7 +2261,7 @@ const sqlOps = {
 
     const ban = this.checkBlacklist({ hwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[UnoShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
+      throw new Error(`[LarpShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
@@ -2299,11 +2299,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[UnoShield Anti-Spoof] Spoofed or invalid HWID detected (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[LarpShield Anti-Spoof] Spoofed or invalid HWID detected (${hwidCheck.flags.join(', ')}).`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[UnoShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[LarpShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -2333,7 +2333,7 @@ const sqlOps = {
 
       if (lic.auto_freeze_sharing === 1) {
         db.prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(lic.id);
-        throw new Error(`[UnoShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
+        throw new Error(`[LarpShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
       }
     }
 
@@ -2497,7 +2497,7 @@ const sqlOps = {
 
       if (lic.auto_freeze_sharing === 1) {
         db.prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(lic.id);
-        throw new Error(`[UnoShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
+        throw new Error(`[LarpShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
       }
     }
 
