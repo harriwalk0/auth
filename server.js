@@ -1507,7 +1507,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const imagePayload = body.image || body.avatar || body.file || body.dataUrl;
         if (!imagePayload) {
-          return sendJson(res, 400, { error: 'Image not provided (expected 'image' or 'avatar' field)' });
+          return sendJson(res, 400, { error: "Image not provided (expected 'image' or 'avatar' field)" });
         }
         const fileUrl = saveUploadedImage(currentUser.id, imagePayload, 'avatars');
         const updated = sqlOps.updateUserProfile(currentUser.id, { avatar_url: fileUrl });
@@ -1534,7 +1534,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const imagePayload = body.image || body.banner || body.file || body.dataUrl;
         if (!imagePayload) {
-          return sendJson(res, 400, { error: 'Image not provided (expected 'image' or 'banner' field)' });
+          return sendJson(res, 400, { error: "Image not provided (expected 'image' or 'banner' field)" });
         }
         const fileUrl = saveUploadedImage(currentUser.id, imagePayload, 'banners');
         const updated = sqlOps.updateUserProfile(currentUser.id, { banner_url: fileUrl });
@@ -1561,7 +1561,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const imagePayload = body.image || body.background || body.file || body.dataUrl;
         if (!imagePayload) {
-          return sendJson(res, 400, { error: 'Image not provided (expected 'image' or 'background' field)' });
+          return sendJson(res, 400, { error: "Image not provided (expected 'image' or 'background' field)" });
         }
         const fileUrl = saveUploadedImage(currentUser.id, imagePayload, 'backgrounds');
         const updated = sqlOps.updateUserProfile(currentUser.id, { profile_bg_url: fileUrl });
@@ -1589,7 +1589,7 @@ const server = http.createServer(async (req, res) => {
         const audioPayload = body.audio || body.music || body.file || body.dataUrl;
         const title = (body.title || body.name || '').trim().slice(0, 100);
         if (!audioPayload) {
-          return sendJson(res, 400, { error: 'Audio file not provided (expected 'audio' or 'music' field)' });
+          return sendJson(res, 400, { error: "Audio file not provided (expected 'audio' or 'music' field)" });
         }
         const fileUrl = saveUploadedAudio(currentUser.id, audioPayload);
         const updateData = { music_url: fileUrl };
@@ -1905,7 +1905,7 @@ const server = http.createServer(async (req, res) => {
 
       // Strict IDOR protection: cannot revoke someone else's session
       if (existing.user_id !== currentUser.id) {
-        return sendJson(res, 403, { error: 'Access denied: cannot terminate another user's session' });
+        return sendJson(res, 403, { error: "Access denied: cannot terminate another user's session" });
       }
 
       const isCurrent = !!(currentUser.sessionId && currentUser.sessionId === targetSessionId) ||
@@ -1916,7 +1916,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 404, { error: 'Session not found' });
       }
       if (delRes.forbidden) {
-        return sendJson(res, 403, { error: 'Access denied: cannot terminate another user's session' });
+        return sendJson(res, 403, { error: "Access denied: cannot terminate another user's session" });
       }
 
       sqlOps.addAuditLog({
