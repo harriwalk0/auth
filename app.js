@@ -2270,7 +2270,7 @@ function initPaymentModal() {
     if (!requisite) {
       setNotice(
         invNotice,
-        'Для выбранного способа реквизит не настроен, поэтому перевод оформить нельзя. Списание не производится — напишите в поддержку, чтобы выбрать другой способ.',
+        'Payment details not configured for this method. Contact support.',
         'is-warn'
       );
     }
@@ -2450,7 +2450,7 @@ function initPaymentModal() {
     const orderRef = invOrderId ? invOrderId.textContent : '';
     setNotice(
       invNotice,
-      `Автоматической активации нет: заявка не отправляется сама. Перешлите чек и номер ${orderRef} в поддержку — лицензию включат вручную после проверки платежа.`,
+      `Manual verification required: send your receipt and order ${orderRef} to support.`,
       'is-info'
     );
   });

@@ -943,7 +943,7 @@ function initDashboardApp() {
 
       case 'licenses':
         if (licenses.length === 0) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.key}</div><div class="text-xs text-secondary">Licenses для этого приложения не найдено</div></div>`;
+          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.key}</div><div class="text-xs text-secondary">No licenses found for this application</div></div>`;
         } else {
           container.innerHTML = `
             <div class="overflow-x-auto">
@@ -974,7 +974,7 @@ function initDashboardApp() {
 
       case 'customers':
         if (customers.length === 0) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.user}</div><div class="text-xs text-secondary">Customers еще не привязаны к лицензиям этого приложения</div></div>`;
+          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.user}</div><div class="text-xs text-secondary">No customers bound to licenses for this application yet</div></div>`;
         } else {
           container.innerHTML = `
             <div class="space-y-2">
@@ -994,7 +994,7 @@ function initDashboardApp() {
 
       case 'devices':
         if (devices.length === 0) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.laptop}</div><div class="text-xs text-secondary">Нет зарегистрированных HWID устройств для этого приложения</div></div>`;
+          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.laptop}</div><div class="text-xs text-secondary">No registered HWID devices for this application</div></div>`;
         } else {
           container.innerHTML = `
             <div class="space-y-2">
@@ -1068,8 +1068,8 @@ function initDashboardApp() {
                     <div class="font-bold text-white flex items-center gap-2">
                       <span>v${escapeHtml(r.version)}</span>
                       <span class="text-[10px] text-brand-blue uppercase px-2 py-0.5 rounded bg-brand-blue/10 border border-brand-blue/20">${escapeHtml(r.channel || 'stable')}</span>
-                      <span class="text-[10px] ${r.status === 'published' ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20' : 'text-secondary bg-white/5'} px-2 py-0.5 rounded">${r.status === 'published' ? 'Опубликован' : 'Черновик'}</span>
-                      ${r.is_mandatory ? '<span class="text-[10px] text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded">Обязательное</span>' : ''}
+                      <span class="text-[10px] ${r.status === 'published' ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20' : 'text-secondary bg-white/5'} px-2 py-0.5 rounded">${r.status === 'published' ? 'Published' : 'Draft'}</span>
+                      ${r.is_mandatory ? '<span class="text-[10px] text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded">Mandatory</span>' : ''}
                     </div>
                     <div class="text-secondary text-[11px] truncate max-w-md mt-1">${escapeHtml(r.notes || r.checksum || 'No description')}</div>
                   </div>
@@ -1111,7 +1111,7 @@ function initDashboardApp() {
 
       case 'webhooks':
         if (webhooks.length === 0) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.webhook}</div><div class="text-xs text-secondary">Webhooks для этого приложения еще не зарегистрированы</div></div>`;
+          container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${UI_ICONS.webhook}</div><div class="text-xs text-secondary">No webhooks registered for this application</div></div>`;
         } else {
           container.innerHTML = `
             <div class="space-y-3 font-mono text-xs">
@@ -1166,7 +1166,7 @@ function initDashboardApp() {
                     <div class="text-secondary text-[11px] mt-1">${escapeHtml(e.description || 'No description')}</div>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
-                    <button class="btn-app-copy-ent p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white transition-colors cursor-pointer" data-key="${escapeHtml(e.feature_key)}" title="Copy Code проверки">
+                    <button class="btn-app-copy-ent p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white transition-colors cursor-pointer" data-key="${escapeHtml(e.feature_key)}" title="Copy check code">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
                     <button class="btn-app-del-ent p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer" data-id="${e.id}" data-name="${escapeHtml(e.name)}" title="Delete">
@@ -1221,7 +1221,7 @@ function initDashboardApp() {
             <div class="empty-state py-8">
               <div class="empty-state-icon"><i class="bi bi-people"></i></div>
               <div class="text-xs text-secondary">No resellers assigned to this application yet</div>
-              <p class="text-[11px] text-secondary/70 mt-1 max-w-sm text-center">Вы можете выделить квоту любому партнеру. Он сможет генерировать ключи через личный кабинет без доступа к коду скрипта.</p>
+              <p class="text-[11px] text-secondary/70 mt-1 max-w-sm text-center">Allocate a quota to any partner so they can generate keys.</p>
             </div>
           ` : `
             <div class="overflow-x-auto">
@@ -1257,7 +1257,7 @@ function initDashboardApp() {
                       </td>
                       <td class="py-3 text-secondary">
                         <div>${new Date(r.assigned_at).toLocaleDateString()}</div>
-                        <div class="text-[10px] text-secondary/60">Кем: ${escapeHtml(r.assigned_by || 'Owner')}</div>
+                        <div class="text-[10px] text-secondary/60">By: ${escapeHtml(r.assigned_by || 'Owner')}</div>
                       </td>
                       <td class="py-3 text-white/80">${escapeHtml(r.notes || '—')}</td>
                       <td class="py-3 text-right">
@@ -1318,7 +1318,7 @@ function initDashboardApp() {
                   <h3 class="font-bold text-white text-base">Ophyn UI Theme Customization</h3>
                 </div>
                 <p class="text-xs text-secondary mt-1 max-w-xl">
-                  Настройте фирменные цвета, заголовок и логотип загрузчика для приложения «${escapeHtml(application.name)}». Игроки увидят новый дизайн мгновенно.
+                  Customize colors, title, and logo for «${escapeHtml(application.name)}».
                 </p>
               </div>
               <button id="btn-goto-full-theme-builder" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
@@ -1358,7 +1358,7 @@ function initDashboardApp() {
                   <h3 class="font-bold text-white text-base">Monetization «Get Key» (LootLabs / Linkvertise / Work.ink)</h3>
                 </div>
                 <p class="text-xs text-secondary mt-1 max-w-xl">
-                  Позволяет игрокам получать временный бесплатный ключ (например на 24 часа), проходя короткие рекламные ссылки. Ключ автоматически привязывается к железу (HWID) игрока.
+                  Allows users to obtain a temporary key bound to their HWID.
                 </p>
               </div>
               <button id="btn-save-monetization-config" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
@@ -1422,7 +1422,7 @@ function initDashboardApp() {
                   </button>
                 </div>
                 <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 text-[11px] text-amber-200/80">
-                  <i class="bi bi-check2-circle text-amber-400 mr-1"></i> Игроку не нужно вводить ключ вручную! После завершения чекпоинта ключ мгновенно привязывается к его HWID.
+                  <i class="bi bi-check2-circle text-amber-400 mr-1"></i> Key binds to HWID automatically.
                 </div>
               </div>
             </div>
@@ -1443,7 +1443,7 @@ function initDashboardApp() {
                 LarpAuth SDK Integration
               </div>
               <p class="text-secondary text-xs">
-                Скопируй готовый класс в свой проект. Софт будет автоматически собирать HWID, проверять ключ по API и получать тариф прямо из базы UnoAuth!
+                Copy the SDK class into your project to collect HWID and verify keys.
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 font-mono text-[11px]">
                 <div class="p-3 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between">
@@ -1489,7 +1489,7 @@ function initDashboardApp() {
 # pip install requests cryptography
 from license_sdk import UnoAuth, LicenseError, TamperingDetectedError
 
-# === ТВОЙ СОФТ (Сквозное AES-256-GCM + RSA шифрование и защита от MITM) ===
+# === YOUR APP ===
 try:
     app = UnoAuth(
         name="${escapeHtml(application.name)}",
@@ -1504,9 +1504,9 @@ try:
     key = input("Enter license key: ").strip()
     app.license(key)
 
-    print(f"[OK] Добро пожаловать! Тариф: {app.user_data.get('plan')}, Дней: {app.user_data.get('daysLeft')}")
+    print(f"[OK] Welcome! Plan: {app.user_data.get('plan')}, Days: {app.user_data.get('daysLeft')}")
 except TamperingDetectedError as e:
-    print("[CRITICAL] ОБНАРУЖЕНА ПОПЫТКА ВЗЛОМА / ПОДМЕНЫ ТРАФИКА (MITM):", e)
+    print("[CRITICAL] TAMPER / MITM DETECTED:", e)
     sys.exit(1)
 except LicenseError as e:
     print("[ERROR] License error:", e)
@@ -1544,7 +1544,7 @@ class Program
         });
 
         dynamic data = await res.Content.ReadFromJsonAsync&lt;dynamic&gt;();
-        Console.WriteLine("[OK] Доступ разрешен! Данные с сайта получены.");
+        Console.WriteLine("[OK] Access granted!");
     }
 }</pre>
               </div>
@@ -1553,7 +1553,7 @@ class Program
               <div id="sdk-code-cpp" class="sdk-code-block hidden">
                 <div class="flex justify-end mb-2">
                   <button class="btn-copy-sdk-code px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-brand-blue text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                    <i class="bi bi-clipboard mr-1.5"></i> Copy весь C++ код
+                    <i class="bi bi-clipboard mr-1.5"></i> Copy C++ Code
                   </button>
                 </div>
                 <pre class="p-4 rounded-xl bg-black/60 font-mono text-[11px] text-brand-blue overflow-x-auto leading-relaxed">#include &lt;windows.h&gt;
@@ -1592,7 +1592,7 @@ bool CheckLicense(const std::string&amp; key) {
                   </div>
                   <div class="flex items-center gap-2">
                     <button class="btn-copy-sdk-code px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                      <i class="bi bi-clipboard mr-1.5"></i> Copy весь Lua скрипт
+                      <i class="bi bi-clipboard mr-1.5"></i> Copy Lua Script
                     </button>
                     <a href="/api/sdk/download?lang=lua" download="UnoAuth.lua" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white border border-white/10 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
                       <i class="bi bi-download mr-1.5"></i> Download UnoAuth.lua
@@ -1601,7 +1601,7 @@ bool CheckLicense(const std::string&amp; key) {
                 </div>
 
                 <div class="p-3 mb-3 rounded-xl bg-rose-950/20 border border-rose-500/20 text-rose-200 text-[11px] leading-relaxed">
-                  <i class="bi bi-lightbulb-fill text-amber-400 mr-1.5"></i> <b>Быстрый старт через loadstring в 1 строку:</b><br>
+                  <i class="bi bi-lightbulb-fill text-amber-400 mr-1.5"></i> <b>Quick start 1-line loadstring:</b><br>
                   <code class="text-rose-300 font-mono select-all">local UnoAuth = loadstring(game:HttpGet("https://unoauth.su/api/v1/roblox/sdk.lua"))()</code>
                 </div>
 
@@ -1614,7 +1614,7 @@ bool CheckLicense(const std::string&amp; key) {
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
--- Автоматический выбор доступного HTTP запроса в любом экзекуторе
+-- Auto-detect HTTP request function
 local request = (syn and syn.request)
     or (http and http.request)
     or http_request
@@ -1655,32 +1655,32 @@ local function authenticateUnoAuth(licenseKey)
 
     local data = HttpService:JSONDecode(response.Body)
     if data and (data.valid or data.success) then
-        print("[UnoAuth] Доступ разрешен! Тариф: " .. tostring(data.plan) .. " | Дней: " .. tostring(data.daysLeft or 0))
+        print("[LarpAuth] Access granted! Plan: " .. tostring(data.plan) .. " | Days: " .. tostring(data.daysLeft or 0))
         return true, data
     else
-        local errMsg = (data and data.error) or "Неверный лицензионный ключ"
-        warn("[UnoAuth] Error лицензии: " .. errMsg)
+        local errMsg = (data and data.error) or "Invalid license key"
+        warn("[LarpAuth] License error: " .. errMsg)
         return false, errMsg
     end
 end
 
--- === ПРОВЕРКА ЛИЦЕНЗИИ ПРИ ЗАПУСКЕ СКРИПТА ===
-local myKey = "UNO-XXXX-XXXX-XXXX" -- Вставь сюда ключ или используй UI ввода
+-- === LICENSE CHECK ON STARTUP ===
+local myKey = "UNO-XXXX-XXXX-XXXX" -- Insert key or use UI prompt
 local success, authData = authenticateUnoAuth(myKey)
 
 if not success then
-    -- Кикаем игрока или блокируем выполнение чита
+    -- Block execution on failure
     game.Players.LocalPlayer:Kick("UnoAuth: " .. tostring(authData))
     return
 end
 
 -- =======================================================
--- ТВОЙ ПРИВАТНЫЙ СКРИПТ (КОД ЧИТА / ХАБА НАЧИНАЕТСЯ ЗДЕСЬ)
+-- YOUR PROTECTED SCRIPT STARTS HERE
 -- =======================================================
-print("Добро пожаловать в " .. authData.appName .. "!")
+print("Welcome to " .. authData.appName .. "!")
 game.StarterGui:SetCore("SendNotification", {
     Title = "${escapeHtml(application.name)}",
-    Text = "Успешный вход! Тариф: " .. authData.plan,
+    Text = "Login successful! Plan: " .. authData.plan,
     Duration = 5
 })
 </pre>
@@ -1726,13 +1726,13 @@ game.StarterGui:SetCore("SendNotification", {
               <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
                 <div class="font-bold text-white flex items-center gap-2 text-sm">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-blue"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                  Keys интеграции приложения (UnoAuth SDK)
+                  Application Integration Keys (LarpAuth SDK)
                 </div>
                 <button id="btn-settings-open-sdk" class="btn-apple-glow px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
-                  <i class="bi bi-lightning-charge-fill mr-1.5 text-accent-security"></i> Открыть готовый код (SDK)
+                  <i class="bi bi-lightning-charge-fill mr-1.5 text-accent-security"></i> Open SDK Code
                 </button>
               </div>
-              <p class="text-secondary text-xs mb-3">Вставь эти два ID в свой код, чтобы софт подсасывал данные ключей с сайта:</p>
+              <p class="text-secondary text-xs mb-3">Use these IDs in your client:</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="p-3 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between">
                   <div>
@@ -1755,14 +1755,14 @@ game.StarterGui:SetCore("SendNotification", {
             <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
               <div>
                 <div class="font-bold text-white">Direct Syscall Terminate (Anti-Debug)</div>
-                <div class="text-secondary text-[11px]">Автоматический crash процесса при инжекте IDA / x64dbg</div>
+                <div class="text-secondary text-[11px]">Auto-terminate on IDA / x64dbg attach</div>
               </div>
               <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
             </div>
             <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
               <div>
                 <div class="font-bold text-white">TPM 2.0 PCR Integrity Lock</div>
-                <div class="text-secondary text-[11px]">Блокировка запуска при спуфинге HWID отпечатка</div>
+                <div class="text-secondary text-[11px]">Block launch on HWID spoof</div>
               </div>
               <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
             </div>
@@ -1796,10 +1796,10 @@ game.StarterGui:SetCore("SendNotification", {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">${UI_ICONS.shield}</span>
-                  <h3 class="font-bold text-white text-base">Криптографический щит, Anti-Cheat & Antifraud</h3>
+                  <h3 class="font-bold text-white text-base">Cryptographic Shield & Antifraud</h3>
                 </div>
                 <p class="text-xs text-secondary mt-1 max-w-xl">
-                  Сквозное шифрование сессий, пульс целостности (Heartbeat), Impossible Travel Guard, детекция спуферов железа и виртуальных машин.
+                  Session encryption, integrity heartbeat, sharing guard, anti-spoof, and anti-VM.
                 </p>
               </div>
               <button id="btn-save-security-config" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
@@ -1813,11 +1813,11 @@ game.StarterGui:SetCore("SendNotification", {
               <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex items-start justify-between gap-4">
                 <div>
                   <div class="font-bold text-white text-sm flex items-center gap-2">
-                    <span>Сквозное шифрование (E2EE Handshake)</span>
+                    <span>End-to-End Encryption (E2EE Handshake)</span>
                     <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">HMAC-SHA256</span>
                   </div>
                   <div class="text-xs text-secondary mt-1 leading-relaxed">
-                    Generating одноразового сессионного токена при каждом запуске. Трафик софта зашифрован и защищен от снифферов даже при подмене SSL-сертификата.
+                    One-time session token per launch.
                   </div>
                 </div>
                 <label class="toggle-switch shrink-0"><input type="checkbox" id="sec-toggle-e2ee" ${isE2ee ? 'checked' : ''}><span class="toggle-slider"></span></label>
@@ -1828,20 +1828,20 @@ game.StarterGui:SetCore("SendNotification", {
                 <div class="flex items-start justify-between gap-4">
                   <div>
                     <div class="font-bold text-white text-sm flex items-center gap-2">
-                      <span>Integrity Pulse (Пульс активности)</span>
+                      <span>Integrity Pulse (Heartbeat)</span>
                       <span class="px-2 py-0.5 rounded text-[10px] bg-brand-blue/10 text-brand-blue border border-brand-blue/20 font-mono">Heartbeat</span>
                     </div>
                     <div class="text-xs text-secondary mt-1 leading-relaxed">
-                      Периодический пинг от лоадера в фоне. Если процесс встал в x64dbg/IDA или закрыт — сессия немедленно замораживается.
+                      Periodic background heartbeat from loader.
                     </div>
                   </div>
                   <label class="toggle-switch shrink-0"><input type="checkbox" id="sec-toggle-heartbeat" ${isHb ? 'checked' : ''}><span class="toggle-slider"></span></label>
                 </div>
                 <div class="pt-2 border-t border-white/[0.04] flex items-center justify-between text-xs font-mono">
-                  <span class="text-secondary">Интервал пульса:</span>
+                  <span class="text-secondary">Heartbeat interval:</span>
                   <div class="flex items-center gap-1.5">
                     <input type="number" id="sec-input-hb-interval" value="${hbInterval}" min="5" max="300" class="w-16 px-2 py-1 rounded-lg bg-black/50 border border-white/10 text-right text-white text-xs font-mono">
-                    <span class="text-secondary">сек</span>
+                    <span class="text-secondary">sec</span>
                   </div>
                 </div>
               </div>
@@ -1850,11 +1850,11 @@ game.StarterGui:SetCore("SendNotification", {
               <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex items-start justify-between gap-4">
                 <div>
                   <div class="font-bold text-white text-sm flex items-center gap-2">
-                    <span>Принудительный Anti-Debug Lock</span>
+                    <span>Enforce Anti-Debug Lock</span>
                     <span class="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-300 border border-purple-500/20 font-mono">Process Exit</span>
                   </div>
                   <div class="text-xs text-secondary mt-1 leading-relaxed">
-                    Анализ флагов отладчика (IsDebuggerPresent, CheckRemoteDebugger, Hardware Breakpoints). При обнаружении отладчика софт аварийно завершает работу.
+                    Checks debugger flags and hardware breakpoints.
                   </div>
                 </div>
                 <label class="toggle-switch shrink-0"><input type="checkbox" id="sec-toggle-anti-debug" ${isAntiDebug ? 'checked' : ''}><span class="toggle-slider"></span></label>
@@ -1868,7 +1868,7 @@ game.StarterGui:SetCore("SendNotification", {
                     <span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/20 font-mono">Deception</span>
                   </div>
                   <div class="text-xs text-secondary mt-1 leading-relaxed">
-                    Вместо бана крякеру отдается видимость успешной авторизации, но с поврежденными/мусорными офсетами. Это заставляет крякеров часами искать несуществующую ошибку.
+                    Returns dummy offsets instead of a hard ban.
                   </div>
                 </div>
                 <label class="toggle-switch shrink-0"><input type="checkbox" id="sec-toggle-shadowban" ${isShadowban ? 'checked' : ''}><span class="toggle-slider"></span></label>
@@ -1883,7 +1883,7 @@ game.StarterGui:SetCore("SendNotification", {
                       <span class="px-2 py-0.5 rounded text-[10px] bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-mono">Geo & Subnet</span>
                     </div>
                     <div class="text-xs text-secondary mt-1 leading-relaxed">
-                      Детекция передачи ключа между разными людьми. Выявляет нереальные географические перемещения по IP и странам, а также смену подсетей за короткое время.
+                      Detects key sharing across locations/subnets.
                     </div>
                   </div>
                   <label class="toggle-switch shrink-0"><input type="checkbox" id="sec-toggle-sharing-guard" ${isSharingGuard ? 'checked' : ''}><span class="toggle-slider"></span></label>
@@ -1891,7 +1891,7 @@ game.StarterGui:SetCore("SendNotification", {
                 <div class="pt-2 border-t border-white/[0.04] flex items-center justify-between text-xs">
                   <div class="flex items-center gap-2">
                     <input type="checkbox" id="sec-toggle-auto-freeze-sharing" ${isAutoFreezeSharing ? 'checked' : ''} class="rounded border-white/20 bg-black/40 text-brand-blue focus:ring-0 cursor-pointer">
-                    <label for="sec-toggle-auto-freeze-sharing" class="text-secondary cursor-pointer select-none">Авто-заморозка ключа (Suspend) при детекции</label>
+                    <label for="sec-toggle-auto-freeze-sharing" class="text-secondary cursor-pointer select-none">Auto-suspend key on detection</label>
                   </div>
                   <span class="text-[10px] font-mono text-cyan-400">GUARD ACTIVE</span>
                 </div>
@@ -1906,7 +1906,7 @@ game.StarterGui:SetCore("SendNotification", {
                       <span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/10 text-rose-300 border border-rose-500/20 font-mono">Shannon Entropy</span>
                     </div>
                     <div class="text-xs text-secondary mt-1 leading-relaxed">
-                      Математический анализ энтропии Шеннона HWID. Блокирует фейковые HWID спуферов (00000000, 11111111, dummy) и аномальные паттерны.
+                      Blocks dummy/spoofed HWID patterns.
                     </div>
                   </div>
                   <label class="toggle-switch shrink-0"><input type="checkbox" id="sec-toggle-anti-spoof" ${isAntiSpoof ? 'checked' : ''}><span class="toggle-slider"></span></label>
@@ -2124,13 +2124,13 @@ std::thread([&]() {
 
                   let threatBadges = '';
                   if (s.isSharingSuspicious) {
-                    threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold" title="${escapeHtml(s.sharingReason || 'Подозрение на шеринг ключа')}">⚠️ SHARING</span>`;
+                    threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold" title="${escapeHtml(s.sharingReason || 'Suspected key sharing')}">⚠️ SHARING</span>`;
                   }
                   if (s.isSpoofed) {
-                    threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold" title="Спуфнутый или фиктивный HWID">🚫 SPOOFED</span>`;
+                    threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold" title="Spoofed or dummy HWID">🚫 SPOOFED</span>`;
                   }
                   if (s.isVm) {
-                    threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-purple-500/15 text-purple-300 border border-purple-500/30 font-semibold" title="Виртуальная машина">👾 VM</span>`;
+                    threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-purple-500/15 text-purple-300 border border-purple-500/30 font-semibold" title="Virtual machine">👾 VM</span>`;
                   }
                   if (s.riskScore && s.riskScore > 0) {
                     threatBadges += `<span class="px-1.5 py-0.5 rounded text-[9px] bg-red-500/10 text-rose-400 font-mono">Risk ${s.riskScore}%</span>`;
@@ -2200,7 +2200,7 @@ std::thread([&]() {
                   <h3 class="font-bold text-white text-base">Live Crash Logs & Error Analytics</h3>
                 </div>
                 <p class="text-xs text-secondary mt-1 max-w-xl">
-                  Автоматический сбор клиентских исключений, трассировок стека (<code class="text-rose-300">xpcall</code>), названий инжекторов и номеров строк кода.
+                  Automatic client crash & stacktrace collection (<code class="text-rose-300">xpcall</code>), injector names, and line numbers.
                 </p>
               </div>
               <div class="flex items-center gap-2">
@@ -2405,12 +2405,12 @@ std::thread([&]() {
                   <div>
                     <h3 class="font-bold text-white text-base">Emergency Application Killswitch</h3>
                     <div class="text-xs text-rose-400 font-mono mt-0.5">
-                      ${isKillswitch ? '<i class="bi bi-exclamation-triangle-fill text-accent-crimson mr-1"></i> KILLSWITCH ACTIVE — ALL CLIENTS BLOCKED' : 'Status: готов к экстренному отключению'}
+                      ${isKillswitch ? '<i class="bi bi-exclamation-triangle-fill text-accent-crimson mr-1"></i> KILLSWITCH ACTIVE — ALL CLIENTS BLOCKED' : 'Status: ready for emergency shutdown'}
                     </div>
                   </div>
                 </div>
                 <p class="text-xs text-secondary mt-2 max-w-xl">
-                  Мгновенно обрывает все активные подключения клиентов к софту, переводит статус в Frozen и блокирует любые новые запуски до ручного снятия блокировки.
+                  Immediately disconnects all active clients and blocks new launches.
                 </p>
               </div>
 
@@ -2479,7 +2479,7 @@ std::thread([&]() {
               <!-- MOTD (Message of the Day) -->
               <div>
                 <label class="block text-xs font-semibold text-white mb-1.5">Loader Announcement (MOTD):</label>
-                <textarea id="input-app-motd" rows="3" placeholder="Например: Вышел патч игры 1.45. Софт обновляется, инжект заблокирован во избежание детекта!" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-brand-blue placeholder:text-secondary/50 font-sans">${escapeHtml(curMotd)}</textarea>
+                <textarea id="input-app-motd" rows="3" placeholder="e.g. Game patch released. Client updating." class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-brand-blue placeholder:text-secondary/50 font-sans">${escapeHtml(curMotd)}</textarea>
                 <div class="text-[11px] text-secondary mt-1.5">
                   Clients fetch this via <span class="font-mono text-brand-blue">/api/v1/app-status/${escapeHtml(application.slug)}</span>
                 </div>
@@ -2538,7 +2538,7 @@ std::thread([&]() {
         document.getElementById('btn-trigger-killswitch')?.addEventListener('click', () => {
           showConfirmDialog(
             'ACTIVATE KILLSWITCH',
-            `Вы уверены, что хотите экстренно отключить приложение "${application.name}"? Все активные сессии игроков будут разорваны, а новые входы заблокированы!`,
+            `Are you sure you want to emergency-disable "${application.name}"? All active sessions will be terminated!`,
             async () => {
               try {
                 const res = await apiFetch(`/api/applications/${application.id}/killswitch`, { method: 'POST' });
@@ -2661,16 +2661,16 @@ std::thread([&]() {
             <td class="py-3 px-3 text-secondary text-[11px]">${lastSeen}</td>
             <td class="py-3 px-3 text-right">
               <div class="inline-flex items-center gap-1.5">
-                <button class="btn-extend-lic text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Extend действие">
+                <button class="btn-extend-lic text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Extend">
                   Extend
                 </button>
-                <button class="btn-reset-device text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Сбросить привязанный HWID">
+                <button class="btn-reset-device text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white" data-id="${lic.id}" data-key="${lic.key}" title="Reset HWID">
                   Reset HWID
                 </button>
-                <button class="btn-revoke-lic text-[11px] px-2 py-1 rounded ${isRevoked ? 'opacity-30 cursor-not-allowed' : 'bg-accent-crimson/15 text-accent-crimson hover:bg-accent-crimson/25'}" data-id="${lic.id}" data-key="${lic.key}" ${isRevoked ? 'disabled' : ''} title="Revoke лицензию">
+                <button class="btn-revoke-lic text-[11px] px-2 py-1 rounded ${isRevoked ? 'opacity-30 cursor-not-allowed' : 'bg-accent-crimson/15 text-accent-crimson hover:bg-accent-crimson/25'}" data-id="${lic.id}" data-key="${lic.key}" ${isRevoked ? 'disabled' : ''} title="Revoke license">
                   Revoke
                 </button>
-                <button class="btn-audit-lic text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-brand-blue" data-id="${lic.id}" data-key="${lic.key}" title="История аудита">
+                <button class="btn-audit-lic text-[11px] px-2 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-brand-blue" data-id="${lic.id}" data-key="${lic.key}" title="Audit history">
                   Audit
                 </button>
               </div>
@@ -2758,7 +2758,7 @@ std::thread([&]() {
           const licData = await apiFetch(`/api/licenses/${licId}`);
           const audit = licData.auditHistory || [];
           if (audit.length === 0) {
-            auditModalTimeline.innerHTML = `<div class="empty-state my-4"><div class="text-xs text-secondary">Events аудита для этой лицензии пока нет</div></div>`;
+            auditModalTimeline.innerHTML = `<div class="empty-state my-4"><div class="text-xs text-secondary">No audit events for this license yet</div></div>`;
           } else {
             auditModalTimeline.innerHTML = `
               <div class="audit-timeline">
@@ -3139,7 +3139,7 @@ std::thread([&]() {
         const res = await apiFetch('/api/entitlements');
         const entitlements = res.data || [];
         if (entitlements.length === 0) {
-          entContainer.innerHTML = '<span class="text-secondary text-[11px]">Нет созданных прав доступа. Создайте их во вкладке "Entitlements"</span>';
+          entContainer.innerHTML = '<span class="text-secondary text-[11px]">No entitlements created yet. "Entitlements"</span>';
         } else {
           entContainer.innerHTML = entitlements.map(e => `
             <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.04] cursor-pointer select-none">
@@ -3466,7 +3466,7 @@ std::thread([&]() {
       const res = await apiFetch('/api/customers');
       const customers = res.data || [];
       if (customers.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="bi bi-people"></i></div><div class="text-xs text-secondary">Клиентов пока нет</div></div>`;
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="bi bi-people"></i></div><div class="text-xs text-secondary">No customers yet</div></div>`;
         return;
       }
       container.innerHTML = `
@@ -3507,7 +3507,7 @@ std::thread([&]() {
       const res = await apiFetch('/api/devices');
       const devices = res.data || [];
       if (devices.length === 0) {
-        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="bi bi-laptop"></i></div><div class="text-xs text-secondary">Devices онлайн пока нет</div></div>`;
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="bi bi-laptop"></i></div><div class="text-xs text-secondary">No devices online</div></div>`;
         return;
       }
       container.innerHTML = `
@@ -3516,10 +3516,10 @@ std::thread([&]() {
             <thead>
               <tr class="border-b border-white/10 text-secondary uppercase pb-2">
                 <th class="py-2.5">HWID Hash</th>
-                <th class="py-2.5">Операционная система</th>
-                <th class="py-2.5">IP Адрес</th>
+                <th class="py-2.5">Operating System</th>
+                <th class="py-2.5">IP Address</th>
                 <th class="py-2.5">Status</th>
-                <th class="py-2.5">Последняя активность</th>
+                <th class="py-2.5">Last Activity</th>
                 <th class="py-2.5 text-right">Actions</th>
               </tr>
             </thead>
@@ -3533,10 +3533,10 @@ std::thread([&]() {
                   <td class="py-3 text-secondary">${new Date(d.last_seen_at).toLocaleString()}</td>
                   <td class="py-3 text-right">
                     ${d.status === 'banned' ? `
-                      <span class="badge-status badge-revoked text-[10px]">ЗАБАНЕН</span>
+                      <span class="badge-status badge-revoked text-[10px]">BANNED</span>
                     ` : `
                       <button class="btn-device-ban-hwid px-2.5 py-1 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-xs font-sans" data-hwid="${d.hwid_hash}">
-                        Забанить HWID
+                        Ban HWID
                       </button>
                     `}
                   </td>
@@ -3553,7 +3553,7 @@ std::thread([&]() {
         });
       });
     } catch (e) {
-      container.innerHTML = `<div class="text-accent-crimson text-xs">Error загрузки устройств</div>`;
+      container.innerHTML = `<div class="text-accent-crimson text-xs">Error loading devices</div>`;
     }
   }
 
@@ -3628,7 +3628,7 @@ async function handleUpdate(update) {
 
       await callTelegram("sendMessage", {
         chat_id: chatId,
-        text: \`**Добро пожаловать в официальный магазин ${shopName}!**\\n\\nВыберите нужный тариф подписки:\\nКлюч выдается автоматически сразу после оплаты.\`,
+        text: \`**Welcome to официальный магазин ${shopName}!**\\n\\nВыберите нужный тариф подписки:\\nКлюч выдается автоматически сразу после оплаты.\`,
         parse_mode: "Markdown",
         reply_markup: { inline_keyboard: keyboard }
       });
@@ -3648,7 +3648,7 @@ async function handleUpdate(update) {
 
       await callTelegram("sendMessage", {
         chat_id: chatId,
-        text: \`**Оплата тарифа: \${prod.name}**\\n\\nСумма к оплате: **\${prod.price} \${CURRENCY}**\\nСрок лицензии: **\${prod.duration_days} дней**\\n\\nВыберите способ оплаты:\`,
+        text: \`**Оплата тарифа: \${prod.name}**\\n\\nAmount к оплате: **\${prod.price} \${CURRENCY}**\\nСрок лицензии: **\${prod.duration_days} дней**\\n\\nВыберите способ оплаты:\`,
         parse_mode: "Markdown",
         reply_markup: {
           inline_keyboard: [
@@ -3719,8 +3719,8 @@ poll();
         shopState.shop = res.shop;
         const s = res.shop;
 
-        shopNameInput.value = s.name || 'Мой Магазин';
-        shopDescInput.value = s.description || 'Официальный магазин ключей';
+        shopNameInput.value = s.name || 'My Shop';
+        shopDescInput.value = s.description || 'Official key store';
         botTokenInput.value = s.telegram_bot_token || '';
         shopDiscordInput.value = s.discord_webhook_url || '';
         shopCurrencySelect.value = s.currency || 'RUB';
@@ -3745,21 +3745,21 @@ poll();
         document.getElementById('gw-lava-secret').value = gw.lava?.secret || '';
 
         shopState.products = Array.isArray(s.products) && s.products.length > 0 ? s.products : [
-          { id: 'p_1d', name: '1 День', duration_days: 1, price: 99, plan: 'Standard' },
-          { id: 'p_7d', name: '7 Дней', duration_days: 7, price: 299, plan: 'Standard' },
-          { id: 'p_30d', name: '30 Дней (Хит)', duration_days: 30, price: 699, plan: 'Standard' },
+          { id: 'p_1d', name: '1 Day', duration_days: 1, price: 99, plan: 'Standard' },
+          { id: 'p_7d', name: '7 Days', duration_days: 7, price: 299, plan: 'Standard' },
+          { id: 'p_30d', name: '30 Days (Popular)', duration_days: 30, price: 699, plan: 'Standard' },
           { id: 'p_lt', name: 'Lifetime (Lifetime)', duration_days: 3650, price: 1999, plan: 'Lifetime' }
         ];
 
         if (s.telegram_bot_username) {
           botUsernameText.textContent = s.telegram_bot_username;
-          botStatusText.textContent = 'Работает';
+          botStatusText.textContent = 'Running';
           botIndicator.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-          botCheckResult.textContent = `Подключен: ${s.telegram_bot_username} (готов к продажам)`;
+          botCheckResult.textContent = `Connected: ${s.telegram_bot_username} (ready)`;
           botCheckResult.className = 'text-[10px] text-emerald-400 mt-1';
         } else {
-          botUsernameText.textContent = 'Не подключен';
-          botStatusText.textContent = 'Остановлен';
+          botUsernameText.textContent = 'Not Connected';
+          botStatusText.textContent = 'Stopped';
           botIndicator.className = 'w-2 h-2 rounded-full bg-slate-500';
         }
 
@@ -3775,7 +3775,7 @@ poll();
       const curr = shopCurrencySelect.value || 'RUB';
       const symbol = curr === 'RUB' ? '₽' : curr === 'USD' ? '$' : curr === 'STARS' ? '⭐️' : '₮';
 
-      productsPill.textContent = `${shopState.products.length} тарифов`;
+      productsPill.textContent = `${shopState.products.length} plans`;
 
       productsContainer.innerHTML = shopState.products.map((p, idx) => `
         <div class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.02] border border-white/[0.05] hover:border-white/10 transition-colors">
@@ -3785,7 +3785,7 @@ poll();
             </div>
             <div>
               <div class="text-xs font-bold text-white">${escapeHtml(p.name)}</div>
-              <div class="text-[10px] text-secondary font-mono">${p.duration_days} дн. • Тариф: ${escapeHtml(p.plan || 'Standard')}</div>
+              <div class="text-[10px] text-secondary font-mono">${p.duration_days}d • Plan: ${escapeHtml(p.plan || 'Standard')}</div>
             </div>
           </div>
           <div class="flex items-center gap-3">
@@ -3820,12 +3820,12 @@ poll();
       if (document.getElementById('gw-crystalpay-enabled')?.checked) activeGateways.push('CrystalPAY');
       if (document.getElementById('gw-aaio-enabled')?.checked) activeGateways.push('Aaio');
       if (document.getElementById('gw-lava-enabled')?.checked) activeGateways.push('Lava');
-      gatewaysPill.textContent = activeGateways.length > 0 ? activeGateways.join(', ') : 'Не выбраны';
+      gatewaysPill.textContent = activeGateways.length > 0 ? activeGateways.join(', ') : 'None selected';
 
       const script = generateStandaloneBotScript({
         telegram_bot_token: botTokenInput.value.trim(),
         app_id: shopAppSelect.value,
-        name: shopNameInput.value.trim() || 'Мой Магазин',
+        name: shopNameInput.value.trim() || 'My Shop',
         currency: shopCurrencySelect.value,
         products: shopState.products
       });
@@ -3850,7 +3850,7 @@ poll();
           });
           if (res && res.success && res.bot) {
             botUsernameText.textContent = res.bot.username || res.bot.firstName;
-            botStatusText.textContent = 'Работает';
+            botStatusText.textContent = 'Running';
             botIndicator.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
             botCheckResult.textContent = `Success: @${res.bot.username || res.bot.firstName} (ID: ${res.bot.id})`;
             botCheckResult.className = 'text-[10px] text-emerald-400 mt-1';
@@ -3869,7 +3869,7 @@ poll();
       });
 
       document.getElementById('btn-add-shop-product')?.addEventListener('click', () => {
-        const name = prompt('Name тарифа (например: "14 Дней" или "VIP 30 Дней"):', '14 Дней');
+        const name = prompt('Name тарифа (например: "14 Days" или "VIP 30 Days"):', '14 Days');
         if (!name) return;
         const days = parseInt(prompt('Длительность в днях (число, например: 14):', '14'), 10) || 14;
         const price = parseFloat(prompt('Стоимость тарифа (число):', '499')) || 499;
@@ -3906,24 +3906,24 @@ poll();
 
           if (res && res.success && res.key) {
             openGenericModal(
-              'Тестовая покупка успешна!',
+              'Test purchase successful!',
               `<div class="space-y-4 text-xs">
-                <p class="text-secondary">Бот автопродаж успешно обработал заказ и сгенерировал реальный ключ UnoAuth:</p>
+                <p class="text-secondary">Sales bot processed order and generated key:</p>
                 <div class="p-4 rounded-2xl bg-white/[0.04] border border-emerald-500/30 space-y-2">
-                  <div class="text-[11px] font-mono text-secondary uppercase">Лицензионный ключ:</div>
+                  <div class="text-[11px] font-mono text-secondary uppercase">License Key:</div>
                   <div class="text-base font-mono font-bold text-emerald-400 select-all">${res.key}</div>
-                  <div class="text-[11px] text-secondary">Тариф: <b>${res.productName}</b> (${res.durationDays} дн.) • Сумма: <b>${res.price} ${res.currency}</b></div>
+                  <div class="text-[11px] text-secondary">Plan: <b>${res.productName}</b> (${res.durationDays}d) • Amount: <b>${res.price} ${res.currency}</b></div>
                 </div>
-                <p class="text-[11px] text-secondary">Этот ключ мгновенно появился в вашей вкладке <b>«Licenses»</b> и готов к запуску в чите/скрипте!</p>
+                <p class="text-[11px] text-secondary">This key appeared in your <b>«Licenses»</b> tab and is ready to use!</p>
               </div>`,
-              [{ text: 'Отлично', class: 'btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold text-white', close: true }]
+              [{ text: 'Great', class: 'btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold text-white', close: true }]
             );
-            showToast('Ключ успешно создан и отправлен!', 'success');
+            showToast('Key created and sent!', 'success');
           } else {
-            throw new Error(res.error || 'Error симуляции');
+            throw new Error(res.error || 'Simulation error');
           }
         } catch (err) {
-          showToast('Error симуляции покупки: ' + err.message, 'error');
+          showToast('Purchase simulation error: ' + err.message, 'error');
         } finally {
           setButtonLoading(btnTestBuy, false);
         }
@@ -3932,7 +3932,7 @@ poll();
       document.getElementById('btn-test-discord-webhook')?.addEventListener('click', async () => {
         const url = shopDiscordInput.value.trim();
         if (!url || !url.startsWith('http')) {
-          showToast('Введите корректный URL вебхука Discord', 'warning');
+          showToast('Enter a valid Discord webhook URL', 'warning');
           return;
         }
         try {
@@ -3941,12 +3941,12 @@ poll();
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               username: 'UnoAuth Sales Sentinel',
-              content: '**Тестовое уведомление**: бот автопродаж подключен к вашему Discord серверу!'
+              content: '**Test notification**: sales bot connected to your Discord server!'
             })
           });
-          showToast('Тестовое сообщение отправлено в Discord!', 'success');
+          showToast('Test message sent to Discord!', 'success');
         } catch (err) {
-          showToast('Не удалось отправить вебхук: ' + err.message, 'error');
+          showToast('Failed to send webhook: ' + err.message, 'error');
         }
       });
 
@@ -3954,7 +3954,7 @@ poll();
         setButtonLoading(btnSaveShop, true, 'Saving…');
         try {
           const body = {
-            name: shopNameInput.value.trim() || 'Мой Магазин',
+            name: shopNameInput.value.trim() || 'My Shop',
             description: shopDescInput.value.trim(),
             appId: shopAppSelect.value,
             telegram_bot_token: botTokenInput.value.trim(),
@@ -3978,7 +3978,7 @@ poll();
           });
 
           if (res && res.success) {
-            showToast('Settings магазина успешно сохранены!', 'success');
+            showToast('Shop settings saved!', 'success');
             updateWebLinkAndBotCode();
           } else {
             throw new Error(res.error || 'Save error');
@@ -3992,13 +3992,13 @@ poll();
 
       document.getElementById('btn-copy-shop-link')?.addEventListener('click', () => {
         navigator.clipboard.writeText(webLinkInput.value).then(() => {
-          showToast('Ссылка на магазин скопирована!', 'success');
+          showToast('Shop link copied!', 'success');
         });
       });
 
       document.getElementById('btn-copy-bot-script')?.addEventListener('click', () => {
         navigator.clipboard.writeText(botCodePreview.value).then(() => {
-          showToast('Код bot.js скопирован в буфер обмена!', 'success');
+          showToast('bot.js copied to clipboard!', 'success');
         });
       });
 
@@ -4010,7 +4010,7 @@ poll();
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast('Файл bot.js скачан!', 'success');
+        showToast('bot.js downloaded!', 'success');
       });
 
       [shopNameInput, shopDescInput, shopCurrencySelect, shopAppSelect].forEach(el => {
@@ -4025,8 +4025,8 @@ poll();
 
     container.innerHTML = `
       <div class="flex items-center gap-2 border-b border-white/[0.08] pb-1 mb-6" role="tablist">
-        <button id="tab-pm-gateways" class="admin-tab active inline-flex items-center gap-1.5"><i class="bi bi-credit-card-2-front"></i> Способы оплаты (Шлюзы)</button>
-        <button id="tab-pm-history" class="admin-tab inline-flex items-center gap-1.5"><i class="bi bi-bar-chart-line"></i> История поступлений</button>
+        <button id="tab-pm-gateways" class="admin-tab active inline-flex items-center gap-1.5"><i class="bi bi-credit-card-2-front"></i> Payment Methods (Gateways)</button>
+        <button id="tab-pm-history" class="admin-tab inline-flex items-center gap-1.5"><i class="bi bi-bar-chart-line"></i> Revenue History</button>
       </div>
       <div id="payments-subtab-container"></div>
     `;
@@ -4051,8 +4051,8 @@ poll();
           subContainer.innerHTML = `
             <div class="empty-state my-8">
               <div class="empty-state-icon"><i class="bi bi-credit-card-2-front"></i></div>
-              <h3 class="text-sm font-bold text-white mb-1">Поступлений пока нет</h3>
-              <p class="text-xs text-secondary mb-4">База данных чиста: поступления от клиентов составят $0.00 до первой успешной транзакции.</p>
+              <h3 class="text-sm font-bold text-white mb-1">No revenue yet</h3>
+              <p class="text-xs text-secondary mb-4">No completed transactions yet.</p>
             </div>
           `;
           return;
@@ -4060,21 +4060,21 @@ poll();
         subContainer.innerHTML = `
           <div class="flex items-center justify-between mb-6 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
             <div>
-              <div class="text-xs text-secondary">Общая сумма поступлений</div>
+              <div class="text-xs text-secondary">Total Revenue</div>
               <div class="text-2xl font-bold font-mono text-emerald-400 mt-1">${res.totalRevenue.toLocaleString()} USD</div>
             </div>
-            <span class="badge-status badge-active">Финансовый журнал</span>
+            <span class="badge-status badge-active">Transaction Log</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs font-mono">
               <thead>
                 <tr class="border-b border-white/10 text-secondary uppercase pb-2">
-                  <th class="py-2.5">Инвойс</th>
+                  <th class="py-2.5">Invoice</th>
                   <th class="py-2.5">Customer</th>
-                  <th class="py-2.5">Сумма</th>
-                  <th class="py-2.5">Метод</th>
+                  <th class="py-2.5">Amount</th>
+                  <th class="py-2.5">Method</th>
                   <th class="py-2.5">Status</th>
-                  <th class="py-2.5">Дата</th>
+                  <th class="py-2.5">Date</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.04]">
@@ -4093,7 +4093,7 @@ poll();
           </div>
         `;
       } catch (e) {
-        subContainer.innerHTML = `<div class="text-accent-crimson text-xs">Error загрузки истории платежей</div>`;
+        subContainer.innerHTML = `<div class="text-accent-crimson text-xs">Error loading payment history</div>`;
       }
     };
 
@@ -4111,23 +4111,23 @@ poll();
       container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-            <h3 class="text-sm font-bold text-white mb-4">Распределение по тарифам</h3>
+            <h3 class="text-sm font-bold text-white mb-4">Distribution by Plan</h3>
             <div class="space-y-3 font-mono text-xs">
-              ${planEntries.length === 0 ? '<div class="text-secondary text-xs">Нет выпущенных лицензий</div>' : planEntries.map(([plan, count]) => `
+              ${planEntries.length === 0 ? '<div class="text-secondary text-xs">No licenses issued</div>' : planEntries.map(([plan, count]) => `
                 <div class="flex items-center justify-between">
                   <span class="text-secondary">${plan}</span>
-                  <span class="font-bold text-white">${count} ключей</span>
+                  <span class="font-bold text-white">${count} keys</span>
                 </div>
               `).join('')}
             </div>
           </div>
           <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-            <h3 class="text-sm font-bold text-white mb-4">Licenses по продуктам</h3>
+            <h3 class="text-sm font-bold text-white mb-4">Licenses by Product</h3>
             <div class="space-y-3 font-mono text-xs">
-              ${appEntries.length === 0 ? '<div class="text-secondary text-xs">Нет привязок к продуктам</div>' : appEntries.map(([app, count]) => `
+              ${appEntries.length === 0 ? '<div class="text-secondary text-xs">No product bindings</div>' : appEntries.map(([app, count]) => `
                 <div class="flex items-center justify-between">
                   <span class="text-secondary">${app}</span>
-                  <span class="font-bold text-brand-blue">${count} шт.</span>
+                  <span class="font-bold text-brand-blue">${count}</span>
                 </div>
               `).join('')}
             </div>
@@ -4135,7 +4135,7 @@ poll();
         </div>
       `;
     } catch (e) {
-      container.innerHTML = `<div class="text-accent-crimson text-xs">Error аналитики</div>`;
+      container.innerHTML = `<div class="text-accent-crimson text-xs">Analytics error</div>`;
     }
   }
 
@@ -4154,7 +4154,7 @@ poll();
       const res = await apiFetch('/api/webhooks');
       items = res.data || [];
     } catch (e) {
-      container.innerHTML = `<div class="text-accent-crimson text-xs">Error загрузки вебхуков: ${escapeHtml(e.message)}</div>`;
+      container.innerHTML = `<div class="text-accent-crimson text-xs">Error loading webhooks: ${escapeHtml(e.message)}</div>`;
       return;
     }
 
@@ -4174,13 +4174,13 @@ poll();
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-5">
         <div>
           <div class="text-sm font-bold text-white">Webhooks (${items.length})</div>
-          <div class="text-[11px] text-secondary mt-0.5">HMAC-SHA256 подпись • exponential backoff 1m→5m→15m→1h→6h→24h • SSRF-защита</div>
+          <div class="text-[11px] text-secondary mt-0.5">HMAC-SHA256 signature • exponential backoff • SSRF protection</div>
         </div>
-        <button id="btn-wh-create" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold">+ Create вебхук</button>
+        <button id="btn-wh-create" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold">+ Create Webhook</button>
       </div>
       <div id="wh-secret-once" class="hidden mb-4 p-4 rounded-2xl border border-accent-amber/40 bg-accent-amber/10"></div>
       <div class="space-y-3" id="wh-list">
-        ${items.length === 0 ? `<div class="empty-state"><div class="empty-state-icon"><i class="bi bi-link-45deg"></i></div><div class="text-xs text-secondary">Webhooks еще не зарегистрированы. Создайте первый — секрет показывается только один раз.</div></div>` : items.map(w => {
+        ${items.length === 0 ? `<div class="empty-state"><div class="empty-state-icon"><i class="bi bi-link-45deg"></i></div><div class="text-xs text-secondary">No webhooks registered yet.</div></div>` : items.map(w => {
           const isDiscord = /discord(?:app)?\.com\/api\/webhooks\//i.test(w.url);
           return `
           <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06]" data-wh-id="${escapeHtml(w.id)}">
@@ -4201,11 +4201,11 @@ poll();
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-wrap shrink-0">
-                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white flex items-center gap-1" data-act="deliveries"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> История</button>
-                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white flex items-center gap-1" data-act="test">${UI_ICONS.signal} Тест</button>
-                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white flex items-center justify-center" data-act="edit" title="Редактировать">${UI_ICONS.edit}</button>
-                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white" data-act="toggle">${w.enabled ? '⏸ Откл' : '▶ Вкл'}</button>
-                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-accent-amber flex items-center gap-1" data-act="rotate">${UI_ICONS.key} Секрет</button>
+                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white flex items-center gap-1" data-act="deliveries"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> History</button>
+                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white flex items-center gap-1" data-act="test">${UI_ICONS.signal} Test</button>
+                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white flex items-center justify-center" data-act="edit" title="Edit">${UI_ICONS.edit}</button>
+                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-white" data-act="toggle">${w.enabled ? '⏸ Disable' : '▶ Enable'}</button>
+                <button class="wh-btn px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-[11px] text-accent-amber flex items-center gap-1" data-act="rotate">${UI_ICONS.key} Secret</button>
                 <button class="wh-btn px-2.5 py-1.5 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-[11px] text-accent-crimson flex items-center justify-center" data-act="delete" title="Delete">${UI_ICONS.trash}</button>
               </div>
             </div>
@@ -4215,26 +4215,26 @@ poll();
       </div>
       <div id="wh-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl">
         <div class="relative w-full max-w-lg p-6 rounded-3xl border border-white/15 bg-[#0d0d14] shadow-2xl max-h-[90vh] overflow-y-auto">
-          <h3 class="text-base font-bold text-white" id="wh-modal-title">Новый вебхук</h3>
-          <p class="text-[11px] text-secondary mt-1 mb-4">Поддерживаются стандартные HTTP(S) эндпоинты (JSON) и <b>Discord Webhooks</b> (автоматические Embeds-карточки). Приватные IP и localhost блокируются SSRF-защитой.</p>
+          <h3 class="text-base font-bold text-white" id="wh-modal-title">New Webhook</h3>
+          <p class="text-[11px] text-secondary mt-1 mb-4">Supports standard HTTP(S) JSON endpoints and <b>Discord Webhooks</b> (auto Embeds). Private IPs and localhost are blocked.</p>
           <div class="space-y-3">
             <div>
-              <label class="block text-[11px] text-secondary mb-1">URL доставки (POST, application/json или Discord Webhook)</label>
-              <input id="wh-field-url" type="url" placeholder="https://discord.com/api/webhooks/... или https://api.myserver.com/hooks" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white font-mono focus:border-brand-blue focus:outline-none">
+              <label class="block text-[11px] text-secondary mb-1">Delivery URL (POST application/json or Discord Webhook)</label>
+              <input id="wh-field-url" type="url" placeholder="https://discord.com/api/webhooks/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white font-mono focus:border-brand-blue focus:outline-none">
             </div>
             <div>
-              <label class="block text-[11px] text-secondary mb-1">App (необязательно — пусто = все приложения аккаунта)</label>
+              <label class="block text-[11px] text-secondary mb-1">App (optional — empty = all apps)</label>
               <select id="wh-field-app" class="apple-select w-full px-3.5 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white">
                 <option value="">— All Applications —</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] text-secondary mb-1">Подписанные события</label>
+              <label class="block text-[11px] text-secondary mb-1">Subscribed Events</label>
               <div id="wh-field-events" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto p-2 rounded-xl bg-white/[0.02] border border-white/[0.06]">
-                ${eventCatalog.map(e => `<label class="flex items-center gap-2 text-[11px] font-mono text-white/90 px-2 py-1.5 rounded-lg hover:bg-white/[0.04] cursor-pointer"><input type="checkbox" value="${escapeHtml(e)}" class="accent-[#2997ff]"> ${escapeHtml(e)}</label>`).join('') || '<div class="text-[11px] text-secondary">Каталог событий недоступен</div>'}
+                ${eventCatalog.map(e => `<label class="flex items-center gap-2 text-[11px] font-mono text-white/90 px-2 py-1.5 rounded-lg hover:bg-white/[0.04] cursor-pointer"><input type="checkbox" value="${escapeHtml(e)}" class="accent-[#2997ff]"> ${escapeHtml(e)}</label>`).join('') || '<div class="text-[11px] text-secondary">Event catalog unavailable</div>'}
               </div>
             </div>
-            <label class="flex items-center gap-2 text-[11px] text-white/90 cursor-pointer"><input id="wh-field-enabled" type="checkbox" checked class="accent-[#30d158]"> Включен сразу</label>
+            <label class="flex items-center gap-2 text-[11px] text-white/90 cursor-pointer"><input id="wh-field-enabled" type="checkbox" checked class="accent-[#30d158]"> Enabled immediately</label>
           </div>
           <div class="flex items-center justify-end gap-2.5 mt-5">
             <button id="wh-modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-white bg-white/[0.05]">Cancel</button>
@@ -4267,21 +4267,21 @@ poll();
     function showSecretOnce(secret, contextMsg) {
       secretOnce.classList.remove('hidden');
       secretOnce.innerHTML = `
-        <div class="text-xs font-bold text-accent-amber mb-1 flex items-center gap-1.5">${UI_ICONS.key} <span>${escapeHtml(contextMsg)} — скопируйте сейчас, больше он показан не будет</span></div>
+        <div class="text-xs font-bold text-accent-amber mb-1 flex items-center gap-1.5">${UI_ICONS.key} <span>${escapeHtml(contextMsg)} — copy now, it will not be shown again</span></div>
         <div class="flex items-center gap-2">
           <code class="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-accent-amber/30 text-[11px] font-mono text-white break-all select-all">${escapeHtml(secret)}</code>
           <button id="wh-secret-copy" class="px-3 py-2 rounded-xl bg-accent-amber/20 hover:bg-accent-amber/30 text-accent-amber text-xs font-bold shrink-0">Copy</button>
-          <button id="wh-secret-hide" class="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 text-secondary text-xs shrink-0">Скрыть</button>
+          <button id="wh-secret-hide" class="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 text-secondary text-xs shrink-0">Hide</button>
         </div>`;
       container.querySelector('#wh-secret-copy').onclick = () => {
-        navigator.clipboard?.writeText(secret).then(() => showToast('Секрет скопирован', 'success')).catch(() => showToast('Failed to copy', 'error'));
+        navigator.clipboard?.writeText(secret).then(() => showToast('Secret copied', 'success')).catch(() => showToast('Failed to copy', 'error'));
       };
       container.querySelector('#wh-secret-hide').onclick = () => secretOnce.classList.add('hidden');
     }
 
     function openModal(wh) {
       editingId = wh ? wh.id : null;
-      modalTitle.textContent = wh ? `Редактировать вебхук` : 'Новый вебхук';
+      modalTitle.textContent = wh ? `Edit Webhook` : 'New Webhook';
       urlInput.value = wh ? wh.url : '';
       appSelect.value = wh && wh.app_id ? wh.app_id : '';
       enabledInput.checked = wh ? !!wh.enabled : true;
@@ -4297,8 +4297,8 @@ poll();
 
     container.querySelector('#wh-modal-save').onclick = async () => {
       const checkedEvents = [...eventsBox.querySelectorAll('input[type=checkbox]:checked')].map(cb => cb.value);
-      if (!urlInput.value.trim()) { showToast('Укажите URL', 'error'); return; }
-      if (checkedEvents.length === 0) { showToast('Выберите хотя бы одно событие', 'error'); return; }
+      if (!urlInput.value.trim()) { showToast('Enter URL', 'error'); return; }
+      if (checkedEvents.length === 0) { showToast('Select at least one event', 'error'); return; }
       const payload = {
         url: urlInput.value.trim(),
         events: checkedEvents,
@@ -4312,7 +4312,7 @@ poll();
         } else {
           const created = await apiFetch('/api/webhooks', { method: 'POST', body: JSON.stringify(payload) });
           showToast('Webhook created', 'success');
-          if (created && created.secret) showSecretOnce(created.secret, 'Новый секрет вебхука');
+          if (created && created.secret) showSecretOnce(created.secret, 'New Webhook Secret');
         }
         closeModal();
         loadWebhooksView();
@@ -4329,7 +4329,7 @@ poll();
           const act = btn.getAttribute('data-act');
           try {
             if (act === 'delete') {
-              showConfirmDialog('Delete вебхук?', `Доставка на ${(wh && wh.url) || id} будет остановлена, история попыток удалена.`, async () => {
+              showConfirmDialog('Delete webhook?', `Deliveries to ${(wh && wh.url) || id} will stop.`, async () => {
                 await apiFetch(`/api/webhooks/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 showToast('Webhook deleted', 'success');
                 loadWebhooksView();
@@ -4342,7 +4342,7 @@ poll();
             } else if (act === 'rotate') {
               showConfirmDialog('Rotate secret?', 'The old secret will stop working immediately. The new one will be shown once.', async () => {
                 const r = await apiFetch(`/api/webhooks/${encodeURIComponent(id)}/rotate-secret`, { method: 'POST' });
-                if (r && r.secret) showSecretOnce(r.secret, 'Новый секрет (старый недействителен)');
+                if (r && r.secret) showSecretOnce(r.secret, 'New secret (old invalidated)');
                 showToast('Secret rotated', 'success');
                 loadWebhooksView();
               });
@@ -4367,12 +4367,12 @@ poll();
     });
 
     async function loadDeliveriesBox(box, webhookId) {
-      box.innerHTML = `<div class="text-[11px] text-secondary">Loading истории доставок…</div>`;
+      box.innerHTML = `<div class="text-[11px] text-secondary">Loading delivery history…</div>`;
       try {
         const r = await apiFetch(`/api/webhooks/${encodeURIComponent(webhookId)}/deliveries?limit=20`);
         const ds = r.data || [];
         if (ds.length === 0) {
-          box.innerHTML = `<div class="text-[11px] text-secondary">Доставок пока нет — они появятся при наступлении подписанных событий.</div>`;
+          box.innerHTML = `<div class="text-[11px] text-secondary">No deliveries yet.</div>`;
           return;
         }
         box.innerHTML = `
@@ -4385,7 +4385,7 @@ poll();
                     <span class="text-brand-blue">${escapeHtml(d.event)}</span>
                     <span class="text-secondary">${escapeHtml(d.id)}</span>
                   </div>
-                  ${(d.status === 'failed' || d.status === 'retrying' || d.status === 'cancelled') ? `<button class="wh-retry px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white text-[10px]" data-delivery="${escapeHtml(d.id)}">↻ Повторить</button>` : ''}
+                  ${(d.status === 'failed' || d.status === 'retrying' || d.status === 'cancelled') ? `<button class="wh-retry px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white text-[10px]" data-delivery="${escapeHtml(d.id)}">↻ Retry</button>` : ''}
                 </div>
                 <div class="text-secondary mt-1">
                   ${d.last_status_code !== null && d.last_status_code !== undefined ? `HTTP ${escapeHtml(String(d.last_status_code))} • ` : ''}${d.last_error ? escapeHtml(d.last_error) : 'ok'}${d.next_retry_at ? ` • retry at ${escapeHtml(d.next_retry_at)}` : ''} • ${escapeHtml(d.created_at)}
@@ -4404,7 +4404,7 @@ poll();
           };
         });
       } catch (e) {
-        box.innerHTML = `<div class="text-accent-crimson text-[11px]">Error истории: ${escapeHtml(e.message)}</div>`;
+        box.innerHTML = `<div class="text-accent-crimson text-[11px]">History error: ${escapeHtml(e.message)}</div>`;
       }
     }
   }
@@ -4431,7 +4431,7 @@ poll();
     container.innerHTML = `
       <div class="py-12 text-center text-secondary">
         <div class="animate-spin inline-block w-6 h-6 border-2 border-brand-blue border-t-transparent rounded-full mb-2"></div>
-        <div class="text-xs">Loading релизов...</div>
+        <div class="text-xs">Loading releases...</div>
       </div>
     `;
 
@@ -4445,8 +4445,8 @@ poll();
         container.innerHTML = `
           <div class="py-12 text-center text-secondary">
             <div class="text-3xl mb-2 text-brand-blue"><i class="bi bi-rocket-takeoff"></i></div>
-            <div class="text-sm font-semibold text-white">Releases не найдены${channel !== 'all' ? ` в канале "${channel}"` : ''}</div>
-            <div class="text-xs text-secondary mt-1">Опубликуйте новую версию для доставки обновлений клиентам</div>
+            <div class="text-sm font-semibold text-white">No releases found${channel !== 'all' ? ` in channel "${channel}"` : ''}</div>
+            <div class="text-xs text-secondary mt-1">Publish a new version for client updates</div>
             <button id="btn-create-first-release" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold text-white mt-4 inline-flex items-center gap-1.5 cursor-pointer">
               <span>+ New Release</span>
             </button>
@@ -4466,11 +4466,11 @@ poll();
                 : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-400 border border-purple-500/30">Nightly</span>');
 
             const statusBadge = r.status === 'published'
-              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">Опубликован</span>'
-              : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-secondary border border-white/10">Черновик</span>';
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">Published</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-secondary border border-white/10">Draft</span>';
 
             const mandatoryBadge = r.is_mandatory
-              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Обязательное</span>'
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Mandatory</span>'
               : '';
 
             const appObj = state.applications.find(a => a.id === r.app_id || a.id === r.application_id);
@@ -4493,9 +4493,9 @@ poll();
                     ` : ''}
 
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-secondary">
-                      <span>Размер: <b class="text-white">${escapeHtml(r.file_size || 'N/A')}</b></span>
+                      <span>Size: <b class="text-white">${escapeHtml(r.file_size || 'N/A')}</b></span>
                       <span>•</span>
-                      <span>Скачиваний: <b class="text-emerald-400">${r.download_count || 0}</b></span>
+                      <span>Downloads: <b class="text-emerald-400">${r.download_count || 0}</b></span>
                       <span>•</span>
                       <span>Created: <b class="text-white">${new Date(r.created_at).toLocaleDateString()}</b></span>
                       ${r.download_url ? `<span>•</span> <a href="${escapeHtml(r.download_url)}" target="_blank" class="text-brand-blue hover:underline truncate max-w-xs">${escapeHtml(r.download_url)}</a>` : ''}
@@ -4517,7 +4517,7 @@ poll();
                     </a>
                     ${r.status === 'draft' ? `
                       <button class="btn-publish-release px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer" data-id="${r.id}">
-                        <span>Опубликовать</span>
+                        <span>Publish</span>
                       </button>
                     ` : ''}
                     <button class="btn-delete-release px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer" data-id="${r.id}" data-version="${escapeHtml(r.version)}">
@@ -4561,7 +4561,7 @@ poll();
           const ver = btn.getAttribute('data-version');
           showConfirmDialog(
             'Delete Release',
-            `Вы действительно хотите удалить релиз v${ver}? Это действие нельзя отменить.`,
+            `Delete release v${ver}? This cannot be undone.`,
             async () => {
               try {
                 await apiFetch(`/api/releases/${id}`, { method: 'DELETE' });
@@ -4578,7 +4578,7 @@ poll();
     } catch (e) {
       container.innerHTML = `
         <div class="py-8 text-center text-accent-crimson text-xs">
-          Error загрузки релизов: ${escapeHtml(e.message)}
+          Error loading releases: ${escapeHtml(e.message)}
         </div>
       `;
     }
@@ -4700,10 +4700,10 @@ ${chunkStrings.join(',\n')}
     if ${varLoader} then
         local _ok, _runErr = pcall(${varLoader})
         if not _ok then
-            warn("[UnoAuth] Error выполнения защищенного кода: " .. tostring(_runErr))
+            warn("[LarpAuth] Protected code execution error: " .. tostring(_runErr))
         end
     else
-        warn("[UnoAuth] Error парсинга байткода: " .. tostring(${varErr}))
+        warn("[LarpAuth] Bytecode parse error: " .. tostring(${varErr}))
     end`;
     } else {
       const indented = codeToProtect.split(/\r?\n/).map(l => '    ' + l).join('\n');
@@ -4837,7 +4837,7 @@ end)
             
             rawSizeMetric.textContent = ((s.raw_code || '').length / 1024).toFixed(1) + ' KB';
             protSizeMetric.textContent = ((s.protected_code || '').length / 1024).toFixed(1) + ' KB';
-            statusBadge.innerHTML = '<i class="bi bi-cloud-check mr-1"></i> Сохранен в облаке';
+            statusBadge.innerHTML = '<i class="bi bi-cloud-check mr-1"></i> Saved in cloud';
             statusBadge.className = 'text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20';
 
             if (protectorState.activeTab === 'loadstring') {
@@ -4947,7 +4947,7 @@ local Window = Luna:CreateWindow({
     LogoID = "82795327169782",
     LoadingEnabled = true,
     LoadingTitle = "Loading hub...",
-    LoadingSubtitle = "Тариф: " .. tostring(_auth:GetPlan()),
+    LoadingSubtitle = "Plan: " .. tostring(_auth:GetPlan()),
     ConfigSettings = {
         RootFolder = nil,
         ConfigFolder = "MyHubConfigs"
@@ -4956,11 +4956,11 @@ local Window = Luna:CreateWindow({
 })
 
 local CombatTab = Window:CreateTab({ Name = "Aimbot", Icon = "gps_fixed", ImageSource = "Material", ShowTitle = true })
-local EspTab = Window:CreateTab({ Name = "ВХ (ESP)", Icon = "visibility", ImageSource = "Material", ShowTitle = true })
-local UtilsTab = Window:CreateTab({ Name = "Утилиты", Icon = "view_in_ar", ImageSource = "Material", ShowTitle = true })
+local EspTab = Window:CreateTab({ Name = "ESP", Icon = "visibility", ImageSource = "Material", ShowTitle = true })
+local UtilsTab = Window:CreateTab({ Name = "Utilities", Icon = "view_in_ar", ImageSource = "Material", ShowTitle = true })
 
 CombatTab:CreateToggle({
-    Name = "Включить Aimbot",
+    Name = "Enable Aimbot",
     CurrentValue = false,
     Callback = function(val)
         print("Aimbot:", val)
@@ -4968,7 +4968,7 @@ CombatTab:CreateToggle({
 })
 
 EspTab:CreateToggle({
-    Name = "ESP Box (Игроки)",
+    Name = "ESP Box (Players)",
     CurrentValue = false,
     Callback = function(val)
         print("ESP Box:", val)
@@ -5092,7 +5092,7 @@ EspTab:CreateToggle({
           protSizeMetric.textContent = (protectedCode.length / 1024).toFixed(1) + ' KB';
           layerMetric.textContent = virtualize ? 'XOR-Bytecode' : 'Auth-Wrapped';
 
-          statusBadge.innerHTML = cloudSaved ? '<i class="bi bi-cloud-check mr-1"></i> В облаке (UnoShield)' : '<i class="bi bi-shield-check mr-1"></i> Защищен (Локально)';
+          statusBadge.innerHTML = cloudSaved ? '<i class="bi bi-cloud-check mr-1"></i> In Cloud (LarpShield)' : '<i class="bi bi-shield-check mr-1"></i> Protected (Local)';
           statusBadge.className = 'text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20';
 
           if (cloud && !cloudSaved) {
@@ -5214,7 +5214,7 @@ EspTab:CreateToggle({
       const total = scripts.length;
       if (countBadge) countBadge.textContent = total;
       if (summaryBadge) {
-        const noun = total === 1 ? 'СОФТ' : (total >= 2 && total <= 4 ? 'СОФТА' : 'СОФТОВ');
+        const noun = total === 1 ? 'SCRIPT' : (total >= 2 && total <= 4 ? 'SCRIPTS' : 'SCRIPTS');
         summaryBadge.textContent = `${total} ${noun}`;
       }
       if (statActiveCount) statActiveCount.textContent = total;
@@ -5225,7 +5225,7 @@ EspTab:CreateToggle({
       if (container) {
         container.innerHTML = `
           <div class="rounded-3xl bg-[#0e0e16] border border-red-500/20 p-6 text-center text-xs text-red-400">
-            Error при загрузке каталога софтов: ${escapeHtml(err.message || 'Error сети')}
+            Error loading scripts: ${escapeHtml(err.message || 'Network error')}
           </div>
         `;
       }
@@ -5260,14 +5260,14 @@ EspTab:CreateToggle({
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="rounded-3xl bg-[#0e0e16] border border-white/[0.08] p-12 text-center text-secondary text-xs">
-          Ничего не найдено по запросу "<span class="text-white">${escapeHtml(term)}</span>"
+          No results for "<span class="text-white">${escapeHtml(term)}</span>"
         </div>
       `;
       return;
     }
 
     container.innerHTML = filtered.map(s => {
-      const createdDate = s.created_at ? new Date(s.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Недавно';
+      const createdDate = s.created_at ? new Date(s.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recently';
       const updatedDate = s.updated_at ? new Date(s.updated_at).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : createdDate;
       const title = s.title || s.app_name || 'UnoAuth Protected Script';
       const loadstringCode = s.loadstring || `loadstring(game:HttpGet("${s.cloudUrl}"))()`;
@@ -5292,17 +5292,17 @@ EspTab:CreateToggle({
                   <span class="px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-secondary font-mono text-[10px] font-semibold">${escapeHtml(s.app_id)}</span>
                   <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold flex items-center gap-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Облачный лоадер</span>
+                    <span>Cloud Loader</span>
                   </span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-secondary">
-                  <span>Обновлен: <span class="text-white">${escapeHtml(updatedDate)}</span></span>
+                  <span>Updated: <span class="text-white">${escapeHtml(updatedDate)}</span></span>
                   <span class="text-white/20">•</span>
                   <span>Application: <span class="text-white">${escapeHtml(s.app_name || s.app_id)}</span></span>
                   <span class="text-white/20">•</span>
-                  <span>Размер: <span class="text-emerald-400 font-mono">${protSizeKb} KB</span></span>
-                  ${rawSizeKb !== '—' ? `<span class="text-white/40 font-mono">(${rawSizeKb} KB исходник)</span>` : ''}
+                  <span>Size: <span class="text-emerald-400 font-mono">${protSizeKb} KB</span></span>
+                  ${rawSizeKb !== '—' ? `<span class="text-white/40 font-mono">(${rawSizeKb} KB source)</span>` : ''}
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
@@ -5325,22 +5325,22 @@ EspTab:CreateToggle({
 
             <!-- RIGHT: ACTIONS -->
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
-              <button type="button" class="btn-copy-card-loadstring px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-lg active:scale-95" data-loadstring="${encodeURIComponent(loadstringCode)}" title="Copy готовый 1-Click Loadstring для покупателей">
+              <button type="button" class="btn-copy-card-loadstring px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-lg active:scale-95" data-loadstring="${encodeURIComponent(loadstringCode)}" title="Copy 1-Click Loadstring">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 <span>Copy Loadstring</span>
               </button>
 
-              <button type="button" class="btn-edit-protected-script px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" data-app-id="${escapeHtml(s.app_id)}" title="Открыть в генераторе для редактирования или пересборки">
+              <button type="button" class="btn-edit-protected-script px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" data-app-id="${escapeHtml(s.app_id)}" title="Open in generator">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span>Редактировать</span>
+                <span>Edit</span>
               </button>
 
-              <button type="button" class="btn-download-card-lua px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" data-app-id="${escapeHtml(s.app_id)}" data-title="${encodeURIComponent(title)}" title="Download зашифрованный .lua файл">
+              <button type="button" class="btn-download-card-lua px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" data-app-id="${escapeHtml(s.app_id)}" data-title="${encodeURIComponent(title)}" title="Download encrypted .lua file">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>.lua</span>
               </button>
 
-              <button type="button" class="btn-delete-protected-script p-2 rounded-xl bg-white/[0.02] hover:bg-red-500/10 border border-white/5 hover:border-red-500/30 text-secondary hover:text-red-400 transition-colors cursor-pointer" data-script-id="${escapeHtml(s.id)}" data-app-id="${escapeHtml(s.app_id)}" data-title="${encodeURIComponent(title)}" title="Delete из облака">
+              <button type="button" class="btn-delete-protected-script p-2 rounded-xl bg-white/[0.02] hover:bg-red-500/10 border border-white/5 hover:border-red-500/30 text-secondary hover:text-red-400 transition-colors cursor-pointer" data-script-id="${escapeHtml(s.id)}" data-app-id="${escapeHtml(s.app_id)}" data-title="${encodeURIComponent(title)}" title="Delete from cloud">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
               </button>
             </div>
@@ -5356,7 +5356,7 @@ EspTab:CreateToggle({
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               </button>
             </div>
-            <a href="${escapeHtml(s.cloudUrl)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-secondary hover:text-white text-[11px] font-mono flex items-center justify-center gap-1 transition-colors shrink-0" title="Открыть чистый исходник в браузере">
+            <a href="${escapeHtml(s.cloudUrl)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-secondary hover:text-white text-[11px] font-mono flex items-center justify-center gap-1 transition-colors shrink-0" title="Open raw source">
               <span>Raw</span>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </a>
@@ -5403,7 +5403,7 @@ EspTab:CreateToggle({
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const scriptId = btn.dataset.scriptId || btn.dataset.appId;
-        const title = decodeURIComponent(btn.dataset.title || 'Софт');
+        const title = decodeURIComponent(btn.dataset.title || 'Script');
         deleteProtectedScriptItem(scriptId, title);
       });
     });
@@ -5462,7 +5462,7 @@ EspTab:CreateToggle({
             outputCode.value = protectorState.activeTab === 'loadstring' ? protectorState.cloudLoadstring : protectorState.protectedCode;
           }
           if (statusBadge) {
-            statusBadge.innerHTML = '<i class="bi bi-cloud-check mr-1"></i> В облаке (UnoShield)';
+            statusBadge.innerHTML = '<i class="bi bi-cloud-check mr-1"></i> In Cloud (LarpShield)';
             statusBadge.className = 'text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20';
           }
         }
@@ -5483,7 +5483,7 @@ EspTab:CreateToggle({
   }
 
   async function deleteProtectedScriptItem(scriptId, title) {
-    if (!confirm(`Вы уверены, что хотите удалить защищенный софт "${title}" из облака? Ссылка loadstring перестанет работать у пользователей.`)) {
+    if (!confirm(`Delete protected script "${title}" from cloud?`)) {
       return;
     }
     try {
@@ -5515,8 +5515,8 @@ EspTab:CreateToggle({
         container.innerHTML = `
           <div class="py-12 text-center text-secondary">
             <div class="text-3xl mb-2 text-emerald-400"><i class="bi bi-shield-check"></i></div>
-            <div class="text-sm font-semibold text-white">Entitlements еще не созданы</div>
-            <div class="text-xs text-secondary mt-1">Создайте фича-флаги для разделения доступа к функциям софта (Aimbot, ESP, Radar, Spoofer)</div>
+            <div class="text-sm font-semibold text-white">No entitlements created yet</div>
+            <div class="text-xs text-secondary mt-1">Create feature flags for modular access control</div>
             <button id="btn-create-first-entitlement" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold text-white mt-4 inline-flex items-center gap-1.5 cursor-pointer">
               <span>+ Create Entitlement</span>
             </button>
@@ -5541,7 +5541,7 @@ EspTab:CreateToggle({
                   </div>
 
                   <h4 class="text-sm font-bold text-white mb-1">${escapeHtml(e.name)}</h4>
-                  <p class="text-xs text-secondary mb-3 line-clamp-2">${escapeHtml(e.description || 'Description не указано')}</p>
+                  <p class="text-xs text-secondary mb-3 line-clamp-2">${escapeHtml(e.description || 'No description')}</p>
                 </div>
 
                 <div class="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2 mt-2">
@@ -5549,10 +5549,10 @@ EspTab:CreateToggle({
                     Application: <b class="text-white">${escapeHtml(appDisplayName)}</b>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <button class="btn-copy-ent-code p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white transition-colors cursor-pointer" title="Copy проверку для C++/C#" data-key="${escapeHtml(e.feature_key)}">
+                    <button class="btn-copy-ent-code p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white transition-colors cursor-pointer" title="Copy C++/C# check" data-key="${escapeHtml(e.feature_key)}">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
-                    <button class="btn-delete-entitlement p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer" title="Delete право" data-id="${e.id}" data-name="${escapeHtml(e.name)}">
+                    <button class="btn-delete-entitlement p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer" title="Delete entitlement" data-id="${e.id}" data-name="${escapeHtml(e.name)}">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                   </div>
@@ -5577,7 +5577,7 @@ EspTab:CreateToggle({
           const name = btn.getAttribute('data-name');
           showConfirmDialog(
             'Delete Entitlement',
-            `Вы уверены, что хотите удалить право доступа "${name}"? У клиентов с этим флагом доступ будет отозван.`,
+            `Delete entitlement "${name}"? Clients with this flag will lose access.`,
             async () => {
               try {
                 await apiFetch(`/api/entitlements/${id}`, { method: 'DELETE' });
@@ -5594,7 +5594,7 @@ EspTab:CreateToggle({
     } catch (e) {
       container.innerHTML = `
         <div class="py-8 text-center text-accent-crimson text-xs">
-          Error загрузки прав доступа: ${escapeHtml(e.message)}
+          Error loading entitlements: ${escapeHtml(e.message)}
         </div>
       `;
     }
@@ -5615,8 +5615,8 @@ EspTab:CreateToggle({
           <tr>
             <td colspan="7" class="py-12 text-center text-secondary">
               <div class="text-3xl mb-2 text-amber-400"><i class="bi bi-key"></i></div>
-              <div class="text-sm font-semibold text-white">Нет созданных API ключей</div>
-              <div class="text-xs text-secondary mt-1">Создайте ваш первый ключ для программного доступа к UnoAuth API</div>
+              <div class="text-sm font-semibold text-white">No API keys created</div>
+              <div class="text-xs text-secondary mt-1">Create your first API key</div>
               <button id="btn-create-first-api-key" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold text-white mt-4 inline-flex items-center gap-1.5">
                 <span>+ Create API Key</span>
               </button>
@@ -5653,8 +5653,8 @@ EspTab:CreateToggle({
         }
 
         const createdDate = k.created_at ? new Date(k.created_at).toLocaleDateString() : '—';
-        const expiresDate = k.expires_at ? new Date(k.expires_at).toLocaleDateString() : 'Бессрочно';
-        const lastUsed = k.last_used_at ? `${new Date(k.last_used_at).toLocaleDateString()} ${new Date(k.last_used_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Никогда';
+        const expiresDate = k.expires_at ? new Date(k.expires_at).toLocaleDateString() : 'Never';
+        const lastUsed = k.last_used_at ? `${new Date(k.last_used_at).toLocaleDateString()} ${new Date(k.last_used_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Never';
 
         return `
           <tr class="hover:bg-white/[0.02] transition-colors">
@@ -5662,7 +5662,7 @@ EspTab:CreateToggle({
               <div class="font-bold text-white">${escapeHtml(k.name || 'API Key')}</div>
               <div class="text-[11px] text-brand-blue flex items-center gap-1.5 mt-0.5">
                 <span>${escapeHtml(k.prefix || 'uno_live_...')}</span>
-                <button class="btn-copy-prefix text-secondary hover:text-white" data-prefix="${escapeHtml(k.prefix)}" title="Copy префикс"><i class="bi bi-clipboard"></i></button>
+                <button class="btn-copy-prefix text-secondary hover:text-white" data-prefix="${escapeHtml(k.prefix)}" title="Copy prefix"><i class="bi bi-clipboard"></i></button>
               </div>
             </td>
             <td class="py-3 px-4">
@@ -5676,24 +5676,24 @@ EspTab:CreateToggle({
             </td>
             <td class="py-3 px-4 text-[11px]">
               <div class="text-white/90">${createdDate}</div>
-              <div class="text-secondary text-[10px]">До: ${expiresDate}</div>
+              <div class="text-secondary text-[10px]">Until: ${expiresDate}</div>
             </td>
             <td class="py-3 px-4 text-[11px] text-secondary">
               ${lastUsed}
             </td>
             <td class="py-3 px-4 text-right">
               <div class="flex items-center justify-end gap-1.5">
-                <button class="btn-rotate-key px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white text-[11px] flex items-center gap-1 transition-colors" data-id="${k.id}" data-name="${escapeHtml(k.name)}" title="Ротировать ключ (создать новый секрет)">
+                <button class="btn-rotate-key px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white text-[11px] flex items-center gap-1 transition-colors" data-id="${k.id}" data-name="${escapeHtml(k.name)}" title="Rotate key">
                   <span><i class="bi bi-arrow-repeat"></i></span>
-                  <span class="hidden sm:inline">Ротировать</span>
+                  <span class="hidden sm:inline">Rotate</span>
                 </button>
                 ${k.status === 'active' ? `
-                  <button class="btn-revoke-key px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-300 text-[11px] flex items-center gap-1 transition-colors" data-id="${k.id}" data-name="${escapeHtml(k.name)}" title="Revoke ключ">
+                  <button class="btn-revoke-key px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-300 text-[11px] flex items-center gap-1 transition-colors" data-id="${k.id}" data-name="${escapeHtml(k.name)}" title="Revoke key">
                     <span><i class="bi bi-slash-circle"></i></span>
                     <span class="hidden sm:inline">Revoke</span>
                   </button>
                 ` : ''}
-                <button class="btn-delete-key px-2 py-1.5 rounded-lg bg-accent-crimson/10 hover:bg-accent-crimson/20 border border-accent-crimson/20 text-accent-crimson text-[11px] transition-colors" data-id="${k.id}" data-name="${escapeHtml(k.name)}" title="Delete ключ">
+                <button class="btn-delete-key px-2 py-1.5 rounded-lg bg-accent-crimson/10 hover:bg-accent-crimson/20 border border-accent-crimson/20 text-accent-crimson text-[11px] transition-colors" data-id="${k.id}" data-name="${escapeHtml(k.name)}" title="Delete key">
                   <span><i class="bi bi-trash3"></i></span>
                 </button>
               </div>
@@ -5706,7 +5706,7 @@ EspTab:CreateToggle({
       setupApiKeyStaticEvents();
 
     } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-accent-crimson font-medium">Error загрузки API ключей: ${e.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-accent-crimson font-medium">Error loading API keys: ${e.message}</td></tr>`;
     }
   }
 
@@ -5798,7 +5798,7 @@ EspTab:CreateToggle({
           showToast('API key created', 'success');
 
           if (res.key && res.key.key) {
-            openShowApiKeyModal(res.key.name, res.key.prefix, res.key.key, 'Created новый API Ключ');
+            openShowApiKeyModal(res.key.name, res.key.prefix, res.key.key, 'Created New API Key');
           }
 
           loadApiKeysView();
@@ -5868,7 +5868,7 @@ EspTab:CreateToggle({
       btn.addEventListener('click', async (e) => {
         const keyId = e.currentTarget.getAttribute('data-id');
         const keyName = e.currentTarget.getAttribute('data-name') || 'key';
-        if (!confirm(`Вы действительно хотите ротировать API ключ "${keyName}"?\n\nПредыдущий ключ перестанет работать немедленно.`)) {
+        if (!confirm(`Rotate API key "${keyName}"?\n\nThe previous key will stop working immediately.`)) {
           return;
         }
 
@@ -5890,7 +5890,7 @@ EspTab:CreateToggle({
       btn.addEventListener('click', async (e) => {
         const keyId = e.currentTarget.getAttribute('data-id');
         const keyName = e.currentTarget.getAttribute('data-name') || 'key';
-        if (!confirm(`Revoke API ключ "${keyName}"?\n\nДоступ по этому ключу будет немедленно заблокирован.`)) {
+        if (!confirm(`Revoke API key "${keyName}"?\n\nAccess with this key will be blocked immediately.`)) {
           return;
         }
 
@@ -6051,7 +6051,7 @@ EspTab:CreateToggle({
     if (!tbody) return;
 
     if (logs.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-secondary text-xs">События не найдены. Измените параметры фильтра.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-secondary text-xs">No events found. Adjust filters.</td></tr>`;
       return;
     }
 
@@ -6311,10 +6311,10 @@ EspTab:CreateToggle({
               </div>
               <div class="pt-3 mt-2 border-t border-white/[0.06] text-[11px] font-sans">
                 ${!isPaid ? `
-                  <div class="text-amber-400 font-semibold mb-1 flex items-center gap-1.5"><i class="bi bi-exclamation-triangle-fill"></i> Режим «Без подписки»:</div>
+                  <div class="text-amber-400 font-semibold mb-1 flex items-center gap-1.5"><i class="bi bi-exclamation-triangle-fill"></i> No Subscription:</div>
                   <div class="text-secondary leading-relaxed">Limited to 1 app and 20 keys.</div>
                 ` : `
-                  <div class="text-accent-security font-semibold mb-1 flex items-center gap-1.5"><i class="bi bi-check-circle-fill"></i> Полный доступ:</div>
+                  <div class="text-accent-security font-semibold mb-1 flex items-center gap-1.5"><i class="bi bi-check-circle-fill"></i> Full Access:</div>
                   <div class="text-secondary leading-relaxed">Extended limits and all sections unlocked.</div>
                 `}
               </div>
@@ -6341,7 +6341,7 @@ EspTab:CreateToggle({
   function loadDocumentationView() {
     const container = document.getElementById('documentation-content');
     if (!container) return;
-    const activeApp = state.applications.find(a => a.id === state.activeAppId) || state.applications[0] || { slug: 'my-app', name: 'Ваша Программа', id: 'app_demo' };
+    const activeApp = state.applications.find(a => a.id === state.activeAppId) || state.applications[0] || { slug: 'my-app', name: 'Your App', id: 'app_demo' };
     const hostOrigin = window.location.origin;
 
     container.innerHTML = `
@@ -6643,7 +6643,7 @@ end
 -- Пример использования:
 local isValid, res = verifyKey("UNO-XXXX-XXXX-XXXX")
 if isValid then
-    print("Ключ верен! Тариф: " .. res.plan)
+    print("Ключ верен! Plan: " .. res.plan)
     -- Запуск чита
 else
     warn("Error: " .. (res.error or "Неверный ключ"))
@@ -6691,7 +6691,7 @@ end</code></pre>
               <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
               </div>
-              <h3 class="text-base font-bold text-white">Команды официального Telegram Бота UnoAuth</h3>
+              <h3 class="text-base font-bold text-white">Команды официального Telegram Botа UnoAuth</h3>
             </div>
             <p class="text-secondary text-xs">Управляйте платформой прямо из мессенджера без входа на сайт. Бот мгновенно отправляет уведомления о покупках, новых релизах и входах.</p>
 
@@ -6791,7 +6791,7 @@ end</code></pre>
           await navigator.clipboard.writeText(fullUrl);
           showToast('Profile link copied', 'success');
         } catch (_) {
-          prompt('Ссылка на ваш профиль:', fullUrl);
+          prompt('Your profile link:', fullUrl);
         }
       });
     }
@@ -6892,8 +6892,8 @@ end</code></pre>
             <div class="w-12 h-12 rounded-2xl bg-white/[0.04] text-secondary mx-auto flex items-center justify-center mb-3">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
-            <div class="font-bold text-white mb-1">Список друзей пуст</div>
-            <p class="max-w-md mx-auto">Введите никнейм разработчика в форме выше или отправьте ссылку на свой профиль, чтобы добавить друзей.</p>
+            <div class="font-bold text-white mb-1">Friends list is empty</div>
+            <p class="max-w-md mx-auto">Enter a developer username above or share your profile link.</p>
           </div>
         `;
       } else {
@@ -6924,7 +6924,7 @@ end</code></pre>
                   <div class="flex items-center gap-1.5 mb-0.5">
                     <div class="font-bold text-white text-xs truncate" title="${escapeHtml(f.name || f.username)}">${escapeHtml(f.name || f.username)}</div>
                     ${f.is_verified === 1 ? `
-                      <svg class="w-3.5 h-3.5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Верифицированный разработчик">
+                      <svg class="w-3.5 h-3.5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Verified developer">
       <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
       <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
     </svg>
@@ -6953,7 +6953,7 @@ end</code></pre>
       if (incoming.length === 0) {
         listIncoming.innerHTML = `
           <div class="col-span-full p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06] text-secondary text-xs">
-            Нет входящих заявок в друзья
+            No incoming friend requests
           </div>
         `;
       } else {
@@ -6976,12 +6976,12 @@ end</code></pre>
               </div>
               <div class="flex items-center gap-2 pt-1 border-t border-white/[0.04]">
                 <button type="button" class="btn-accept-request flex-1 py-1.5 rounded-lg bg-brand-blue hover:bg-brand-hover text-white text-[11px] font-semibold cursor-pointer transition-colors" data-id="${escapeHtml(req.id)}" data-request-id="${escapeHtml(req.request_id)}">
-                  Принять
+                  Accept
                 </button>
                 <button type="button" class="btn-reject-request flex-1 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 text-secondary hover:text-white text-[11px] font-semibold cursor-pointer transition-colors" data-id="${escapeHtml(req.id)}" data-request-id="${escapeHtml(req.request_id)}">
-                  Отклонить
+                  Disableонить
                 </button>
-                <a href="profile.html?u=${encodeURIComponent(req.username)}" target="_blank" class="px-2 py-1.5 rounded-lg text-secondary hover:text-white text-[11px] font-semibold" title="Открыть профиль">↗</a>
+                <a href="profile.html?u=${encodeURIComponent(req.username)}" target="_blank" class="px-2 py-1.5 rounded-lg text-secondary hover:text-white text-[11px] font-semibold" title="Open Profile">↗</a>
               </div>
             </div>
           `;
@@ -6992,7 +6992,7 @@ end</code></pre>
       if (outgoing.length === 0) {
         listOutgoing.innerHTML = `
           <div class="col-span-full p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06] text-secondary text-xs">
-            Нет исходящих заявок в ожидании
+            No outgoing pending requests
           </div>
         `;
       } else {
@@ -7010,14 +7010,14 @@ end</code></pre>
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-white text-xs truncate">${escapeHtml(req.name || req.username)}</div>
                   <div class="text-[11px] text-secondary font-mono truncate">@${escapeHtml(req.username)}</div>
-                  <div class="text-[10px] text-secondary mt-0.5">Ожидает подтверждения</div>
+                  <div class="text-[10px] text-secondary mt-0.5">Pending confirmation</div>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/[0.04]">
                 <button type="button" class="btn-cancel-outgoing px-3 py-1.5 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-[11px] font-semibold cursor-pointer transition-colors" data-id="${escapeHtml(req.id)}" data-request-id="${escapeHtml(req.request_id)}">
-                  Отменить запрос
+                  Cancel запрос
                 </button>
-                <a href="profile.html?u=${encodeURIComponent(req.username)}" target="_blank" class="px-2 py-1.5 rounded-lg text-secondary hover:text-white text-[11px] font-semibold" title="Открыть профиль">Profile ↗</a>
+                <a href="profile.html?u=${encodeURIComponent(req.username)}" target="_blank" class="px-2 py-1.5 rounded-lg text-secondary hover:text-white text-[11px] font-semibold" title="Open Profile">Profile ↗</a>
               </div>
             </div>
           `;
@@ -7029,7 +7029,7 @@ end</code></pre>
         btn.addEventListener('click', async () => {
           const friendId = btn.getAttribute('data-id');
           const friendName = btn.getAttribute('data-name');
-          if (!confirm(`Вы действительно хотите удалить ${friendName} из друзей?`)) return;
+          if (!confirm(`Remove ${friendName} from friends?`)) return;
           try {
             await apiFetch('/api/friends/remove', {
               method: 'POST',
@@ -7054,7 +7054,7 @@ end</code></pre>
             showToast('Friend request accepted!', 'success');
             await renderFriendsLists();
           } catch (err) {
-            showToast(err.message || 'Error принятия запроса', 'error');
+            showToast(err.message || 'Error accepting request', 'error');
           }
         });
       });
@@ -7067,10 +7067,10 @@ end</code></pre>
               method: 'POST',
               body: JSON.stringify({ requestId })
             });
-            showToast('Запрос в друзья отклонен', 'info');
+            showToast('Friend request declined', 'info');
             await renderFriendsLists();
           } catch (err) {
-            showToast(err.message || 'Error отклонения запроса', 'error');
+            showToast(err.message || 'Error declining request', 'error');
           }
         });
       });
@@ -7083,10 +7083,10 @@ end</code></pre>
               method: 'POST',
               body: JSON.stringify({ friendId })
             });
-            showToast('Запрос в друзья отменен', 'info');
+            showToast('Friend request cancelled', 'info');
             await renderFriendsLists();
           } catch (err) {
-            showToast(err.message || 'Error отмены запроса', 'error');
+            showToast(err.message || 'Error cancelling request', 'error');
           }
         });
       });
@@ -7454,7 +7454,7 @@ end</code></pre>
       <div class="flex items-center justify-center p-12 text-secondary text-xs">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
-          <span>Loading настроек…</span>
+          <span>Loading settings…</span>
         </div>
       </div>
     `;
@@ -7482,13 +7482,13 @@ end</code></pre>
 
       const attemptsRows = attempts.length > 0
         ? attempts.map(att => {
-            let badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono text-secondary bg-white/5 border border-white/10">Ожидание</span>';
+            let badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono text-secondary bg-white/5 border border-white/10">Pending</span>';
             if (att.status === 'approved' || att.status === 'consumed') {
-              badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-accent-security/20 text-accent-security border border-accent-security/30">Подтверждён</span>';
+              badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-accent-security/20 text-accent-security border border-accent-security/30">Confirmed</span>';
             } else if (att.status === 'rejected') {
-              badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-accent-crimson/20 text-accent-crimson border border-accent-crimson/30">Отклонён</span>';
+              badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-accent-crimson/20 text-accent-crimson border border-accent-crimson/30">Disableонён</span>';
             } else if (att.status === 'expired') {
-              badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono text-secondary bg-white/5 border border-white/10">Истёк</span>';
+              badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono text-secondary bg-white/5 border border-white/10">Expired</span>';
             }
             const d = new Date(att.created_at);
             const dStr = isNaN(d.getTime()) ? '—' : (d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU'));
@@ -7497,10 +7497,10 @@ end</code></pre>
                 <td class="p-3 font-mono text-white/80">${escapeHtml(dStr)}</td>
                 <td class="p-3 font-mono">
                   <span class="text-white">${escapeHtml(att.ip_address || '—')}</span>
-                  <div class="text-[10px] text-secondary">${escapeHtml(att.location || 'Неизвестно')}</div>
+                  <div class="text-[10px] text-secondary">${escapeHtml(att.location || 'Unknown')}</div>
                 </td>
                 <td class="p-3">
-                  <span class="text-white">${escapeHtml(att.browser || 'Браузер')}</span>
+                  <span class="text-white">${escapeHtml(att.browser || 'Browser')}</span>
                   <div class="text-[10px] text-secondary">${escapeHtml(att.os || '')} ${escapeHtml(att.device ? '• ' + att.device : '')}</div>
                 </td>
                 <td class="p-3">${badge}</td>
@@ -7510,7 +7510,7 @@ end</code></pre>
         : `
             <tr>
               <td colspan="4" class="p-6 text-center text-secondary text-[11px]">
-                Нет зарегистрированных попыток входа
+                No login attempts recorded
               </td>
             </tr>
           `;
@@ -7534,14 +7534,14 @@ end</code></pre>
               <div>
                 <h3 class="font-bold text-sm text-white flex items-center gap-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-blue"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                  Profile разработчика и оформление
+                  Developer Profile & Appearance
                 </h3>
-                <p class="text-[11px] text-secondary mt-0.5">Основные данные, визуальный стиль страницы и фоновая музыка</p>
+                <p class="text-[11px] text-secondary mt-0.5">Basic info, page theme, and background music</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2.5 py-1 rounded-lg bg-brand-blue/10 border border-brand-blue/30 text-brand-blue font-mono text-[11px] font-semibold">${escapeHtml(curUser.plan || 'No Subscription')} • ${escapeHtml(curUser.role || 'developer')}</span>
                 ${curUser.is_verified === 1 ? `
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 font-mono text-[11px] font-semibold" title="Аккаунт верифицирован">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 font-mono text-[11px] font-semibold" title="Account verified">
                     <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none">
       <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
       <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
@@ -7549,14 +7549,14 @@ end</code></pre>
                     <span>Verified</span>
                   </span>
                 ` : `
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06] text-secondary font-mono text-[11px]" title="Status: Не верифицирован">
-                    Не верифицирован
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06] text-secondary font-mono text-[11px]" title="Status: Not verified">
+                    Not verified
                   </span>
                 `}
               </div>
             </div>
 
-            <!-- Вкладки навигации по профилю (JellyRadio Component) -->
+            <!-- Enableадки навигации по профилю (JellyRadio Component) -->
             <div class="flex items-center overflow-x-auto max-w-full -mx-1 px-1 py-1">
               <div id="profile-settings-tabs" class="jelly-radio"></div>
             </div>
@@ -7572,18 +7572,18 @@ end</code></pre>
                       ${curUser.avatar_url 
                         ? `<img src="${escapeHtml(curUser.avatar_url)}" alt="Avatar" class="w-full h-full object-cover transition-all duration-75" style="object-position: ${posInitX}% ${posInitY}%">`
                         : `<div class="w-full h-full flex items-center justify-center bg-brand-blue/10 text-brand-blue font-bold">${escapeHtml((curUser.name || curUser.username || 'UA').slice(0, 2).toUpperCase())}</div>`}
-                      <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0e0e16]" title="В сети"></span>
+                      <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0e0e16]" title="Online"></span>
                     </div>
                     <div>
                       <div class="flex items-center gap-2">
-                        <span class="font-semibold text-white text-xs block">Аватарка профиля</span>
+                        <span class="font-semibold text-white text-xs block">Profile Avatar</span>
                         <span id="avatar-action-wrapper">
                           ${curUser.avatar_url ? `
-                            <button type="button" id="btn-remove-avatar" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Сбросить аватар</button>
+                            <button type="button" id="btn-remove-avatar" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Reset Avatar</button>
                           ` : ''}
                         </span>
                       </div>
-                      <div class="text-[11px] text-secondary mt-0.5">Отображается в профиле, комментариях и списках друзей</div>
+                      <div class="text-[11px] text-secondary mt-0.5">Shown on profile and friend lists</div>
                     </div>
                   </div>
 
@@ -7593,12 +7593,12 @@ end</code></pre>
                       <svg class="w-3.5 h-3.5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                       </svg>
-                      <span>Выбрать изображение</span>
+                      <span>Choose Image</span>
                     </button>
                     ${curUser.avatar_url ? `
                       <button type="button" id="btn-toggle-avatar-focus" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-secondary hover:text-white transition-all cursor-pointer">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                        <span>Настроить фокус</span>
+                        <span>Adjust Focus</span>
                       </button>
                     ` : ''}
                   </div>
@@ -7607,32 +7607,32 @@ end</code></pre>
                 <!-- Раскрываемая панель позиционирования фокуса аватарки (Progressive Disclosure) -->
                 <div class="pt-3 border-t border-white/[0.06] space-y-2.5 hidden" id="avatar-position-controls">
                   <div class="flex items-center justify-between">
-                    <span class="text-[10px] text-secondary uppercase tracking-wider font-semibold">Фокус миниатюры</span>
+                    <span class="text-[10px] text-secondary uppercase tracking-wider font-semibold">Thumbnail Focus</span>
                     <span class="font-mono text-[10px] text-brand-blue" id="val-avatar-position">${posInitX}% ${posInitY}%</span>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[10px]">
                     <div class="p-2 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                       <div class="text-secondary flex justify-between mb-1">
-                        <span>По горизонтали (X)</span>
+                        <span>Horizontal (X)</span>
                         <span id="label-pos-x" class="font-mono text-white/80">${posInitX}%</span>
                       </div>
                       <input type="range" id="range-avatar-x" min="0" max="100" value="${posInitX}" class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-blue">
                     </div>
                     <div class="p-2 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                       <div class="text-secondary flex justify-between mb-1">
-                        <span>По вертикали (Y)</span>
+                        <span>Vertical (Y)</span>
                         <span id="label-pos-y" class="font-mono text-white/80">${posInitY}%</span>
                       </div>
                       <input type="range" id="range-avatar-y" min="0" max="100" value="${posInitY}" class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-blue">
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
-                    <span class="text-[10px] text-secondary">Пресеты:</span>
-                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="50" data-y="50">Центр</button>
-                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="50" data-y="10">Сверху</button>
-                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="50" data-y="90">Снизу</button>
-                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="10" data-y="50">Слева</button>
-                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="90" data-y="50">Справа</button>
+                    <span class="text-[10px] text-secondary">Presets:</span>
+                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="50" data-y="50">Center</button>
+                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="50" data-y="10">Top</button>
+                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="50" data-y="90">Bottom</button>
+                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="10" data-y="50">Left</button>
+                    <button type="button" class="btn-avatar-pos-preset px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] active:bg-white/[0.02] border border-white/10 text-[10px] text-white/90 cursor-pointer transition-colors" data-x="90" data-y="50">Right</button>
                   </div>
                 </div>
               </div>
@@ -7640,7 +7640,7 @@ end</code></pre>
               <!-- Ссылка на публичный профиль -->
               <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="truncate">
-                  <span class="text-[10px] text-secondary uppercase font-semibold tracking-wider block">Ссылка на ваш профиль для друзей:</span>
+                  <span class="text-[10px] text-secondary uppercase font-semibold tracking-wider block">Your profile link:</span>
                   <span class="text-xs font-mono text-brand-blue truncate block mt-0.5" id="share-profile-url-text">${window.location.origin}/profile.html?u=${encodeURIComponent(curUser.username || '')}</span>
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">
@@ -7649,7 +7649,7 @@ end</code></pre>
                     <span>Copy</span>
                   </button>
                   <a href="profile.html?u=${encodeURIComponent(curUser.username || '')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5">
-                    <span>Открыть ↗</span>
+                    <span>Open ↗</span>
                   </a>
                 </div>
               </div>
@@ -7657,43 +7657,43 @@ end</code></pre>
               <!-- Поля ввода данных профиля -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-name">Имя разработчика / Отображаемое имя</label>
-                  <input type="text" id="prof-name" value="${escapeHtml(curUser.name || '')}" placeholder="Имя разработчика" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
+                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-name">Display Name</label>
+                  <input type="text" id="prof-name" value="${escapeHtml(curUser.name || '')}" placeholder="Display Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-company">Организация / Company</label>
-                  <input type="text" id="prof-company" value="${escapeHtml(curUser.company || '')}" placeholder="Name компании" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
+                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-company">Organization / Company</label>
+                  <input type="text" id="prof-company" value="${escapeHtml(curUser.company || '')}" placeholder="Company Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-status">Status разработчика (до 100 символов)</label>
-                  <input type="text" id="prof-status" value="${escapeHtml(curUser.status_text || '')}" placeholder="Например: Coding in C++ & Rust" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
+                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-status">Status (max 100 chars)</label>
+                  <input type="text" id="prof-status" value="${escapeHtml(curUser.status_text || '')}" placeholder="e.g. Coding in C++ & Rust" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-[11px] text-secondary font-medium mb-1.5">Логин (аккаунт)</label>
+                  <label class="block text-[11px] text-secondary font-medium mb-1.5">Username</label>
                   <input type="text" value="${escapeHtml(curUser.username || curUser.email || '')}" disabled class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-secondary text-xs cursor-not-allowed">
                 </div>
               </div>
 
               <div>
-                <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-bio">О себе / Description профиля (Bio, до 500 символов)</label>
-                <textarea id="prof-bio" rows="2" placeholder="Расскажите о своих проектах, стеке технологий или контактах..." maxlength="500" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors resize-none">${escapeHtml(curUser.bio || '')}</textarea>
+                <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-bio">Bio (max 500 chars)</label>
+                <textarea id="prof-bio" rows="2" placeholder="Tell others about your projects..." maxlength="500" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors resize-none">${escapeHtml(curUser.bio || '')}</textarea>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-password">Новый пароль (если хотите сменить)</label>
-                  <input type="password" id="prof-password" placeholder="Оставьте пустым, если не меняете" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
+                  <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-password">New password (optional)</label>
+                  <input type="password" id="prof-password" placeholder="Leave blank to keep current" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
                 </div>
               </div>
 
               <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button id="btn-save-profile" class="btn-apple-glow px-5 py-2.5 rounded-xl font-semibold text-xs cursor-pointer">
-                  Save профиль
+                  Save Profile
                 </button>
-                <span class="text-[11px] text-secondary">Изменения моментально отобразятся в вашем публичном профиле</span>
+                <span class="text-[11px] text-secondary">Changes appear on your public profile immediately</span>
               </div>
             </div>
 
@@ -7702,16 +7702,16 @@ end</code></pre>
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 rounded-2xl bg-black/40 border border-white/[0.08]">
                 <!-- Левая колонка: Settings баннера, фона и стекла -->
                 <div class="lg:col-span-6 flex flex-col space-y-4">
-                  <!-- Шапка профиля (Баннер) -->
+                  <!-- Profile Banner -->
                   <div class="space-y-3">
                     <div class="flex items-center justify-between">
                       <div>
-                        <span class="font-semibold text-white text-xs block">Шапка профиля (Баннер)</span>
-                        <div class="text-[11px] text-secondary mt-0.5">Широкий баннер в верхней части страницы</div>
+                        <span class="font-semibold text-white text-xs block">Profile Banner</span>
+                        <div class="text-[11px] text-secondary mt-0.5">Wide banner at top of page</div>
                       </div>
                       <span id="banner-action-wrapper">
                         ${curUser.banner_url ? `
-                          <button type="button" id="btn-remove-banner" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Сбросить баннер</button>
+                          <button type="button" id="btn-remove-banner" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Reset Banner</button>
                         ` : ''}
                       </span>
                     </div>
@@ -7722,13 +7722,13 @@ end</code></pre>
                         <svg class="w-3.5 h-3.5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
-                        <span>Выбрать баннер</span>
+                        <span>Choose Banner</span>
                       </button>
-                      <span class="text-[10px] text-secondary font-mono">PNG, JPG, WebP до 8 МБ</span>
+                      <span class="text-[10px] text-secondary font-mono">PNG, JPG, WebP up to 8 MB</span>
                     </div>
 
                     <div class="pt-1">
-                      <div class="text-[10px] text-secondary uppercase tracking-wider font-semibold mb-2">Градиентные пресеты</div>
+                      <div class="text-[10px] text-secondary uppercase tracking-wider font-semibold mb-2">Gradient Presets</div>
                       <div class="flex items-center gap-2.5 flex-wrap">
                         <button type="button" class="btn-preset-banner w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-gradient="linear-gradient(135deg, #0066FF 0%, #bf5af2 100%)" style="background: linear-gradient(135deg, #0066FF 0%, #bf5af2 100%)" title="Cyber"></button>
                         <button type="button" class="btn-preset-banner w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-gradient="linear-gradient(135deg, #0d1117 0%, #161b22 50%, #30d158 100%)" style="background: linear-gradient(135deg, #0d1117 0%, #30d158 100%)" title="Matrix"></button>
@@ -7743,12 +7743,12 @@ end</code></pre>
                   <div class="pt-3 border-t border-white/[0.06] space-y-3">
                     <div class="flex items-center justify-between">
                       <div>
-                        <span class="font-semibold text-white text-xs block">Фон страницы профиля</span>
-                        <div class="text-[11px] text-secondary mt-0.5">Отображается на заднем плане страницы</div>
+                        <span class="font-semibold text-white text-xs block">Profile Page Background</span>
+                        <div class="text-[11px] text-secondary mt-0.5">Displayed behind your profile page</div>
                       </div>
                       <span id="page-bg-action-wrapper">
                         ${curUser.profile_bg_url ? `
-                          <button type="button" id="btn-remove-page-bg" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Сбросить фон</button>
+                          <button type="button" id="btn-remove-page-bg" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Reset Background</button>
                         ` : ''}
                       </span>
                     </div>
@@ -7759,29 +7759,29 @@ end</code></pre>
                         <svg class="w-3.5 h-3.5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
-                        <span>Выбрать изображение</span>
+                        <span>Choose Image</span>
                       </button>
-                      <span class="text-[10px] text-secondary font-mono">PNG, JPG, WebP до 15 МБ</span>
+                      <span class="text-[10px] text-secondary font-mono">PNG, JPG, WebP up to 15 MB</span>
                     </div>
 
                     <div class="pt-1">
-                      <div class="text-[10px] text-secondary uppercase tracking-wider font-semibold mb-2">Градиентные пресеты</div>
+                      <div class="text-[10px] text-secondary uppercase tracking-wider font-semibold mb-2">Gradient Presets</div>
                       <div class="flex items-center gap-2.5 flex-wrap">
-                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #0052D4 0%, #4364F7 45%, #6FB1FC 75%, #00c6ff 100%)" style="background: linear-gradient(135deg, #0052D4 0%, #00c6ff 100%)" title="Аква"></button>
-                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #7928CA 0%, #FF0080 50%, #4338CA 100%)" style="background: linear-gradient(135deg, #7928CA 0%, #FF0080 100%)" title="Неон"></button>
-                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #f72585 0%, #7209b7 40%, #3a0ca3 80%, #4361ee 100%)" style="background: linear-gradient(135deg, #f72585 0%, #4361ee 100%)" title="Закат"></button>
-                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #0f172a 0%, #2e0854 45%, #0369a1 85%, #020617 100%)" style="background: linear-gradient(135deg, #0f172a 0%, #2e0854 100%)" title="Кибер"></button>
-                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="radial-gradient(ellipse at 50% 0%, #312e81 0%, #1e1b4b 40%, #030712 100%)" style="background: radial-gradient(ellipse at 50% 0%, #312e81 0%, #030712 100%)" title="Космос"></button>
+                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #0052D4 0%, #4364F7 45%, #6FB1FC 75%, #00c6ff 100%)" style="background: linear-gradient(135deg, #0052D4 0%, #00c6ff 100%)" title="Aqua"></button>
+                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #7928CA 0%, #FF0080 50%, #4338CA 100%)" style="background: linear-gradient(135deg, #7928CA 0%, #FF0080 100%)" title="Neon"></button>
+                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #f72585 0%, #7209b7 40%, #3a0ca3 80%, #4361ee 100%)" style="background: linear-gradient(135deg, #f72585 0%, #4361ee 100%)" title="Sunset"></button>
+                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="linear-gradient(135deg, #0f172a 0%, #2e0854 45%, #0369a1 85%, #020617 100%)" style="background: linear-gradient(135deg, #0f172a 0%, #2e0854 100%)" title="Cyber"></button>
+                        <button type="button" class="btn-preset-page-bg w-7 h-7 rounded-full border border-white/20 transition-all duration-150 hover:scale-110 active:scale-95 cursor-pointer shadow-sm relative focus:outline-none" data-bg="radial-gradient(ellipse at 50% 0%, #312e81 0%, #1e1b4b 40%, #030712 100%)" style="background: radial-gradient(ellipse at 50% 0%, #312e81 0%, #030712 100%)" title="Space"></button>
                       </div>
                     </div>
                   </div>
 
-                  <!-- Стеклянный эффект -->
+                  <!-- Glass effect -->
                   <div class="pt-3 border-t border-white/[0.06]">
                     <div class="flex items-center justify-between">
                       <div>
-                        <span class="font-semibold text-white text-xs block">Стеклянный эффект карточек</span>
-                        <div class="text-[11px] text-secondary mt-0.5">Полупрозрачность с размытием фона и фаской</div>
+                        <span class="font-semibold text-white text-xs block">Glass Card Effect</span>
+                        <div class="text-[11px] text-secondary mt-0.5">Translucent blur effect</div>
                       </div>
                       <label class="toggle-switch flex-shrink-0 ml-3">
                         <input type="checkbox" id="prof-liquid-glass" ${curUser.profile_liquid_glass === 0 ? '' : 'checked'}>
@@ -7794,9 +7794,9 @@ end</code></pre>
                 <!-- Правая колонка: Единый интерактивный предпросмотр -->
                 <div class="lg:col-span-6 flex flex-col justify-start space-y-2">
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-semibold text-white/90">Интерактивный просмотр профиля</span>
+                    <span class="text-xs font-semibold text-white/90">Interactive profile preview</span>
                     <span id="preview-mode-tag" class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${curUser.profile_liquid_glass === 0 ? 'border-white/10 bg-white/[0.04] text-secondary' : 'border-sky-400/30 bg-sky-400/10 text-sky-300'} transition-all duration-200">
-                      ${curUser.profile_liquid_glass === 0 ? 'Матовый стиль' : 'Стеклянный эффект'}
+                      ${curUser.profile_liquid_glass === 0 ? 'Matte style' : 'Glass effect'}
                     </span>
                   </div>
 
@@ -7819,7 +7819,7 @@ end</code></pre>
                               ${curUser.avatar_url 
                                 ? `<img src="${escapeHtml(curUser.avatar_url)}" alt="Avatar" class="w-full h-full object-cover transition-all duration-75" style="object-position: ${posInitX}% ${posInitY}%">`
                                 : `<div class="w-full h-full flex items-center justify-center bg-brand-blue/10 text-brand-blue font-bold text-base">${escapeHtml((curUser.name || curUser.username || 'UA').slice(0, 2).toUpperCase())}</div>`}
-                              <span class="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#060609]" title="В сети"></span>
+                              <span class="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#060609]" title="Online"></span>
                             </div>
                             <div class="min-w-0 pb-0.5">
                               <div class="flex items-center gap-1.5 flex-wrap">
@@ -7841,18 +7841,18 @@ end</code></pre>
                         <div class="pt-0.5">
                           <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.04] border border-white/[0.06] text-[10px] text-white/90">
                             <span class="text-brand-blue font-bold"><i class="bi bi-chat-quote-fill"></i></span>
-                            <span id="preview-header-status" class="italic truncate max-w-[200px]">${escapeHtml(curUser.status_text || 'Онлайн в UnoAuth')}</span>
+                            <span id="preview-header-status" class="italic truncate max-w-[200px]">${escapeHtml(curUser.status_text || 'Online in LarpAuth')}</span>
                           </div>
                         </div>
 
                         <!-- Статистика -->
                         <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-white/[0.06] text-[10px]">
                           <div class="p-1.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                            <span class="text-secondary text-[8px] block">Организация</span>
+                            <span class="text-secondary text-[8px] block">Organization</span>
                             <span class="font-semibold text-white truncate block text-[10px]" id="preview-header-company">${escapeHtml(curUser.company || 'UnoAuth Dev')}</span>
                           </div>
                           <div class="p-1.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                            <span class="text-secondary text-[8px] block">Экосистема</span>
+                            <span class="text-secondary text-[8px] block">Platform</span>
                             <span class="font-semibold text-accent-security flex items-center gap-1 text-[10px]">
                               <span class="w-1.5 h-1.5 rounded-full bg-accent-security animate-pulse"></span>
                               <span>Active Member</span>
@@ -7875,33 +7875,33 @@ end</code></pre>
                       <svg class="w-4 h-4 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
                       </svg>
-                      <span>Фоновая музыка в профиле</span>
+                      <span>Profile Background Music</span>
                     </div>
-                    <div class="text-[11px] text-secondary mt-0.5">Звучит для посетителей вашего публичного профиля при заходе на страницу</div>
+                    <div class="text-[11px] text-secondary mt-0.5">Plays when visitors open your profile</div>
                   </div>
                   ${curUser.music_url ? `
                     <button type="button" id="btn-remove-music" class="px-2.5 py-1 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-[10px] font-semibold text-accent-crimson transition-colors cursor-pointer self-start sm:self-auto">
-                      Delete трек
+                      Delete Track
                     </button>
                   ` : ''}
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-music-title">Name трека / Автор</label>
-                    <input type="text" id="prof-music-title" value="${escapeHtml(curUser.music_title || '')}" placeholder="Например: Cyberpunk 2077 - Rebel Path" maxlength="120" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
+                    <label class="block text-[11px] text-secondary font-medium mb-1.5" for="prof-music-title">Track Title / Artist</label>
+                    <input type="text" id="prof-music-title" value="${escapeHtml(curUser.music_title || '')}" placeholder="e.g. axxturel - 4evathuggin" maxlength="120" class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:border-brand-blue focus:outline-none transition-colors">
                   </div>
 
                   <div>
-                    <label class="block text-[11px] text-secondary font-medium mb-1.5">Аудиофайл трека</label>
+                    <label class="block text-[11px] text-secondary font-medium mb-1.5">Audio File</label>
                     <div class="flex items-center gap-2">
                       <input type="file" id="input-prof-music" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/m4a,audio/aac,audio/flac" class="hidden">
                       <button type="button" id="btn-trigger-upload-music" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors cursor-pointer flex items-center justify-center gap-2 truncate">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                        <span>${curUser.music_url ? 'Заменить аудиофайл' : 'Upload аудио (до 15 МБ)'}</span>
+                        <span>${curUser.music_url ? 'Replace Audio' : 'Upload Audio (up to 15 MB)'}</span>
                       </button>
                     </div>
-                    <div class="text-[10px] text-secondary mt-1">MP3, WAV, OGG, M4A, FLAC до 15 МБ</div>
+                    <div class="text-[10px] text-secondary mt-1">MP3, WAV, OGG, M4A, FLAC up to 15 MB</div>
                   </div>
                 </div>
 
@@ -7913,21 +7913,21 @@ end</code></pre>
                       <svg id="settings-audio-icon-pause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="hidden m-auto" style="display: none;"><rect x="5.5" y="4" width="4" height="16" rx="1.5"/><rect x="14.5" y="4" width="4" height="16" rx="1.5"/></svg>
                     </button>
                     <div class="min-w-0">
-                      <div class="text-[10px] text-brand-blue font-semibold uppercase tracking-wider">Предпрослушивание трека</div>
-                      <div class="text-xs text-white font-medium truncate" id="settings-audio-title-display">${escapeHtml(curUser.music_title || 'Загруженный трек')}</div>
+                      <div class="text-[10px] text-brand-blue font-semibold uppercase tracking-wider">Track Preview</div>
+                      <div class="text-xs text-white font-medium truncate" id="settings-audio-title-display">${escapeHtml(curUser.music_title || 'Uploaded Track')}</div>
                     </div>
                   </div>
                   <audio id="settings-audio-el" src="${escapeHtml(curUser.music_url || '')}" preload="none" class="hidden"></audio>
                   <div class="text-[10px] font-mono text-accent-security bg-accent-security/15 px-2 py-0.5 rounded-full border border-accent-security/30 flex-shrink-0">
-                    Готово к воспроизведению
+                    Ready to play
                   </div>
                 </div>
 
                 <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/[0.04]">
                   <button type="button" class="btn-save-profile-trigger btn-apple-glow px-5 py-2 rounded-xl font-semibold text-xs cursor-pointer">
-                    Save изменения
+                    Save Changes
                   </button>
-                  <span class="text-[11px] text-secondary">Не забудьте сохранить название трека</span>
+                  <span class="text-[11px] text-secondary">Don't forget to save track title</span>
                 </div>
               </div>
             </div>
@@ -7940,22 +7940,22 @@ end</code></pre>
               <div>
                 <h3 class="font-bold text-sm text-white flex items-center gap-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-blue"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                  Двухфакторная аутентификация (Telegram 2FA)
+                  Two-Factor Authentication (Telegram 2FA)
                 </h3>
-                <p class="text-[11px] text-secondary mt-0.5">Интерактивное подтверждение входа через официального Telegram-бота</p>
+                <p class="text-[11px] text-secondary mt-0.5">Interactive login confirmation via Telegram bot</p>
               </div>
               <div>
                 ${tgActive
-                  ? '<span class="px-2.5 py-1 rounded-lg bg-accent-security/15 border border-accent-security/30 text-accent-security font-mono text-[11px] font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-accent-security animate-pulse"></span>2FA активна</span>'
-                  : '<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-secondary font-mono text-[11px]">2FA отключена</span>'}
+                  ? '<span class="px-2.5 py-1 rounded-lg bg-accent-security/15 border border-accent-security/30 text-accent-security font-mono text-[11px] font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-accent-security animate-pulse"></span>2FA Active</span>'
+                  : '<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-secondary font-mono text-[11px]">2FA Disabled</span>'}
               </div>
             </div>
 
             ${secStatus.telegramBound ? `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                 <div>
-                  <div class="font-bold text-white text-xs">Привязанный аккаунт: <span class="text-brand-blue font-mono">@${escapeHtml(secStatus.telegramUsername || secStatus.telegramId || 'ID')}</span></div>
-                  <div class="text-secondary text-[11px] mt-0.5">Дата привязки: ${escapeHtml(secStatus.telegramBoundAt ? new Date(secStatus.telegramBoundAt).toLocaleString('ru-RU') : 'не указана')}</div>
+                  <div class="font-bold text-white text-xs">Linked account: <span class="text-brand-blue font-mono">@${escapeHtml(secStatus.telegramUsername || secStatus.telegramId || 'ID')}</span></div>
+                  <div class="text-secondary text-[11px] mt-0.5">Date привязки: ${escapeHtml(secStatus.telegramBoundAt ? new Date(secStatus.telegramBoundAt).toLocaleString('ru-RU') : 'not set')}</div>
                 </div>
                 <button type="button" id="btn-open-unbind-tg" class="px-4 py-2 rounded-xl border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-xs font-semibold transition-colors cursor-pointer">
                   Unlink Telegram
@@ -7964,27 +7964,27 @@ end</code></pre>
             ` : `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                 <div>
-                  <div class="font-bold text-white text-xs">Telegram не привязан</div>
-                  <div class="text-secondary text-[11px] mt-0.5">Для включения 2FA привяжите аккаунт через одноразовое кодовое слово</div>
+                  <div class="font-bold text-white text-xs">Telegram not linked</div>
+                  <div class="text-secondary text-[11px] mt-0.5">Link your Telegram account to enable 2FA</div>
                 </div>
                 <button type="button" id="btn-open-bind-tg" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-                  Привязать Telegram
+                  Link Telegram
                 </button>
               </div>
             `}
 
             <div class="mt-4 pt-4 border-t border-white/[0.06]">
               <div class="flex items-center justify-between mb-3">
-                <span class="font-semibold text-white text-xs">Последние попытки входа</span>
-                <span class="text-secondary text-[11px]">Всего: ${attempts.length}</span>
+                <span class="font-semibold text-white text-xs">Recent Login Attempts</span>
+                <span class="text-secondary text-[11px]">Total: ${attempts.length}</span>
               </div>
               <div class="overflow-x-auto rounded-xl border border-white/[0.06] bg-black/40">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr class="border-b border-white/[0.06] text-secondary text-[11px]">
-                      <th class="p-3 font-medium">Дата / Время</th>
-                      <th class="p-3 font-medium">IP / Локация</th>
-                      <th class="p-3 font-medium">Devicesо / ОС</th>
+                      <th class="p-3 font-medium">Date / Время</th>
+                      <th class="p-3 font-medium">IP / Location</th>
+                      <th class="p-3 font-medium">Device / OS</th>
                       <th class="p-3 font-medium">Status</th>
                     </tr>
                   </thead>
@@ -8002,18 +8002,18 @@ end</code></pre>
               <div>
                 <h3 class="font-bold text-sm text-white flex items-center gap-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-blue"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                  Активные сессии (Active Sessions)
+                  Active Sessions
                 </h3>
-                <p class="text-[11px] text-secondary mt-0.5" id="user-sessions-count-subtitle">Devices и браузеры, авторизованные в вашей учётной записи</p>
+                <p class="text-[11px] text-secondary mt-0.5" id="user-sessions-count-subtitle">Devices and browsers signed in to your account</p>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" id="btn-refresh-user-sessions" class="px-3 py-1.5 rounded-xl border border-white/10 hover:bg-white/5 text-secondary hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer" title="Refresh список сессий">
+                <button type="button" id="btn-refresh-user-sessions" class="px-3 py-1.5 rounded-xl border border-white/10 hover:bg-white/5 text-secondary hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer" title="Refresh list сессий">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
                   <span>Refresh</span>
                 </button>
                 <button type="button" id="btn-revoke-other-sessions" class="px-3.5 py-1.5 rounded-xl border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-                  <span>Завершить все остальные</span>
+                  <span>Terminate All Others</span>
                 </button>
               </div>
             </div>
@@ -8022,7 +8022,7 @@ end</code></pre>
             <div id="user-sessions-list-container" class="space-y-2.5">
               <div class="flex items-center justify-center p-6 text-secondary text-xs">
                 <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse mr-2"></span>
-                Loading активных сессий…
+                Loading active sessions…
               </div>
             </div>
           </div>
@@ -8033,22 +8033,22 @@ end</code></pre>
               <div>
                 <h3 class="font-bold text-sm text-white flex items-center gap-2">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-accent-security"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                  Политики безопасности ядра UnoShield
+                  LarpShield Core Security Policies
                 </h3>
-                <p class="text-[11px] text-secondary mt-0.5">Глобальные параметры превентивной защиты софта от анализа и дампов</p>
+                <p class="text-[11px] text-secondary mt-0.5">Global anti-debug, anti-dump, and protection settings</p>
               </div>
               <div>
                 ${isAdmin
                   ? '<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[11px] font-bold">ROOT ADMIN</span>'
-                  : '<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-secondary font-mono text-[11px]">ТОЛЬКО ЧТЕНИЕ (ADMIN ONLY)</span>'}
+                  : '<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-secondary font-mono text-[11px]">READ ONLY (ADMIN ONLY)</span>'}
               </div>
             </div>
 
             <div class="space-y-3">
               <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                 <div>
-                  <div class="font-bold text-white">Анти-отладка &amp; Hook Scanner</div>
-                  <div class="text-secondary text-[11px]">Мгновенное завершение процесса при инжекте ScyllaHide / x64dbg</div>
+                  <div class="font-bold text-white">Anti-Debug &amp; Hook Scanner</div>
+                  <div class="text-secondary text-[11px]">Terminate process on ScyllaHide / x64dbg attach</div>
                 </div>
                 <label class="toggle-switch">
                   <input type="checkbox" id="set-anti-debug" ${settings.anti_debug ? 'checked' : ''} ${isAdmin ? '' : 'disabled'}>
@@ -8058,8 +8058,8 @@ end</code></pre>
 
               <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                 <div>
-                  <div class="font-bold text-white">Защита от виртуальных машин (Anti-VM)</div>
-                  <div class="text-secondary text-[11px]">Блокировка запуска в QEMU, VMware, Sandboxie</div>
+                  <div class="font-bold text-white">Anti-VM Protection</div>
+                  <div class="text-secondary text-[11px]">Block execution in QEMU, VMware, Sandboxie</div>
                 </div>
                 <label class="toggle-switch">
                   <input type="checkbox" id="set-anti-vm" ${settings.anti_vm ? 'checked' : ''} ${isAdmin ? '' : 'disabled'}>
@@ -8069,8 +8069,8 @@ end</code></pre>
 
               <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                 <div>
-                  <div class="font-bold text-white">Автоматический бан при спуфинге железа</div>
-                  <div class="text-secondary text-[11px]">Аннулирование лицензии при расхождении PCR регистров TPM</div>
+                  <div class="font-bold text-white">Auto-ban on HWID spoofing</div>
+                  <div class="text-secondary text-[11px]">Revoke license on TPM PCR mismatch</div>
                 </div>
                 <label class="toggle-switch">
                   <input type="checkbox" id="set-auto-ban" ${settings.auto_ban_spoofing ? 'checked' : ''} ${isAdmin ? '' : 'disabled'}>
@@ -8081,7 +8081,7 @@ end</code></pre>
               <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                 <div>
                   <div class="font-bold text-white">Payload Streaming (Code-on-Demand)</div>
-                  <div class="text-secondary text-[11px]">Критический байткод расшифровывается в памяти только после валидации</div>
+                  <div class="text-secondary text-[11px]">Decrypt critical bytecode in memory only after validation</div>
                 </div>
                 <label class="toggle-switch">
                   <input type="checkbox" id="set-payload" ${settings.payload_streaming ? 'checked' : ''} ${isAdmin ? '' : 'disabled'}>
@@ -8093,13 +8093,13 @@ end</code></pre>
             ${isAdmin ? `
               <div class="pt-2">
                 <button type="button" id="btn-save-settings" class="btn-apple-glow px-5 py-2.5 rounded-xl font-semibold text-xs cursor-pointer">
-                  Save политики безопасности
+                  Save Security Policies
                 </button>
               </div>
             ` : `
               <div class="p-3.5 rounded-xl bg-brand-blue/5 border border-brand-blue/20 text-secondary text-[11px] flex items-center gap-2">
                 <span>ℹ️</span>
-                <span>Параметры защиты ядра настраиваются администратором сервера. Для вашего аккаунта они отображаются в режиме просмотра.</span>
+                <span>Configured by administrator.</span>
               </div>
             `}
           </div>
@@ -8128,19 +8128,19 @@ end</code></pre>
           items: [
             {
               value: 'general',
-              label: 'Основные данные',
+              label: 'Basic Info',
               icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-90"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
             },
             {
               value: 'appearance',
-              label: 'Внешний вид',
+              label: 'Appearance',
               icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-90"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>'
             },
             {
               value: 'music',
-              label: 'Музыка',
+              label: 'Music',
               icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-90"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>',
-              badge: curUser.music_url ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-blue ml-0.5" title="Трек установлен"></span>' : ''
+              badge: curUser.music_url ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-blue ml-0.5" title="Track set"></span>' : ''
             }
           ],
           defaultValue: initialTab,
@@ -8193,14 +8193,14 @@ end</code></pre>
         if (!file) return;
 
         if (file.size > 5 * 1024 * 1024) {
-          showToast('Размер файла превышает 5 МБ', 'error');
+          showToast('File size exceeds 5 MB', 'error');
           inputAvatar.value = '';
           return;
         }
 
         const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
         if (!allowed.includes(file.type.toLowerCase())) {
-          showToast('Поддерживаются только форматы PNG, JPG, WebP и GIF', 'error');
+          showToast('Only PNG, JPG, WebP, and GIF supported', 'error');
           inputAvatar.value = '';
           return;
         }
@@ -8236,18 +8236,18 @@ end</code></pre>
               }
               const miniImg = document.querySelector('#liquid-glass-preview-box img');
               if (miniImg) miniImg.src = res.avatar_url;
-              showToast('Аватар успешно загружен!', 'success');
+              showToast('Avatar uploaded!', 'success');
               loadSettingsView();
             }
           } catch (err) {
-            showToast(err.message || 'Error загрузки аватара', 'error');
+            showToast(err.message || 'Error uploading avatar', 'error');
           } finally {
             setButtonLoading(btnTriggerAvatar, false);
             inputAvatar.value = '';
           }
         };
         reader.onerror = () => {
-          showToast('Error чтения файла', 'error');
+          showToast('Error reading file', 'error');
           setButtonLoading(btnTriggerAvatar, false);
           inputAvatar.value = '';
         };
@@ -8265,10 +8265,10 @@ end</code></pre>
           const storage = tokenStorage() || localStorage;
           storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
           updateProfileSidebar(state.currentUser);
-          showToast('Аватар сброшен', 'info');
+          showToast('Avatar reset', 'info');
           loadSettingsView();
         } catch (err) {
-          showToast(err.message || 'Error сброса аватара', 'error');
+          showToast(err.message || 'Error resetting avatar', 'error');
         }
       }
       document.getElementById('btn-remove-avatar')?.addEventListener('click', onRemoveAvatar);
@@ -8337,7 +8337,7 @@ end</code></pre>
         if (!file) return;
 
         if (file.size > 8 * 1024 * 1024) {
-          showToast('Размер баннера превышает 8 МБ', 'error');
+          showToast('Banner size exceeds 8 MB', 'error');
           inputBanner.value = '';
           return;
         }
@@ -8361,18 +8361,18 @@ end</code></pre>
                 bannerBox.style.backgroundImage = `url('${escapeHtml(res.banner_url)}')`;
               }
               updateBannerPresetHighlight(null);
-              showToast('Шапка профиля успешно сохранена!', 'success');
+              showToast('Banner saved!', 'success');
               loadSettingsView();
             }
           } catch (err) {
-            showToast(err.message || 'Error загрузки шапки', 'error');
+            showToast(err.message || 'Error uploading banner', 'error');
           } finally {
             setButtonLoading(btnTriggerBanner, false);
             inputBanner.value = '';
           }
         };
         reader.onerror = () => {
-          showToast('Error чтения файла', 'error');
+          showToast('Error reading file', 'error');
           setButtonLoading(btnTriggerBanner, false);
           inputBanner.value = '';
         };
@@ -8399,12 +8399,12 @@ end</code></pre>
             updateBannerPresetHighlight(gradient);
             const bannerActionWrapper = document.getElementById('banner-action-wrapper');
             if (bannerActionWrapper && !document.getElementById('btn-remove-banner')) {
-              bannerActionWrapper.innerHTML = `<button type="button" id="btn-remove-banner" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Сбросить баннер</button>`;
+              bannerActionWrapper.innerHTML = `<button type="button" id="btn-remove-banner" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Reset Banner</button>`;
               document.getElementById('btn-remove-banner')?.addEventListener('click', onRemoveBanner);
             }
-            showToast('Цветовой фон применен!', 'success');
+            showToast('Background color applied!', 'success');
           } catch (err) {
-            showToast(err.message || 'Error сохранения фона', 'error');
+            showToast(err.message || 'Error saving background', 'error');
           }
         });
       });
@@ -8424,10 +8424,10 @@ end</code></pre>
             bannerBox.style.background = 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)';
           }
           updateBannerPresetHighlight(null);
-          showToast('Шапка профиля сброшена', 'info');
+          showToast('Banner reset', 'info');
           loadSettingsView();
         } catch (err) {
-          showToast(err.message || 'Error сброса шапки', 'error');
+          showToast(err.message || 'Error resetting banner', 'error');
         }
       }
       document.getElementById('btn-remove-banner')?.addEventListener('click', onRemoveBanner);
@@ -8440,7 +8440,7 @@ end</code></pre>
       });
 
       document.getElementById('prof-status')?.addEventListener('input', (e) => {
-        const val = e.target.value.trim() || 'Онлайн в UnoAuth';
+        const val = e.target.value.trim() || 'Online in LarpAuth';
         const statusPreview = document.getElementById('preview-header-status');
         if (statusPreview) statusPreview.textContent = val;
       });
@@ -8475,7 +8475,7 @@ end</code></pre>
         const actionWrapper = document.getElementById('page-bg-action-wrapper');
         if (actionWrapper) {
           if (currentSelectedPageBg) {
-            actionWrapper.innerHTML = `<button type="button" id="btn-remove-page-bg" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Сбросить фон</button>`;
+            actionWrapper.innerHTML = `<button type="button" id="btn-remove-page-bg" class="text-[11px] text-accent-crimson hover:underline cursor-pointer">Reset Background</button>`;
             document.getElementById('btn-remove-page-bg')?.addEventListener('click', onRemovePageBg);
           } else {
             actionWrapper.innerHTML = '';
@@ -8501,9 +8501,9 @@ end</code></pre>
           const storage = tokenStorage() || localStorage;
           storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
           updatePageBgPreview(null);
-          showToast('Фон страницы сброшен', 'info');
+          showToast('Background reset', 'info');
         } catch (err) {
-          showToast(err.message || 'Error сброса фона', 'error');
+          showToast(err.message || 'Error resetting background', 'error');
         }
       }
 
@@ -8515,7 +8515,7 @@ end</code></pre>
         if (!file) return;
 
         if (file.size > 15 * 1024 * 1024) {
-          showToast('Размер изображения фона превышает 15 МБ', 'error');
+          showToast('Background size exceeds 15 MB', 'error');
           inputPageBg.value = '';
           return;
         }
@@ -8535,17 +8535,17 @@ end</code></pre>
               const storage = tokenStorage() || localStorage;
               storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
               updatePageBgPreview(res.profile_bg_url);
-              showToast('Фон профиля успешно загружен', 'success');
+              showToast('Profile background uploaded', 'success');
             }
           } catch (err) {
-            showToast(err.message || 'Error загрузки фона', 'error');
+            showToast(err.message || 'Error uploading background', 'error');
           } finally {
             setButtonLoading(btnTriggerPageBg, false);
             inputPageBg.value = '';
           }
         };
         reader.onerror = () => {
-          showToast('Error чтения файла', 'error');
+          showToast('Error reading file', 'error');
           setButtonLoading(btnTriggerPageBg, false);
           inputPageBg.value = '';
         };
@@ -8566,9 +8566,9 @@ end</code></pre>
             const storage = tokenStorage() || localStorage;
             storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
             updatePageBgPreview(bg);
-            showToast('Фон страницы применен', 'success');
+            showToast('Page background applied', 'success');
           } catch (err) {
-            showToast(err.message || 'Error сохранения фона', 'error');
+            showToast(err.message || 'Error saving background', 'error');
           }
         });
       });
@@ -8600,7 +8600,7 @@ end</code></pre>
             previewBox.style.webkitBackdropFilter = 'blur(16px)';
           }
           if (previewTag) {
-            previewTag.textContent = 'Жидкое стекло (GlassSurface)';
+            previewTag.textContent = 'Liquid Glass (GlassSurface)';
             previewTag.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full border border-sky-400/30 bg-sky-400/10 text-sky-300 transition-all duration-200';
           }
         } else {
@@ -8613,7 +8613,7 @@ end</code></pre>
           previewBox.style.backdropFilter = 'none';
           previewBox.style.webkitBackdropFilter = 'none';
           if (previewTag) {
-            previewTag.textContent = 'Матовый стиль';
+            previewTag.textContent = 'Matte style';
             previewTag.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-secondary transition-all duration-200';
           }
         }
@@ -8635,9 +8635,9 @@ end</code></pre>
           state.currentUser = { ...state.currentUser, profile_liquid_glass: enabled };
           const storage = tokenStorage() || localStorage;
           storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
-          showToast(enabled ? 'Стеклянный эффект включен' : 'Стеклянный эффект выключен', 'info');
+          showToast(enabled ? 'Glass effect enabled' : 'Glass effect disabled', 'info');
         } catch (err) {
-          showToast(err.message || 'Error настройки эффекта', 'error');
+          showToast(err.message || 'Error updating effect', 'error');
           toggleLiquidGlass.checked = !enabled;
           updateLiquidGlassPreview(!enabled);
         }
@@ -8664,7 +8664,7 @@ end</code></pre>
         if (!file) return;
 
         if (file.size > 15 * 1024 * 1024) {
-          showToast('Размер аудиофайла превышает 15 МБ', 'error');
+          showToast('Audio size exceeds 15 MB', 'error');
           inputMusic.value = '';
           return;
         }
@@ -8674,7 +8674,7 @@ end</code></pre>
           musicTitleInput.value = cleanName;
         }
 
-        setButtonLoading(btnTriggerMusic, true, 'Loading аудио…');
+        setButtonLoading(btnTriggerMusic, true, 'Uploading audio…');
         const reader = new FileReader();
         reader.onload = async () => {
           try {
@@ -8703,18 +8703,18 @@ end</code></pre>
               if (audioPreviewBox) {
                 audioPreviewBox.classList.remove('hidden');
               }
-              showToast('Аудиофайл трека успешно сохранен!', 'success');
+              showToast('Audio track saved!', 'success');
               loadSettingsView();
             }
           } catch (err) {
-            showToast(err.message || 'Error загрузки аудио', 'error');
+            showToast(err.message || 'Error uploading audio', 'error');
           } finally {
             setButtonLoading(btnTriggerMusic, false);
             inputMusic.value = '';
           }
         };
         reader.onerror = () => {
-          showToast('Error чтения файла', 'error');
+          showToast('Error reading file', 'error');
           setButtonLoading(btnTriggerMusic, false);
           inputMusic.value = '';
         };
@@ -8763,10 +8763,10 @@ end</code></pre>
           state.currentUser = { ...state.currentUser, music_url: null, music_title: null };
           const storage = tokenStorage() || localStorage;
           storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
-          showToast('Музыка профиля удалена', 'info');
+          showToast('Profile music removed', 'info');
           loadSettingsView();
         } catch (err) {
-          showToast(err.message || 'Error удаления музыки', 'error');
+          showToast(err.message || 'Error removing music', 'error');
         }
       });
 
@@ -8775,9 +8775,9 @@ end</code></pre>
         const url = `${window.location.origin}/profile.html?u=${encodeURIComponent(curUser.username || '')}`;
         try {
           await navigator.clipboard.writeText(url);
-          showToast('Ссылка на профиль скопирована!', 'success');
+          showToast('Profile link copied!', 'success');
         } catch (_) {
-          prompt('Ссылка на ваш профиль:', url);
+          prompt('Your profile link:', url);
         }
       });
 
@@ -8794,7 +8794,7 @@ end</code></pre>
         const music_title = (document.getElementById('prof-music-title')?.value || '').trim();
 
         if (!name) {
-          showToast('Имя не может быть пустым', 'error');
+          showToast('Name cannot be empty', 'error');
           document.getElementById('prof-name')?.focus();
           return;
         }
@@ -8810,7 +8810,7 @@ end</code></pre>
 
         if (pwd) {
           if (pwd.length < 6) {
-            showToast('Новый пароль должен содержать минимум 6 символов', 'error');
+            showToast('New password must be at least 6 characters', 'error');
             document.getElementById('prof-password')?.focus();
             return;
           }
@@ -8830,7 +8830,7 @@ end</code></pre>
             const storage = tokenStorage() || localStorage;
             storage.setItem('unoauth_user', JSON.stringify(state.currentUser));
             updateProfileSidebar(state.currentUser);
-            showToast('Profile успешно обновлен!', 'success');
+            showToast('Profile updated!', 'success');
             const pwdInput = document.getElementById('prof-password');
             if (pwdInput) pwdInput.value = '';
             if (pwd) {
@@ -8838,7 +8838,7 @@ end</code></pre>
             }
           }
         } catch (err) {
-          showToast(err.message || 'Error сохранения профиля', 'error');
+          showToast(err.message || 'Error saving profile', 'error');
         } finally {
           setButtonLoading(saveBtn, false);
         }
@@ -8874,7 +8874,7 @@ end</code></pre>
           if (sessions.length === 0) {
             listContainer.innerHTML = `
               <div class="p-6 text-center text-secondary text-xs">
-                Нет активных сессий
+                No active sessions
               </div>
             `;
             return;
@@ -8883,14 +8883,14 @@ end</code></pre>
           const formatTimeAgo = (iso) => {
             if (!iso) return '—';
             const diffSec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-            if (isNaN(diffSec) || diffSec < 0) return 'Только что';
-            if (diffSec < 60) return 'Только что';
+            if (isNaN(diffSec) || diffSec < 0) return 'Just now';
+            if (diffSec < 60) return 'Just now';
             const mins = Math.floor(diffSec / 60);
-            if (mins < 60) return `${mins} мин. назад`;
+            if (mins < 60) return `${mins}m ago`;
             const hours = Math.floor(diffSec / 60);
-            if (hours < 24) return `${hours} ч. назад`;
+            if (hours < 24) return `${hours}h ago`;
             const days = Math.floor(hours / 24);
-            if (days < 30) return `${days} дн. назад`;
+            if (days < 30) return `${days}d ago`;
             return new Date(iso).toLocaleDateString('ru-RU');
           };
 
@@ -8919,21 +8919,21 @@ end</code></pre>
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <span class="font-bold text-white text-xs truncate">${escapeHtml(s.browser || 'Браузер')}</span>
+                      <span class="font-bold text-white text-xs truncate">${escapeHtml(s.browser || 'Browser')}</span>
                       <span class="text-secondary text-[11px]">• ${escapeHtml(s.os || 'ОС')}</span>
                       ${isCurrent ? `
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-accent-security/20 text-accent-security border border-accent-security/30 flex items-center gap-1">
                           <span class="w-1.5 h-1.5 rounded-full bg-accent-security animate-pulse"></span>
-                          Текущее устройство
+                          Current device
                         </span>
                       ` : ''}
                     </div>
                     <div class="flex items-center gap-2 text-[11px] text-secondary mt-0.5 font-mono flex-wrap">
                       <span>IP: <span class="text-white/80">${escapeHtml(s.ip_address || '127.0.0.1')}</span></span>
                       <span>•</span>
-                      <span title="Точное время активности: ${escapeHtml(lastActiveDate)}">Активность: <span class="text-white/80">${escapeHtml(timeAgo)}</span></span>
+                      <span title="Last active: ${escapeHtml(lastActiveDate)}">Activity: <span class="text-white/80">${escapeHtml(timeAgo)}</span></span>
                       <span>•</span>
-                      <span class="hidden md:inline" title="Createdа: ${escapeHtml(createdDate)}">Login: ${escapeHtml(createdDate)}</span>
+                      <span class="hidden md:inline" title="Created: ${escapeHtml(createdDate)}">Login: ${escapeHtml(createdDate)}</span>
                     </div>
                   </div>
                 </div>
@@ -8942,10 +8942,10 @@ end</code></pre>
                   ${!isCurrent ? `
                     <button type="button" class="btn-revoke-user-session px-3 py-1.5 rounded-xl border border-accent-crimson/30 hover:bg-accent-crimson/20 text-accent-crimson text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer" data-id="${escapeHtml(s.id)}" data-title="${escapeHtml(s.browser)} (${escapeHtml(s.os)})">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                      <span>Завершить</span>
+                      <span>Terminate</span>
                     </button>
                   ` : `
-                    <span class="text-[11px] text-accent-security font-mono px-2 py-1 font-semibold">Активно сейчас</span>
+                    <span class="text-[11px] text-accent-security font-mono px-2 py-1 font-semibold">Active now</span>
                   `}
                 </div>
               </div>
@@ -8956,18 +8956,18 @@ end</code></pre>
           listContainer.querySelectorAll('.btn-revoke-user-session').forEach(btn => {
             btn.onclick = async () => {
               const sid = btn.dataset.id;
-              const title = btn.dataset.title || 'сессию';
+              const title = btn.dataset.title || 'session';
               if (!sid) return;
-              if (!confirm(`Вы действительно хотите завершить ${title}? Devicesо потеряет доступ к вашему аккаунту.`)) {
+              if (!confirm(`Terminate ${title}? That device will be signed out.`)) {
                 return;
               }
               setButtonLoading(btn, true, '…');
               try {
                 await apiFetch(`/api/sessions/${sid}`, { method: 'DELETE' });
-                showToast('Session успешно завершена', 'success');
+                showToast('Session terminated', 'success');
                 await renderUserActiveSessions();
               } catch (err) {
-                showToast(err.message || 'Error завершения сессии', 'error');
+                showToast(err.message || 'Error terminating session', 'error');
                 setButtonLoading(btn, false);
               }
             };
@@ -8977,7 +8977,7 @@ end</code></pre>
           console.error('[Sessions] Failed to load active sessions:', err);
           listContainer.innerHTML = `
             <div class="p-4 rounded-xl bg-accent-crimson/10 border border-accent-crimson/20 text-accent-crimson text-xs text-center">
-              Не удалось загрузить список активных сессий (${escapeHtml(err.message)})
+              Failed to load active sessions (${escapeHtml(err.message)})
             </div>
           `;
         }
@@ -8997,17 +8997,17 @@ end</code></pre>
       // Revoke all other sessions button
       document.getElementById('btn-revoke-other-sessions')?.addEventListener('click', async () => {
         const btn = document.getElementById('btn-revoke-other-sessions');
-        if (!confirm('Вы уверены, что хотите завершить ВСЕ остальные активные сессии на других устройствах?')) {
+        if (!confirm('Terminate ALL other active sessions?')) {
           return;
         }
-        setButtonLoading(btn, true, 'Завершение…');
+        setButtonLoading(btn, true, 'Terminating…');
         try {
           const res = await apiFetch('/api/sessions/other', { method: 'DELETE' });
           const count = res.revoked_count || 0;
-          showToast(`Все остальные сессии успешно завершены (${count})`, 'success');
+          showToast(`Terminated all other sessions (${count})`, 'success');
           await renderUserActiveSessions();
         } catch (err) {
-          showToast(err.message || 'Error завершения других сессий', 'error');
+          showToast(err.message || 'Error terminating other sessions', 'error');
         } finally {
           setButtonLoading(btn, false);
         }
@@ -9026,9 +9026,9 @@ end</code></pre>
           setButtonLoading(saveBtn, true, 'Saving…');
           try {
             await apiFetch('/api/settings', { method: 'PUT', body: JSON.stringify(body) });
-            showToast('Политики безопасности успешно обновлены', 'success');
+            showToast('Security policies updated', 'success');
           } catch (err) {
-            showToast(err.message || 'Не удалось сохранить политики', 'error');
+            showToast(err.message || 'Failed to save policies', 'error');
           } finally {
             setButtonLoading(saveBtn, false);
           }
@@ -9065,7 +9065,7 @@ end</code></pre>
           const code = document.getElementById('bind-tg-code-display')?.textContent.trim();
           if (!code) return;
           navigator.clipboard?.writeText(code)
-            .then(() => showToast('Кодовое слово скопировано в буфер обмена', 'success'))
+            .then(() => showToast('Link code copied to clipboard', 'success'))
             .catch(() => showToast('Failed to copy', 'error'));
         };
       }
@@ -9076,7 +9076,7 @@ end</code></pre>
           btnOpenBind.disabled = true;
           try {
             const res = await apiFetch('/api/auth/telegram/bind-init', { method: 'POST' });
-            if (!res || !res.codeWord) throw new Error('Не удалось получить код привязки');
+            if (!res || !res.codeWord) throw new Error('Failed to get link code');
 
             const codeEl = document.getElementById('bind-tg-code-display');
             if (codeEl) codeEl.textContent = res.codeWord;
@@ -9097,10 +9097,10 @@ end</code></pre>
 
             const updateBindTimer = () => {
               const rem = Math.max(0, Math.floor((expireTime - Date.now()) / 1000));
-              if (timerEl) timerEl.textContent = `Ожидание сообщения в боте (${rem}с)…`;
+              if (timerEl) timerEl.textContent = `Waiting for bot message (${rem}s)…`;
               if (rem <= 0) {
                 stopBindTgPolling();
-                showToast('Время действия кода истекло', 'error');
+                showToast('Code expired', 'error');
                 modalBind?.classList.add('hidden');
                 if (modalBind) modalBind.style.display = 'none';
               }
@@ -9115,13 +9115,13 @@ end</code></pre>
                   stopBindTgPolling();
                   modalBind?.classList.add('hidden');
                   if (modalBind) modalBind.style.display = 'none';
-                  showToast('Telegram аккаунт успешно привязан. 2FA активирована', 'success');
+                  showToast('Telegram linked. 2FA enabled', 'success');
                   loadSettingsView();
                 }
               } catch (e) { /* transient errors ignored */ }
             }, 2000);
           } catch (err) {
-            showToast(err.message || 'Не удалось начать привязку Telegram', 'error');
+            showToast(err.message || 'Failed to start Telegram linking', 'error');
           } finally {
             btnOpenBind.disabled = false;
           }
@@ -9148,17 +9148,17 @@ end</code></pre>
             return;
           }
           const submitBtn = document.getElementById('btn-confirm-unbind-tg');
-          setButtonLoading(submitBtn, true, 'Отвязка…');
+          setButtonLoading(submitBtn, true, 'Unlinking…');
           try {
             await apiFetch('/api/auth/telegram/unbind', {
               method: 'POST',
               body: JSON.stringify({ currentPassword: pwd })
             });
             closeUnbindModal();
-            showToast('Telegram успешно отвязан, 2FA отключена', 'success');
+            showToast('Telegram unlinked, 2FA disabled', 'success');
             loadSettingsView();
           } catch (err) {
-            showToast(err.message || 'Не удалось отвязать Telegram', 'error');
+            showToast(err.message || 'Failed to unlink Telegram', 'error');
           } finally {
             setButtonLoading(submitBtn, false);
           }
@@ -9170,7 +9170,7 @@ end</code></pre>
       container.innerHTML = `
         <div class="p-8 rounded-2xl bg-white/[0.02] border border-white/[0.08] text-center space-y-3 max-w-md mx-auto">
           <div class="text-2xl text-amber-400"><i class="bi bi-exclamation-triangle-fill"></i></div>
-          <div class="text-sm font-bold text-white">Не удалось загрузить настройки</div>
+          <div class="text-sm font-bold text-white">Failed to load settings</div>
           <div class="text-xs text-secondary">${escapeHtml(e.message || 'Unknown error')}</div>
           <div class="pt-2">
             <button type="button" class="btn-apple-glow px-4 py-2 rounded-xl text-xs font-semibold" id="btn-retry-settings">Retry</button>
@@ -9202,16 +9202,16 @@ end</code></pre>
     const originalText = btnAdminBackupTg.innerHTML;
     try {
       btnAdminBackupTg.disabled = true;
-      btnAdminBackupTg.innerHTML = `<span class="inline-block animate-spin mr-1.5">⏳</span> Отправка бэкапа...`;
+      btnAdminBackupTg.innerHTML = `<span class="inline-block animate-spin mr-1.5">⏳</span> Sending backup...`;
 
       const data = await apiFetch('/api/admin/backup/telegram', {
         method: 'POST',
         body: {}
       });
 
-      showToast(`✅ Бэкап отправлен в Telegram! Файл: ${data.fileName || 'unoauth_backup.db.gz'} (${data.gzSizeMb || '0'} MB)`, 'success');
+      showToast(`✅ Backup sent to Telegram! File: ${data.fileName || 'unoauth_backup.db.gz'} (${data.gzSizeMb || '0'} MB)`, 'success');
     } catch (err) {
-      showToast(`❌ Error бэкапа: ${err.message}`, 'error');
+      showToast(`❌ Backup error: ${err.message}`, 'error');
     } finally {
       btnAdminBackupTg.disabled = false;
       btnAdminBackupTg.innerHTML = originalText;
@@ -9254,7 +9254,7 @@ end</code></pre>
       });
       modalAdminCreateUser?.classList.add('hidden');
       if (modalAdminCreateUser) modalAdminCreateUser.style.display = 'none';
-      showToast(`User ${username} успешно создан`, 'success');
+      showToast(`User ${username} created`, 'success');
       loadAdminView();
     } catch (err) {
       showToast(err.message, 'error');
@@ -9277,7 +9277,7 @@ end</code></pre>
       });
       modalAdminUserEdit?.classList.add('hidden');
       if (modalAdminUserEdit) modalAdminUserEdit.style.display = 'none';
-      showToast('Учетная запись пользователя обновлена', 'success');
+      showToast('User account updated', 'success');
       loadAdminView();
     } catch (err) {
       showToast(err.message, 'error');
@@ -9291,11 +9291,11 @@ end</code></pre>
   let currentInspectedUserName = null;
 
   function formatUserAgent(ua) {
-    if (!ua || ua === 'Unknown') return 'Неизвестный клиент';
-    if (ua === 'Telegram' || ua.includes('TelegramBot')) return 'Telegram Бот';
+    if (!ua || ua === 'Unknown') return 'Unknown client';
+    if (ua === 'Telegram' || ua.includes('TelegramBot')) return 'Telegram Bot';
     if (ua.includes('Postman')) return 'Postman API';
     if (ua.includes('curl/')) return 'cURL / CLI';
-    let browser = 'Браузер';
+    let browser = 'Browser';
     if (ua.includes('Edg/')) browser = 'Edge';
     else if (ua.includes('Chrome/')) browser = 'Chrome';
     else if (ua.includes('Firefox/')) browser = 'Firefox';
@@ -9361,7 +9361,7 @@ end</code></pre>
       const history = res.login_history || [];
 
       if (subtitle) {
-        subtitle.textContent = `User: ${user.name || userName} (@${user.username || '—'}) • Роль: ${user.role || 'developer'} • Email: ${user.email || '—'}`;
+        subtitle.textContent = `User: ${user.name || userName} (@${user.username || '—'}) • Role: ${user.role || 'developer'} • Email: ${user.email || '—'}`;
       }
 
       // 1. IP Conflict Banner (Анализ взлома / компрометации)
@@ -9474,7 +9474,7 @@ end</code></pre>
               <div class="p-3 border-b border-white/10 bg-white/[0.02] flex items-center justify-between">
                 <div class="text-xs font-bold text-white flex items-center gap-2">
                   <span><i class="bi bi-journal-text"></i></span>
-                  <span>История авторизаций и входов (${history.length})</span>
+                  <span>History авторизаций и входов (${history.length})</span>
                 </div>
                 <span class="text-[11px] text-secondary">Audit Log</span>
               </div>
@@ -9514,7 +9514,7 @@ end</code></pre>
             const token = btn.getAttribute('data-token');
             try {
               await apiFetch(`/api/admin/sessions/${token}`, { method: 'DELETE' });
-              showToast('Сессионный токен отозван', 'success');
+              showToast('Session Token отозван', 'success');
               await refreshUserSessionsModalData();
               loadAdminView();
             } catch (err) {
@@ -9712,8 +9712,8 @@ end</code></pre>
         <div class="rounded-3xl bg-[#0e0e16] border border-white/[0.08] p-6 overflow-hidden">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h3 class="text-sm font-bold text-white">Зарегистрированные пользователи (${users.length})</h3>
-              <p class="text-xs text-secondary mt-0.5">Управление ролями, тарифами и доступом к системе</p>
+              <h3 class="text-sm font-bold text-white">Registered Users (${users.length})</h3>
+              <p class="text-xs text-secondary mt-0.5">Manage roles, plans, and access</p>
             </div>
           </div>
 
@@ -9721,10 +9721,10 @@ end</code></pre>
             <table class="w-full text-left text-xs font-mono">
               <thead>
                 <tr class="border-b border-white/10 text-secondary text-[11px] uppercase tracking-wider">
-                  <th class="py-3 px-3">Имя / Логин</th>
-                  <th class="py-3 px-3">Роль</th>
+                  <th class="py-3 px-3">Name / Username</th>
+                  <th class="py-3 px-3">Role</th>
                   <th class="py-3 px-3">Plan</th>
-                  <th class="py-3 px-3">Верификация</th>
+                  <th class="py-3 px-3">Verified</th>
                   <th class="py-3 px-3">Company</th>
                   <th class="py-3 px-3">Sessions</th>
                   <th class="py-3 px-3">Created</th>
@@ -9738,7 +9738,7 @@ end</code></pre>
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="font-bold text-white">${escapeHtml(u.name)}</span>
                         ${u.is_verified ? `
-                          <svg class="w-3.5 h-3.5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Верифицированный аккаунт">
+                          <svg class="w-3.5 h-3.5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Verified account">
       <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
       <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
     </svg>
@@ -9754,7 +9754,7 @@ end</code></pre>
                     <td class="py-3 px-3 text-white font-sans">${escapeHtml(u.plan || 'Developer Pro')}</td>
                     <td class="py-3 px-3">
                       ${u.is_verified ? `
-                        <button type="button" class="btn-admin-toggle-verify inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 text-xs transition-colors cursor-pointer group" data-id="${u.id}" data-name="${escapeHtml(u.username || u.name)}" data-verified="1" title="Status: Верифицирован. Нажмите, чтобы отозвать">
+                        <button type="button" class="btn-admin-toggle-verify inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 text-xs transition-colors cursor-pointer group" data-id="${u.id}" data-name="${escapeHtml(u.username || u.name)}" data-verified="1" title="Verified. Click to revoke">
                           <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none">
       <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
       <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
@@ -9762,27 +9762,27 @@ end</code></pre>
                           <span class="font-medium font-sans">Verified</span>
                         </button>
                       ` : `
-                        <button type="button" class="btn-admin-toggle-verify inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.03] hover:border-sky-500/40 hover:bg-sky-500/10 text-secondary hover:text-sky-300 text-xs transition-colors cursor-pointer group" data-id="${u.id}" data-name="${escapeHtml(u.username || u.name)}" data-verified="0" title="Status: Не верифицирован. Нажмите, чтобы выдать верификацию">
+                        <button type="button" class="btn-admin-toggle-verify inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.03] hover:border-sky-500/40 hover:bg-sky-500/10 text-secondary hover:text-sky-300 text-xs transition-colors cursor-pointer group" data-id="${u.id}" data-name="${escapeHtml(u.username || u.name)}" data-verified="0" title="Not verified. Click to verify">
                           <svg class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:text-sky-400" viewBox="0 0 24 24" fill="none">
       <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
       <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
     </svg>
-                          <span class="font-sans">Не верифицирован</span>
+                          <span class="font-sans">Not verified</span>
                         </button>
                       `}
                     </td>
                     <td class="py-3 px-3 text-secondary">${escapeHtml(u.company || '—')}</td>
                     <td class="py-3 px-3">
-                      <button type="button" class="btn-user-sessions inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/10 hover:border-brand-blue/50 hover:bg-brand-blue/10 text-white text-xs transition-colors cursor-pointer group" data-id="${u.id}" data-name="${escapeHtml(u.name || u.username)}" title="Проверить IP-адреса и активные сессии пользователя">
+                      <button type="button" class="btn-user-sessions inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/10 hover:border-brand-blue/50 hover:bg-brand-blue/10 text-white text-xs transition-colors cursor-pointer group" data-id="${u.id}" data-name="${escapeHtml(u.name || u.username)}" title="Inspect user IPs and sessions">
                         <span class="text-accent-security font-bold">${u.active_sessions_count}</span>
-                        <span class="text-secondary text-[11px] group-hover:text-white transition-colors">токенов</span>
+                        <span class="text-secondary text-[11px] group-hover:text-white transition-colors">tokens</span>
                         <span class="text-brand-blue text-[11px] opacity-80 group-hover:opacity-100"><i class="bi bi-search"></i></span>
                       </button>
                     </td>
                     <td class="py-3 px-3 text-secondary">${new Date(u.created_at).toLocaleDateString()}</td>
                     <td class="py-3 px-3 text-right whitespace-nowrap">
                       <button class="btn-admin-edit px-2.5 py-1 rounded-lg border border-white/10 hover:bg-white/[0.06] text-white text-xs font-sans mr-1" data-user='${JSON.stringify(u)}'>
-                        Изменить
+                        Edit
                       </button>
                       <button class="btn-admin-delete px-2.5 py-1 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-xs font-sans" data-id="${u.id}" data-name="${escapeHtml(u.name || u.username)}">
                         Delete
@@ -9811,7 +9811,7 @@ end</code></pre>
               method: 'POST',
               body: JSON.stringify({ is_verified: newVerified })
             });
-            showToast(newVerified ? `Верификация успешно выдана @${name}` : `Верификация отозвана у @${name}`, 'success');
+            showToast(newVerified ? `Verified @${name}` : `Unverified @${name}`, 'success');
             loadAdminView();
           } catch (err) {
             btn.disabled = false;
@@ -9850,12 +9850,12 @@ end</code></pre>
           const id = btn.getAttribute('data-id');
           const name = btn.getAttribute('data-name');
           showConfirmDialog(
-            `Delete пользователя ${name}?`,
-            `Вы действительно хотите удалить учетную запись "${name}"? Все активные сессии этого пользователя будут немедленно аннулированы.`,
+            `Delete user ${name}?`,
+            `Are you sure you want to delete account "${name}"? All active sessions will be terminated.`,
             async () => {
               try {
                 await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
-                showToast(`User ${name} удален`, 'success');
+                showToast(`User ${name} deleted`, 'success');
                 loadAdminView();
               } catch (err) {
                 showToast(err.message, 'error');
@@ -9870,26 +9870,26 @@ end</code></pre>
         <div class="rounded-3xl bg-[#0e0e16] border border-white/[0.08] p-6 overflow-hidden">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h3 class="text-sm font-bold text-white">Активные сессии авторизации (${sessions.length})</h3>
-              <p class="text-xs text-secondary mt-0.5">Токены доступа Bearer для входа в UnoAuth Studio</p>
+              <h3 class="text-sm font-bold text-white">Active Auth Sessions (${sessions.length})</h3>
+              <p class="text-xs text-secondary mt-0.5">Bearer tokens for LarpAuth Studio</p>
             </div>
           </div>
 
           ${sessions.length === 0 ? `
             <div class="empty-state py-8">
               <div class="empty-state-icon"><i class="bi bi-shield-lock"></i></div>
-              <div class="text-xs text-secondary">Active Sessions не найдено</div>
+              <div class="text-xs text-secondary">No active sessions found</div>
             </div>
           ` : `
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs font-mono">
                 <thead>
                   <tr class="border-b border-white/10 text-secondary text-[11px] uppercase tracking-wider">
-                    <th class="py-3 px-3">Сессионный токен</th>
+                    <th class="py-3 px-3">Session Token</th>
                     <th class="py-3 px-3">User</th>
                     <th class="py-3 px-3">IP-адрес</th>
-                    <th class="py-3 px-3">Клиент / Devicesо</th>
-                    <th class="py-3 px-3">Роль</th>
+                    <th class="py-3 px-3">Client / Device</th>
+                    <th class="py-3 px-3">Role</th>
                     <th class="py-3 px-3">Created / Активность</th>
                     <th class="py-3 px-3">Expires</th>
                     <th class="py-3 px-3 text-right">Action</th>
@@ -9946,12 +9946,12 @@ end</code></pre>
         btn.addEventListener('click', () => {
           const sessionToken = btn.getAttribute('data-token');
           showConfirmDialog(
-            'Revoke сессию?',
-            'User будет немедленно разлогинен при следующем запросе.',
+            'Revoke session?',
+            'User will be signed out on next request.',
             async () => {
               try {
                 await apiFetch(`/api/admin/sessions/${sessionToken}`, { method: 'DELETE' });
-                showToast('Session успешно отозвана', 'success');
+                showToast('Session revoked', 'success');
                 loadAdminView();
               } catch (err) {
                 showToast(err.message, 'error');
@@ -9968,39 +9968,39 @@ end</code></pre>
         <div class="space-y-6">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="p-5 rounded-2xl bg-[#0e0e16] border border-white/[0.08]">
-              <div class="text-xs text-secondary font-medium mb-1">Файл базы данных</div>
+              <div class="text-xs text-secondary font-medium mb-1">Database File</div>
               <div class="text-sm font-bold font-mono text-white truncate" title="${dbInfo.dbPath}">${dbInfo.dbPath}</div>
               <div class="text-xs text-secondary mt-2 font-mono">
-                Размер БД: <span class="text-white">${(dbInfo.dbSizeBytes / 1024).toFixed(1)} КБ</span><br>
-                Размер WAL: <span class="text-white">${(dbInfo.walSizeBytes / 1024).toFixed(1)} КБ</span>
+                DB Size: <span class="text-white">${(dbInfo.dbSizeBytes / 1024).toFixed(1)} КБ</span><br>
+                WAL Size: <span class="text-white">${(dbInfo.walSizeBytes / 1024).toFixed(1)} КБ</span>
               </div>
             </div>
 
             <div class="p-5 rounded-2xl bg-[#0e0e16] border border-white/[0.08]">
-              <div class="text-xs text-secondary font-medium mb-1">Параметры страниц SQLite</div>
+              <div class="text-xs text-secondary font-medium mb-1">SQLite Page Stats</div>
               <div class="text-sm font-bold font-mono text-white">
-                Размер страницы: ${dbInfo.pageSize} B
+                Page size: ${dbInfo.pageSize} B
               </div>
               <div class="text-xs text-secondary mt-2 font-mono">
-                Количество страниц: <span class="text-white">${dbInfo.pageCount}</span><br>
-                Режим журнала: <span class="text-accent-security">${dbInfo.journalMode}</span>
+                Page count: <span class="text-white">${dbInfo.pageCount}</span><br>
+                Journal mode: <span class="text-accent-security">${dbInfo.journalMode}</span>
               </div>
             </div>
 
             <div class="p-5 rounded-2xl bg-[#0e0e16] border border-white/[0.08]">
-              <div class="text-xs text-secondary font-medium mb-1">Процесс Node.js (Сервер)</div>
+              <div class="text-xs text-secondary font-medium mb-1">Node.js Process (Server)</div>
               <div class="text-sm font-bold font-mono text-white">
                 RAM RSS: ${proc.memoryMb} МБ
               </div>
               <div class="text-xs text-secondary mt-2 font-mono">
-                Аптайм: <span class="text-white">${proc.uptimeFormatted}</span><br>
+                Uptime: <span class="text-white">${proc.uptimeFormatted}</span><br>
                 Node: <span class="text-brand-blue">${proc.nodeVersion} (PID: ${proc.pid})</span>
               </div>
             </div>
           </div>
 
           <div class="p-6 rounded-3xl bg-[#0e0e16] border border-white/[0.08]">
-            <h4 class="text-sm font-bold text-white mb-3">Таблицы в базе данных SQLite (${dbInfo.tablesCount}):</h4>
+            <h4 class="text-sm font-bold text-white mb-3">SQLite Tables (${dbInfo.tablesCount}):</h4>
             <div class="flex flex-wrap gap-2 mb-6">
               ${(dbInfo.tablesList || []).map(t => `
                 <span class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-white">
@@ -10014,15 +10014,15 @@ end</code></pre>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                 </svg>
-                <span>Выполнить VACUUM (Сжатие БД)</span>
+                <span>Run VACUUM (Compact DB)</span>
               </button>
 
               <button id="btn-admin-check-integrity" class="px-4 py-2.5 rounded-xl border border-white/10 hover:bg-white/[0.06] text-xs font-semibold text-white transition-colors">
-                <i class="bi bi-search mr-1.5"></i> Проверить целостность (Integrity Check)
+                <i class="bi bi-search mr-1.5"></i> Run Integrity Check
               </button>
 
               <button id="btn-admin-reset-errors" class="px-4 py-2.5 rounded-xl border border-accent-crimson/30 hover:bg-accent-crimson/15 text-xs font-semibold text-accent-crimson transition-colors">
-                Сбросить счетчик ошибок API
+                Reset API Error Counter
               </button>
             </div>
           </div>
@@ -10032,7 +10032,7 @@ end</code></pre>
       document.getElementById('btn-admin-vacuum')?.addEventListener('click', async () => {
         try {
           const res = await apiFetch('/api/admin/system/vacuum', { method: 'POST' });
-          showToast(`Оптимизация VACUUM завершена. Высвобождено: ${res.reclaimedBytes} байт`, 'success');
+          showToast(`VACUUM completed. Reclaimed: ${res.reclaimedBytes} bytes`, 'success');
           loadAdminView();
         } catch (err) {
           showToast(err.message, 'error');
@@ -10052,7 +10052,7 @@ end</code></pre>
       document.getElementById('btn-admin-reset-errors')?.addEventListener('click', async () => {
         try {
           await apiFetch('/api/admin/system/reset-errors', { method: 'POST' });
-          showToast('Счетчик ошибок API сброшен на 0', 'success');
+          showToast('API error counter reset to 0', 'success');
           loadDashboardStats();
         } catch (err) {
           showToast(err.message, 'error');
@@ -10065,28 +10065,28 @@ end</code></pre>
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
               <h3 class="text-sm font-bold text-white">Blacklist UnoShield (${bans.length})</h3>
-              <p class="text-xs text-secondary mt-0.5">Мгновенная блокировка попыток активации ПО и проверки лицензий</p>
+              <p class="text-xs text-secondary mt-0.5">Instant block for HWID/IP/user</p>
             </div>
             <button id="btn-admin-add-ban" class="btn-apple-glow px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
-              <span>+ Добавить в бан</span>
+              <span>+ Add Ban</span>
             </button>
           </div>
 
           ${bans.length === 0 ? `
             <div class="empty-state py-8">
               <div class="empty-state-icon"><i class="bi bi-database-check"></i></div>
-              <div class="text-xs text-secondary">Blacklist пуст</div>
-              <p class="text-[11px] text-secondary/60 mt-1 max-w-sm text-center">Все устройства и IP-адреса имеют стандартный доступ к ядру активаций.</p>
+              <div class="text-xs text-secondary">Blacklist is empty</div>
+              <p class="text-[11px] text-secondary/60 mt-1 max-w-sm text-center">No active bans.</p>
             </div>
           ` : `
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs font-mono">
                 <thead>
                   <tr class="border-b border-white/10 text-secondary text-[11px] uppercase tracking-wider">
-                    <th class="py-3 px-3">Тип бана</th>
-                    <th class="py-3 px-3">Bannedное значение</th>
+                    <th class="py-3 px-3">Ban Type</th>
+                    <th class="py-3 px-3">Banned Value</th>
                     <th class="py-3 px-3">Ban Reason</th>
-                    <th class="py-3 px-3">Автор / Дата</th>
+                    <th class="py-3 px-3">Автор / Date</th>
                     <th class="py-3 px-3 text-right">Action</th>
                   </tr>
                 </thead>
@@ -10110,11 +10110,11 @@ end</code></pre>
                         <td class="py-3 px-3 text-secondary font-sans">${b.reason}</td>
                         <td class="py-3 px-3 text-secondary">
                           <div>${new Date(b.banned_at).toLocaleDateString()} ${new Date(b.banned_at).toLocaleTimeString()}</div>
-                          <div class="text-[10px] text-secondary/60">Автор: ${b.banned_by}</div>
+                          <div class="text-[10px] text-secondary/60">By: ${b.banned_by}</div>
                         </td>
                         <td class="py-3 px-3 text-right">
                           <button class="btn-admin-unban px-3 py-1 rounded-lg border border-accent-security/30 hover:bg-accent-security/15 text-accent-security text-xs font-sans" data-id="${b.id}" data-val="${b.value}">
-                            Разбанить
+                            Unban
                           </button>
                         </td>
                       </tr>
@@ -10136,12 +10136,12 @@ end</code></pre>
           const banId = btn.getAttribute('data-id');
           const val = btn.getAttribute('data-val');
           showConfirmDialog(
-            `Снять блокировку?`,
-            `Вы уверены, что хотите удалить ${val} из черного списка? Devicesо или IP снова смогут активировать лицензии.`,
+            `Remove ban?`,
+            `Remove ${val} from blacklist?`,
             async () => {
               try {
                 await apiFetch(`/api/blacklist/${banId}`, { method: 'DELETE' });
-                showToast(`Блокировка с ${val} снята`, 'success');
+                showToast(`Removed ban for ${val}`, 'success');
                 loadAdminView();
               } catch (err) {
                 showToast(err.message, 'error');
@@ -10201,7 +10201,7 @@ end</code></pre>
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono text-secondary font-medium">
-              ${sec.items.length} параметров
+              ${sec.items.length} settings
             </span>
           </div>
 
@@ -10249,7 +10249,7 @@ end</code></pre>
                       placeholder="${item.default}"
                     />
                     ${isSecret ? `
-                      <button type="button" class="btn-toggle-secret absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-white p-1 text-xs" data-target="cfg_${item.key}" title="Показать/скрыть">
+                      <button type="button" class="btn-toggle-secret absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-white p-1 text-xs" data-target="cfg_${item.key}" title="Show/Hide">
                         <i class="bi bi-eye"></i>
                       </button>
                     ` : ''}
@@ -10268,10 +10268,10 @@ end</code></pre>
         <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <h3 class="text-base font-bold text-white tracking-tight">Конфигурация ядра (.env / Config)</h3>
+              <h3 class="text-base font-bold text-white tracking-tight">Core Configuration (.env / Config)</h3>
               <span class="px-2 py-0.5 rounded-full bg-brand-blue/15 border border-brand-blue/30 text-brand-blue font-mono text-[10px] font-semibold">SQLITE SYNC</span>
             </div>
-            <p class="text-xs text-secondary mt-1">Все параметры считываются и сохраняются напрямую в таблицу <code class="text-brand-blue font-mono">settings</code> базы данных SQLite.</p>
+            <p class="text-xs text-secondary mt-1">All settings are stored in the <code class="text-brand-blue font-mono">settings</code> SQLite table.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
@@ -10281,7 +10281,7 @@ end</code></pre>
                 <polyline points="17 21 17 13 7 13 7 21"/>
                 <polyline points="7 3 7 8 15 8"/>
               </svg>
-              <span>Save конфигурацию</span>
+              <span>Save Config</span>
             </button>
 
             <button id="btn-copy-admin-env" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-white/[0.1] text-secondary hover:text-white border border-white/10 transition-colors flex items-center gap-2">
@@ -10306,7 +10306,7 @@ end</code></pre>
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
               </svg>
-              <span>Сбросить к умолчанию</span>
+              <span>Reset Defaults</span>
             </button>
           </div>
         </div>
@@ -10360,7 +10360,7 @@ end</code></pre>
       btnSave.disabled = true;
       btnSave.innerHTML = `
         <span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-        <span>Сохранение...</span>
+        <span>Saving...</span>
       `;
 
       try {
@@ -10368,10 +10368,10 @@ end</code></pre>
           method: 'PUT',
           body: JSON.stringify({ settings: payload })
         });
-        showToast('Конфигурация ядра успешно сохранена в SQLite!', 'success');
+        showToast('Core config saved!', 'success');
         loadAdminView();
       } catch (err) {
-        showToast('Error сохранения: ' + err.message, 'error');
+        showToast('Save error: ' + err.message, 'error');
         btnSave.disabled = false;
         btnSave.innerHTML = `
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -10379,7 +10379,7 @@ end</code></pre>
             <polyline points="17 21 17 13 7 13 7 21"/>
             <polyline points="7 3 7 8 15 8"/>
           </svg>
-          <span>Save конфигурацию</span>
+          <span>Save Config</span>
         `;
       }
     });
@@ -10388,23 +10388,23 @@ end</code></pre>
     btnCopy?.addEventListener('click', () => {
       if (envText) {
         navigator.clipboard.writeText(envText)
-          .then(() => showToast('Конфигурация .env скопирована в буфер обмена', 'success'))
-          .catch(() => showToast('Не удалось скопировать в буфер', 'error'));
+          .then(() => showToast('.env config copied', 'success'))
+          .catch(() => showToast('Failed to copy', 'error'));
       }
     });
 
     const btnReset = document.getElementById('btn-reset-admin-config');
     btnReset?.addEventListener('click', () => {
       showConfirmDialog(
-        'Сбросить конфигурацию ядра?',
+        'Reset core config?',
         'Все параметры конфигурации и лимиты будут сброшены к значениям по умолчанию из unoauth-main. Все текущие изменения будут перезаписаны.',
         async () => {
           try {
             await apiFetch('/api/admin/config/reset', { method: 'POST' });
-            showToast('Конфигурация сброшена к заводским значениям unoauth-main', 'success');
+            showToast('Config reset to defaults', 'success');
             loadAdminView();
           } catch (err) {
-            showToast('Error сброса: ' + err.message, 'error');
+            showToast('Reset error: ' + err.message, 'error');
           }
         }
       );
@@ -10437,7 +10437,7 @@ end</code></pre>
       modalAssignReseller?.classList.add('hidden');
       if (modalAssignReseller) modalAssignReseller.style.display = 'none';
       formAssignReseller.reset();
-      showToast(`User ${username} назначен реселлером проекта!`, 'success');
+      showToast(`User ${username} assigned as reseller!`, 'success');
       await loadAppDetail(state.activeAppId);
     } catch (err) {
       showToast(err.message, 'error');
@@ -10496,7 +10496,7 @@ end</code></pre>
       modalAddBan?.classList.add('hidden');
       if (modalAddBan) modalAddBan.style.display = 'none';
       formAddBan.reset();
-      showToast(`Блокировка [${type.toUpperCase()}] успешно внесена`, 'success');
+      showToast(`Ban [${type.toUpperCase()}] added`, 'success');
 
       if (state.currentView === 'admin') {
         loadAdminView();
@@ -10530,7 +10530,7 @@ end</code></pre>
     if (userDisplayName) {
       const displayName = escapeHtml(user.name || user.username || 'Developer');
       if (user.is_verified === 1) {
-        userDisplayName.innerHTML = `<span class="inline-flex items-center gap-1">${displayName} <svg class="w-3.5 h-3.5 text-sky-400 fill-sky-400/20 inline-block flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" title="Верифицированный аккаунт"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01" fill="none"></polyline></svg></span>`;
+        userDisplayName.innerHTML = `<span class="inline-flex items-center gap-1">${displayName} <svg class="w-3.5 h-3.5 text-sky-400 fill-sky-400/20 inline-block flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" title="Verified account"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01" fill="none"></polyline></svg></span>`;
       } else {
         userDisplayName.textContent = user.name || user.username || 'Developer';
       }
@@ -10813,7 +10813,7 @@ end</code></pre>
           };
 
           btn.disabled = true;
-          btn.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Сохранение...</span>';
+          btn.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Saving...</span>';
 
           try {
             const upRes = await apiFetch('/api/admin/pricing/' + planId, {
@@ -10823,10 +10823,10 @@ end</code></pre>
             if (upRes && upRes.success) {
               showToast('Тариф «' + (upRes.plan?.name || planId) + '» успешно обновлен! Цены применены.', 'success');
             } else {
-              showToast('Error при обновлении тарифа: ' + (upRes.error || 'Неизвестно'), 'error');
+              showToast('Error при обновлении тарифа: ' + (upRes.error || 'Unknown'), 'error');
             }
           } catch (err) {
-            showToast('Error сети: ' + err.message, 'error');
+            showToast('Network error: ' + err.message, 'error');
           } finally {
             btn.disabled = false;
             btn.innerHTML = '<span class="inline-flex items-center gap-1.5"><i class="bi bi-floppy"></i> Save тариф</span>';
@@ -10846,7 +10846,7 @@ end</code></pre>
                 showToast('Цены тарифов успешно сброшены к заводским значениям!', 'success');
                 renderTariffsPricingTab(container);
               } catch (err) {
-                showToast('Error сброса: ' + err.message, 'error');
+                showToast('Reset error: ' + err.message, 'error');
               }
             }
           );
@@ -10893,7 +10893,7 @@ end</code></pre>
                   <span>Глобальная акция и промо-баннер на сайте</span>
                 </h3>
                 <p class="text-xs text-secondary mt-0.5">
-                  Включение сезонной распродажи, скидки на все тарифы и рекламного баннера вверху сайта
+                  Enableючение сезонной распродажи, скидки на все тарифы и рекламного баннера вверху сайта
                 </p>
               </div>
 
@@ -10943,7 +10943,7 @@ end</code></pre>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-medium text-secondary mb-1.5">Дата окончания акции</label>
+                  <label class="block text-xs font-medium text-secondary mb-1.5">Date окончания акции</label>
                   <input type="date" id="sale-expires-at" value="${sale.expires_at ? sale.expires_at.split('T')[0] : ''}" class="w-full px-3.5 py-2 rounded-xl bg-[#141420] border border-white/10 text-xs text-white focus:border-[#0090ff] focus:outline-none">
                 </div>
               </div>
@@ -10999,7 +10999,7 @@ end</code></pre>
                   ` : codes.map(c => {
                     const discountStr = c.discount_type === 'percent' ? `${c.discount_value}%` : `${c.discount_value} ₽`;
                     const usesStr = c.max_uses > 0 ? `${c.used_count} / ${c.max_uses}` : `${c.used_count} / ∞`;
-                    const expiresStr = c.expires_at ? new Date(c.expires_at).toLocaleDateString('ru-RU') : 'Бессрочно';
+                    const expiresStr = c.expires_at ? new Date(c.expires_at).toLocaleDateString('ru-RU') : 'Never';
                     const isActive = c.is_active === 1;
 
                     return `
@@ -11024,15 +11024,15 @@ end</code></pre>
                         <td class="py-3.5 px-4">
                           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isActive ? 'bg-accent-security/15 text-accent-security border border-accent-security/30' : 'bg-white/10 text-secondary border border-white/10'}">
                             <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-security' : 'bg-secondary'}"></span>
-                            ${isActive ? 'Active' : 'Отключен'}
+                            ${isActive ? 'Active' : 'Disableючен'}
                           </span>
                         </td>
                         <td class="py-3.5 px-4 text-right">
                           <div class="inline-flex items-center gap-1.5 justify-end">
-                            <button class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 text-secondary hover:text-white transition-colors btn-toggle-promo" data-id="${c.id}" title="${isActive ? 'Отключить' : 'Включить'}">
+                            <button class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 text-secondary hover:text-white transition-colors btn-toggle-promo" data-id="${c.id}" title="${isActive ? 'Disableючить' : 'Enableючить'}">
                               ${isActive ? '<i class="bi bi-pause-fill"></i>' : '<i class="bi bi-play-fill"></i>'}
                             </button>
-                            <button class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 text-secondary hover:text-white transition-colors btn-edit-promo" data-id="${c.id}" title="Редактировать">
+                            <button class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 text-secondary hover:text-white transition-colors btn-edit-promo" data-id="${c.id}" title="Edit">
                               <i class="bi bi-pencil"></i>
                             </button>
                             <button class="p-1.5 rounded-lg bg-accent-crimson/15 hover:bg-accent-crimson/25 text-accent-crimson transition-colors btn-delete-promo" data-id="${c.id}" data-code="${c.code}" title="Delete">
@@ -11057,7 +11057,7 @@ end</code></pre>
           e.preventDefault();
           const btn = document.getElementById('btn-save-sale');
           btn.disabled = true;
-          btn.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Сохранение...</span>';
+          btn.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Saving...</span>';
 
           const payload = {
             is_active: document.getElementById('sale-is-active')?.checked,
@@ -11077,10 +11077,10 @@ end</code></pre>
             if (up && up.success) {
               showToast('Settings глобальной акции успешно сохранены!', 'success');
             } else {
-              showToast('Error сохранения: ' + (up.error || 'Неизвестно'), 'error');
+              showToast('Save error: ' + (up.error || 'Unknown'), 'error');
             }
           } catch (err) {
-            showToast('Error сети: ' + err.message, 'error');
+            showToast('Network error: ' + err.message, 'error');
           } finally {
             btn.disabled = false;
             btn.innerHTML = '<span class="inline-flex items-center gap-1.5"><i class="bi bi-floppy"></i> Save Settings акции</span>';
@@ -11136,7 +11136,7 @@ end</code></pre>
           if (!promo || !promoModal) return;
 
           document.getElementById('promo-edit-id').value = promo.id;
-          document.getElementById('promocode-modal-title').textContent = 'Редактировать промокод ' + promo.code;
+          document.getElementById('promocode-modal-title').textContent = 'Edit промокод ' + promo.code;
           document.getElementById('promo-code').value = promo.code;
           document.getElementById('promo-discount-type').value = promo.discount_type;
           document.getElementById('promo-discount-value').value = promo.discount_value;
@@ -11185,7 +11185,7 @@ end</code></pre>
 
           const btnSave = document.getElementById('btn-save-promocode');
           btnSave.disabled = true;
-          btnSave.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Сохранение...</span>';
+          btnSave.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Saving...</span>';
 
           try {
             const url = editId ? '/api/admin/promocodes/' + editId : '/api/admin/promocodes';
@@ -11203,7 +11203,7 @@ end</code></pre>
               showToast('Error: ' + (res.error || 'Не удалось сохранить'), 'error');
             }
           } catch (err) {
-            showToast('Error сохранения: ' + err.message, 'error');
+            showToast('Save error: ' + err.message, 'error');
           } finally {
             btnSave.disabled = false;
             btnSave.innerHTML = '<span class="inline-flex items-center gap-1.5"><i class="bi bi-floppy"></i> Save промокод</span>';
@@ -11328,10 +11328,10 @@ end</code></pre>
             <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-1.5">
-                  <label for="platega-quick-secret" class="text-xs font-semibold text-white cursor-pointer">API Secret (Секретный ключ)</label>
+                  <label for="platega-quick-secret" class="text-xs font-semibold text-white cursor-pointer">API Secret (Secretный ключ)</label>
                   <span class="text-[10px] font-mono text-brand-blue font-semibold">X-Secret</span>
                 </div>
-                <p class="text-[11px] text-secondary mb-2.5">Секретный ключ из настроек мерчанта в Platega</p>
+                <p class="text-[11px] text-secondary mb-2.5">Secretный ключ из настроек мерчанта в Platega</p>
               </div>
               <div class="relative">
                 <input 
@@ -11341,7 +11341,7 @@ end</code></pre>
                   placeholder="Paste secret API key" 
                   class="w-full px-3.5 py-2 pr-10 rounded-xl bg-black/40 border border-white/10 text-xs font-mono text-white placeholder-white/20 focus:outline-none focus:border-brand-blue/50"
                 />
-                <button type="button" class="btn-toggle-secret absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-white p-1 text-xs" data-target="platega-quick-secret" title="Показать/скрыть">
+                <button type="button" class="btn-toggle-secret absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-white p-1 text-xs" data-target="platega-quick-secret" title="Show/Hide">
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
@@ -11410,12 +11410,12 @@ end</code></pre>
                 </span>
                 ${disabledCount > 0 ? `
                   <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-accent-amber text-[11px] font-bold font-mono">
-                    Отключено: ${disabledCount}
+                    Disableючено: ${disabledCount}
                   </span>
                 ` : ''}
               </div>
               <p class="text-xs text-secondary mt-1">
-                Включайте и отключайте платежные шлюзы в 1 клик. Отключенные способы мгновенно скрываются из окна оплаты на сайте.
+                Enableючайте и отключайте платежные шлюзы в 1 клик. Disableюченные способы мгновенно скрываются из окна оплаты на сайте.
               </p>
             </div>
 
@@ -11453,7 +11453,7 @@ end</code></pre>
                 Активные (${activeCount})
               </button>
               <button class="pm-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${pmStatusFilter === 'disabled' ? 'bg-amber-500 text-white' : 'bg-white/[0.04] text-secondary hover:text-white border border-white/10'}" data-filter="disabled">
-                Отключенные (${disabledCount})
+                Disableюченные (${disabledCount})
               </button>
             </div>
           </div>
@@ -11474,7 +11474,7 @@ end</code></pre>
                     <th class="py-3 px-3">Шлюз / Name</th>
                     <th class="py-3 px-3">Currency & Бейдж</th>
                     <th class="py-3 px-3">Реквизиты для оплаты</th>
-                    <th class="py-3 px-3 text-center">Status (Вкл / Выкл)</th>
+                    <th class="py-3 px-3 text-center">Status (Enable / Выкл)</th>
                     <th class="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -11544,10 +11544,10 @@ end</code></pre>
                             <button 
                               class="btn-pm-edit px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer" 
                               data-id="${m.id}" 
-                              title="Редактировать параметры"
+                              title="Edit параметры"
                             >
                               <span><i class="bi bi-pencil"></i></span>
-                              <span>Изменить</span>
+                              <span>Edit</span>
                             </button>
                             <button 
                               class="btn-pm-delete px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400 text-xs font-semibold transition-colors cursor-pointer" 
@@ -11822,7 +11822,7 @@ end</code></pre>
       const origText = saveBtn ? saveBtn.innerHTML : '';
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.innerHTML = '<span>⏳</span><span>Сохранение...</span>';
+        saveBtn.innerHTML = '<span>⏳</span><span>Saving...</span>';
       }
 
       try {
@@ -11899,7 +11899,7 @@ end</code></pre>
         }
 
       } catch (err) {
-        showToast('Error сохранения: ' + err.message, 'error');
+        showToast('Save error: ' + err.message, 'error');
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
@@ -11952,7 +11952,7 @@ end</code></pre>
                   <thead>
                     <tr class="border-b border-white/10 text-secondary text-[11px] uppercase tracking-wider">
                       <th class="py-3 px-3">Персона</th>
-                      <th class="py-3 px-3">Роль / Должность</th>
+                      <th class="py-3 px-3">Role / Должность</th>
                       <th class="py-3 px-3">Краткое описание</th>
                       <th class="py-3 px-3">Контакты & Profile</th>
                       <th class="py-3 px-3 text-center">Порядок</th>
@@ -12012,7 +12012,7 @@ end</code></pre>
                           <td class="py-3 px-3 text-center text-secondary">${p.order_num || 0}</td>
                           <td class="py-3 px-3 text-right whitespace-nowrap">
                             <button type="button" class="btn-edit-person px-2.5 py-1 rounded-lg border border-white/15 hover:border-brand-blue/50 hover:bg-brand-blue/10 text-white text-xs font-sans transition-colors cursor-pointer mr-1.5" data-person='${escapeHtml(JSON.stringify(p))}'>
-                              Изменить
+                              Edit
                             </button>
                             <button type="button" class="btn-delete-person px-2.5 py-1 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-xs font-sans transition-colors cursor-pointer" data-id="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}">
                               Delete
@@ -12101,7 +12101,7 @@ end</code></pre>
     if (person) {
       if (titleEl) titleEl.textContent = 'Редактирование важного человека';
       if (subtitleEl) subtitleEl.textContent = 'Изменение данных участника на главной странице сайта';
-      if (btnSaveText) btnSaveText.textContent = 'Save изменения';
+      if (btnSaveText) btnSaveText.textContent = 'Save Changes';
 
       if (inputId) inputId.value = person.id || '';
       if (inputName) inputName.value = person.name || '';
@@ -12138,7 +12138,7 @@ end</code></pre>
         const origText = saveBtn ? saveBtn.innerHTML : '';
         if (saveBtn) {
           saveBtn.disabled = true;
-          saveBtn.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Сохранение...</span>';
+          saveBtn.innerHTML = '<span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>Saving...</span>';
         }
 
         try {
@@ -12192,7 +12192,7 @@ end</code></pre>
           }
 
         } catch (err) {
-          showToast('Error сохранения: ' + err.message, 'error');
+          showToast('Save error: ' + err.message, 'error');
         } finally {
           if (saveBtn) {
             saveBtn.disabled = false;
@@ -12687,7 +12687,7 @@ async function loadResellersView() {
                 </span>
               </td>
               <td class="py-3 px-3 text-secondary">${new Date(lic.created_at).toLocaleDateString()}</td>
-              <td class="py-3 px-3 text-secondary">${lic.expires_at ? new Date(lic.expires_at).toLocaleDateString() : 'Бессрочно'}</td>
+              <td class="py-3 px-3 text-secondary">${lic.expires_at ? new Date(lic.expires_at).toLocaleDateString() : 'Never'}</td>
               <td class="py-3 px-3 text-right">
                 <div class="flex items-center justify-end gap-1.5">
                   <button class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-[11px] font-sans cursor-pointer" onclick="navigator.clipboard.writeText('${escapeHtml(lic.key)}'); showToast('Ключ скопирован!', 'success')">Copy</button>

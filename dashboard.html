@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <title>LarpAuth Studio — Private Licensing Dashboard</title>
-  <meta name="description" content="LarpAuth Studio — Private Software Licensing & Protection Dashboard. Управление приложениями, лицензиями, устройствами и безопасностью ядра.">
+  <meta name="description" content="LarpAuth Studio — Private Software Licensing & Protection Dashboard. Manage applications, licenses, devices, and core security.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -318,7 +318,7 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
-          <a href="index.html" class="text-xs text-secondary hover:text-white flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-white/[0.05] transition-colors" title="На сайт">
+          <a href="index.html" class="text-xs text-secondary hover:text-white flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-white/[0.05] transition-colors" title="Website">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="19" y1="12" x2="5" y2="12"/>
               <polyline points="12 19 5 12 12 5"/>
@@ -361,7 +361,7 @@
             </div>
             <div class="flex items-center gap-3 text-xs font-mono text-secondary">
               <div>Updated: <span class="text-white" id="stats-last-updated">—</span></div>
-              <button type="button" id="btn-welcome-refresh" class="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white transition-colors" title="Refresh показатели">
+              <button type="button" id="btn-welcome-refresh" class="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-secondary hover:text-white transition-colors" title="Refresh metrics">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
               </button>
             </div>
@@ -528,7 +528,7 @@
               <p class="text-xs text-secondary mt-1">Registry of license keys, statuses, hardware bindings, and history</p>
             </div>
             <div class="flex items-center gap-2.5">
-              <button id="btn-open-bulk-lic-modal" class="px-3.5 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" title="Generate пачку ключей">
+              <button id="btn-open-bulk-lic-modal" class="px-3.5 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer" title="Batch generate keys">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                 <span>Batch Generation</span>
               </button>
@@ -633,7 +633,7 @@
               <p class="text-xs text-secondary mt-1">Automated key sales via Telegram bot: Telegram Stars, CryptoBot, CrystalPay, Aaio, Lava</p>
             </div>
             <div class="flex items-center gap-2.5">
-              <button type="button" id="btn-shop-test-buy" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-xs font-semibold text-purple-300 flex items-center gap-1.5 transition-colors cursor-pointer" title="Тестовая симуляция покупки ключа">
+              <button type="button" id="btn-shop-test-buy" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-xs font-semibold text-purple-300 flex items-center gap-1.5 transition-colors cursor-pointer" title="Simulate test purchase">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 <span>Test Purchase</span>
               </button>
@@ -698,7 +698,7 @@
                         Verify
                       </button>
                     </div>
-                    <p class="text-[10px] text-secondary mt-1" id="shop-bot-check-result">Нажмите «Verify», чтобы получить username и подтвердить права.</p>
+                    <p class="text-[10px] text-secondary mt-1" id="shop-bot-check-result">Click Verify to fetch bot username and confirm permissions.</p>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -982,7 +982,7 @@
               <p class="text-xs text-secondary mt-1">Protected binary builds, update channels (Stable/Beta), and SHA-256 checksums</p>
             </div>
             <div class="flex items-center gap-2.5">
-              <button id="btn-refresh-releases" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh список">
+              <button id="btn-refresh-releases" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh list">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
                 <span>Refresh</span>
               </button>
@@ -1014,7 +1014,7 @@
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Script Protector (Lua / Luau)</h1>
                 <span class="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-400 font-mono text-[10px] tracking-wider hidden sm:inline-block">ROBLOX READY</span>
               </div>
-              <p class="text-xs text-secondary mt-1">Обертка в авторизацию UnoAuth, виртуализация строк в байткод, защита от кражи логики и моментальный 1-Click Loadstring</p>
+              <p class="text-xs text-secondary mt-1">LarpAuth wrapper, bytecode string virtualization, anti-tamper, and 1-Click Loadstring</p>
             </div>
             <div class="flex items-center gap-2.5">
               <a href="https://unoauth.su/api/v1/roblox/interface.lua" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-xs font-semibold text-emerald-400 flex items-center gap-1.5 transition-colors">
@@ -1150,7 +1150,7 @@
                     <label class="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] hover:border-white/10 cursor-pointer transition-colors">
                       <div class="pr-2">
                         <div class="text-xs font-semibold text-emerald-400">Cloud Hosted Loader</div>
-                        <div class="text-[10px] text-secondary">Сохраняет скрипт на UnoAuth: ваши пользователи запускают 1 ссылку и сразу получают обновления</div>
+                        <div class="text-[10px] text-secondary">Hosts script on LarpAuth: users run 1 link and get instant updates</div>
                       </div>
                       <input type="checkbox" id="protector-opt-cloud" checked class="w-4 h-4 rounded text-emerald-500 bg-[#1a1a28] border-white/20 focus:ring-0">
                     </label>
@@ -1207,7 +1207,7 @@
                       <p class="text-[11px] text-secondary">Ready for distribution</p>
                     </div>
                   </div>
-                  <span id="protector-status-badge" class="text-[11px] font-mono text-secondary bg-white/[0.05] px-2.5 py-0.5 rounded-full border border-white/10">Ожидает защиты</span>
+                  <span id="protector-status-badge" class="text-[11px] font-mono text-secondary bg-white/[0.05] px-2.5 py-0.5 rounded-full border border-white/10">Waiting</span>
                 </div>
 
                 <!-- METRICS STRIP -->
@@ -1242,7 +1242,7 @@
 
                 <!-- OUTPUT PREVIEW TEXTAREA -->
                 <div class="relative">
-                  <textarea id="protector-output-code" readonly rows="13" spellcheck="false" placeholder="-- Здесь появится защищенный скрипт после нажатия кнопки «Protect Script (1-Click)»..." class="w-full bg-[#08080e] border border-white/10 rounded-2xl p-4 font-mono text-xs text-emerald-400/90 leading-relaxed resize-y focus:outline-none custom-scrollbar select-all"></textarea>
+                  <textarea id="protector-output-code" readonly rows="13" spellcheck="false" placeholder="-- Protected script will appear here after clicking Protect Script..." class="w-full bg-[#08080e] border border-white/10 rounded-2xl p-4 font-mono text-xs text-emerald-400/90 leading-relaxed resize-y focus:outline-none custom-scrollbar select-all"></textarea>
                 </div>
 
                 <!-- ACTION BUTTONS -->
@@ -1255,7 +1255,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
                     <span>Copy Code</span>
                   </button>
-                  <button type="button" id="btn-download-lua" class="py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer" title="Download файл .lua">
+                  <button type="button" id="btn-download-lua" class="py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer" title="Download .lua file">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span>.lua</span>
                   </button>
@@ -1288,9 +1288,9 @@
                 <div>
                   <div class="flex items-center gap-3">
                     <h2 class="text-lg font-bold text-white">Protected Apps Catalog</h2>
-                    <span id="prot-summary-badge" class="px-2.5 py-0.5 rounded-full bg-brand-blue/15 border border-brand-blue/30 text-brand-blue font-mono font-bold text-[11px]">0 СОФТОВ</span>
+                    <span id="prot-summary-badge" class="px-2.5 py-0.5 rounded-full bg-brand-blue/15 border border-brand-blue/30 text-brand-blue font-mono font-bold text-[11px]">0 SCRIPTS</span>
                   </div>
-                  <p class="text-xs text-secondary mt-1">All scripts uploaded to LarpShield Cloud. Моментальный доступ к 1-Click ссылкам и управлению.</p>
+                  <p class="text-xs text-secondary mt-1">All scripts uploaded to LarpShield Cloud. Instant access to 1-Click links and management.</p>
                 </div>
 
                 <div class="flex items-center gap-2.5 w-full sm:w-auto">
@@ -1298,7 +1298,7 @@
                     <input type="text" id="protector-search-input" placeholder="Search by name or App ID..." class="w-full bg-[#141420] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-brand-blue">
                     <svg class="absolute left-3 top-2.5 text-secondary" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   </div>
-                  <button type="button" id="btn-refresh-protected-scripts" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-secondary hover:text-white transition-colors cursor-pointer" title="Refresh список">
+                  <button type="button" id="btn-refresh-protected-scripts" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-secondary hover:text-white transition-colors cursor-pointer" title="Refresh list">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
                   </button>
                   <button type="button" id="btn-create-new-script" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-lg">
@@ -1345,7 +1345,7 @@
               <div class="max-w-md mx-auto">
                 <h3 class="text-base font-bold text-white">No protected apps yet</h3>
                 <p class="text-xs text-secondary mt-1.5 leading-relaxed">
-                  Protect your first script in the Protect Script tab. Код будет автоматически обфусцирован, привязан к UnoAuth и сохранен в облако с постоянной ссылкой для покупателей.
+                  Protect your first script in the Protect Script tab. Code is obfuscated, bound to LarpAuth, and saved to cloud.
                 </p>
               </div>
               <button type="button" id="btn-empty-goto-protect" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-brand-blue text-white font-bold text-xs shadow-lg hover:brightness-110 transition-all cursor-pointer">
@@ -1363,7 +1363,7 @@
                   <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Ophyn UI Theme Builder</h2>
                   <span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-400 font-mono font-bold text-[11px] tracking-wider">LIVE WYSIWYG</span>
                 </div>
-                <p class="text-xs text-secondary mt-1">Visual theme builder for Roblox loader UI. Все изменения применяются в игре мгновенно без перекомпиляции скрипта.</p>
+                <p class="text-xs text-secondary mt-1">Visual theme builder for Roblox loader UI. All changes apply instantly without recompiling.</p>
               </div>
               <div class="flex items-center gap-2">
                 <button id="btn-copy-lua-theme" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-white transition-all flex items-center gap-1.5 cursor-pointer border border-white/10">
@@ -1529,7 +1529,7 @@
               <p class="text-xs text-secondary mt-1">Feature flags for applications (aimbot, esp, radar, spoofer) and modular access</p>
             </div>
             <div class="flex items-center gap-2.5">
-              <button id="btn-refresh-entitlements" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh список">
+              <button id="btn-refresh-entitlements" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh list">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
                 <span>Refresh</span>
               </button>
@@ -1554,7 +1554,7 @@
               <p class="text-xs text-secondary mt-1">Access keys for server integrations, SDKs, bots, and CI/CD with scoped permissions</p>
             </div>
             <div class="flex items-center gap-2.5">
-              <button id="btn-refresh-api-keys" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh список">
+              <button id="btn-refresh-api-keys" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh list">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
                 <span>Refresh</span>
               </button>
@@ -1571,7 +1571,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </span>
             <div class="text-xs text-secondary leading-relaxed">
-              <span class="text-white font-semibold">API Security:</span> Keys are stored in the DB exclusively as SHA-256 hashes. Pass the key in the header <code class="px-1.5 py-0.5 rounded bg-black/40 text-brand-blue font-mono font-bold">Authorization: Bearer &lt;key&gt;</code> или <code class="px-1.5 py-0.5 rounded bg-black/40 text-brand-blue font-mono font-bold">X-API-Key: &lt;key&gt;</code>. Передача через URL параметры запрещена.
+              <span class="text-white font-semibold">API Security:</span> Keys are stored in the DB exclusively as SHA-256 hashes. Pass the key in the header <code class="px-1.5 py-0.5 rounded bg-black/40 text-brand-blue font-mono font-bold">Authorization: Bearer &lt;key&gt;</code> или <code class="px-1.5 py-0.5 rounded bg-black/40 text-brand-blue font-mono font-bold">X-API-Key: &lt;key&gt;</code>. Passing via URL query params is prohibited.
             </div>
           </div>
 
@@ -1607,7 +1607,7 @@
               <p class="text-xs text-secondary mt-1">Immutable security and core business event log with filtering and access control</p>
             </div>
             <div class="flex items-center gap-2.5">
-              <button id="btn-refresh-audit-logs" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh журнал">
+              <button id="btn-refresh-audit-logs" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors" title="Refresh log">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
                 <span>Refresh</span>
               </button>
@@ -1737,7 +1737,7 @@
                 </svg>
                 <span>My Public Profile</span>
               </a>
-              <button id="btn-copy-my-profile-link" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-secondary hover:text-white transition-colors cursor-pointer" title="Copy Link на мой профиль">
+              <button id="btn-copy-my-profile-link" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-secondary hover:text-white transition-colors cursor-pointer" title="Copy my profile link">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -1765,7 +1765,7 @@
             </form>
           </div>
 
-          <!-- Вкладки друзей -->
+          <!-- Enableадки друзей -->
           <div class="rounded-3xl bg-[#0e0e16] border border-white/[0.08] p-6 sm:p-8">
             <div class="flex items-center gap-3 border-b border-white/[0.08] pb-3 mb-6 overflow-x-auto custom-scrollbar">
               <button class="friends-tab active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white transition-colors cursor-pointer" data-tab="all">
@@ -1884,7 +1884,7 @@
                   <span id="halloween-status-badge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-secondary border border-white/10 font-mono text-[10px] font-bold tracking-wider">DISABLED</span>
                 </div>
                 <p class="text-xs text-secondary mt-1 max-w-2xl leading-relaxed">
-                  Enables the seasonal Halloween theme, парящими искрами, летучими мышами и паутиной на главной странице (<code class="text-orange-400 font-mono">index.html</code>) и во всей Studio.
+                  Enables the seasonal Halloween theme on the landing page (<code class="text-orange-400 font-mono">index.html</code>) and across Studio.
                 </p>
               </div>
             </div>
@@ -2367,7 +2367,7 @@
     <div class="relative w-full max-w-md p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14] shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
       <button id="btn-close-assign-reseller" data-dialog-close="modal-assign-reseller" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors text-xs" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       <div class="flex items-center gap-2 mb-1">
-        <span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-mono font-bold uppercase">ПАРТНЕРСТВО</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-mono font-bold uppercase">PARTNER</span>
         <h3 class="text-lg font-bold text-white tracking-tight">Assign Reseller</h3>
       </div>
       <p class="text-xs text-secondary mb-4" id="assign-reseller-app-subtitle">For selected application</p>
@@ -2376,7 +2376,7 @@
         <div class="font-bold flex items-center gap-1.5 mb-1 text-amber-200">
           <i class="bi bi-award-fill text-amber-400"></i> Free Partner Access
         </div>
-        Assigned user receives the <b>Reseller</b> role с бесплатным партнерским планом. Ему не нужно оплачивать подписку, чтобы выпускать и распространять ключи данного проекта.
+        Assigned user receives the <b>Reseller</b> role with free partner access to issue keys for this project.
       </div>
 
       <form id="form-assign-reseller" class="space-y-4">
@@ -2404,7 +2404,7 @@
 
         <div class="flex items-center gap-2 p-3 rounded-xl bg-white/[0.03] border border-white/10">
           <input type="checkbox" id="assign-reseller-can-reset-hwid" checked class="w-4 h-4 rounded text-brand-blue focus:ring-0 bg-transparent border-white/20">
-          <label for="assign-reseller-can-reset-hwid" class="text-xs text-white cursor-pointer select-none">Allow reseller to reset HWID своим клиентам</label>
+          <label for="assign-reseller-can-reset-hwid" class="text-xs text-white cursor-pointer select-none">Allow reseller to reset HWID for their customers</label>
         </div>
 
         <div>
@@ -2695,7 +2695,7 @@
 
         <div>
           <label for="person-input-description" class="block text-xs font-medium text-secondary mb-1.5">Short Description *</label>
-          <textarea id="person-input-description" required rows="3" placeholder="Опишите специализацию, заслуги или зону ответственности человека в экосистеме UnoAuth..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white focus:border-brand-blue focus:outline-none leading-relaxed"></textarea>
+          <textarea id="person-input-description" required rows="3" placeholder="Describe role and responsibilities..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white focus:border-brand-blue focus:outline-none leading-relaxed"></textarea>
           <span class="text-[10px] text-secondary mt-0.5 block">Displayed on card and profile</span>
         </div>
 
@@ -3053,7 +3053,7 @@
 
         <div>
           <label for="create-rel-notes" class="block text-xs font-medium text-secondary mb-1.5">Changelog / Release Notes</label>
-          <textarea id="create-rel-notes" rows="3" placeholder="- Bug fixes&#10;- Performance improvements на Win11" class="w-full px-4 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white focus:border-brand-blue focus:outline-none"></textarea>
+          <textarea id="create-rel-notes" rows="3" placeholder="- Bug fixes&#10;- Performance improvements" class="w-full px-4 py-2.5 rounded-xl bg-[#141420] border border-white/10 text-xs text-white focus:border-brand-blue focus:outline-none"></textarea>
         </div>
 
         <button type="submit" class="btn-apple-glow w-full py-3 rounded-xl font-semibold text-xs mt-2 cursor-pointer">
