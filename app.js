@@ -171,7 +171,7 @@ function initNavbarScroll() {
       iconOpen?.classList.remove('hidden');
       iconClose?.classList.add('hidden');
       toggle?.setAttribute('aria-expanded', 'false');
-      toggle?.setAttribute('aria-label', 'Открыть меню');
+      toggle?.setAttribute('aria-label', 'Open menu');
     }
   }
 
@@ -265,7 +265,7 @@ function initMobileNav() {
     iconOpen?.classList.add('hidden');
     iconClose?.classList.remove('hidden');
     toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Закрыть меню');
+    toggle.setAttribute('aria-label', 'Close menu');
   }
 
   function closeDrawer() {
@@ -274,7 +274,7 @@ function initMobileNav() {
     iconOpen?.classList.remove('hidden');
     iconClose?.classList.add('hidden');
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Открыть меню');
+    toggle.setAttribute('aria-label', 'Open menu');
   }
 
   toggle.addEventListener('click', (e) => {
@@ -344,25 +344,25 @@ let PLAN_PRICES = {
   starter: {
     name: 'Starter Core',
     periods: {
-      30: { price: 790, label: 'на 30 дней' },
-      90: { price: 2130, label: 'на 90 дней' },
-      3650: { price: 4990, label: 'Навсегда' }
+      30: { price: 790, label: 'for 30 days' },
+      90: { price: 2130, label: 'for 90 days' },
+      3650: { price: 4990, label: 'Lifetime' }
     }
   },
   pro: {
     name: 'Developer Pro',
     periods: {
-      30: { price: 1990, label: 'на 30 дней' },
-      90: { price: 4990, label: 'на 90 дней' },
-      3650: { price: 11990, label: 'Навсегда' }
+      30: { price: 1990, label: 'for 30 days' },
+      90: { price: 4990, label: 'for 90 days' },
+      3650: { price: 11990, label: 'Lifetime' }
     }
   },
   enterprise: {
     name: 'Enterprise Studio',
     periods: {
-      30: { price: 6390, label: 'на 30 дней' },
-      90: { price: 16990, label: 'на 90 дней' },
-      3650: { price: 39990, label: 'Навсегда' }
+      30: { price: 6390, label: 'for 30 days' },
+      90: { price: 16990, label: 'for 90 days' },
+      3650: { price: 39990, label: 'Lifetime' }
     }
   }
 };
@@ -383,9 +383,9 @@ async function loadDynamicPricing() {
           tagline: p.tagline,
           badge: p.badge,
           periods: {
-            30: { price: Number(p.price_30) || 0, label: 'на 30 дней' },
-            90: { price: Number(p.price_90) || 0, label: 'на 90 дней' },
-            3650: { price: Number(p.price_lifetime) || 0, label: 'Навсегда' }
+            30: { price: Number(p.price_30) || 0, label: 'for 30 days' },
+            90: { price: Number(p.price_90) || 0, label: 'for 90 days' },
+            3650: { price: Number(p.price_lifetime) || 0, label: 'Lifetime' }
           }
         };
 
@@ -412,7 +412,7 @@ async function loadDynamicPricing() {
 
             const activePrice = isYearly ? (p.price_yearly || p.price_monthly || p.price_30) : (p.price_monthly || p.price_30);
             if (activePrice) {
-              cardBtn.textContent = `Купить ${p.name} — от ${Number(activePrice).toLocaleString('ru-RU')} ₽`;
+              cardBtn.textContent = `Buy ${p.name} — from ${Number(activePrice).toLocaleString('en-US')} RUB`;
             }
           }
         }
@@ -509,7 +509,7 @@ function initPricingToggle() {
       const price30 = btn.getAttribute('data-price-30');
       const displayPrice = val || price30;
       if (displayPrice) {
-        btn.textContent = `Купить ${name} — от ${Number(displayPrice).toLocaleString('ru-RU')} ₽`;
+        btn.textContent = `Buy ${name} — from ${Number(displayPrice).toLocaleString('en-US')} RUB`;
       }
     });
   }
@@ -601,9 +601,9 @@ async function initImportantPeople() {
 
   function openProfile(person) {
     if (!modal) return;
-    if (modalName) modalName.textContent = person.name || 'Участник экосистемы';
-    if (modalRole) modalRole.textContent = person.role || 'Эксперт UnoAuth';
-    if (modalDesc) modalDesc.textContent = person.short_description || 'Краткое описание отсутствует';
+    if (modalName) modalName.textContent = person.name || 'Team Member';
+    if (modalRole) modalRole.textContent = person.role || 'LarpAuth Team';
+    if (modalDesc) modalDesc.textContent = person.short_description || 'No bio provided';
 
     if (modalAvatar) {
       if (person.avatar_url && person.avatar_url.trim()) {
@@ -674,7 +674,7 @@ async function initImportantPeople() {
     if (people.length === 0) {
       grid.innerHTML = `
         <div class="col-span-full p-8 text-center text-secondary text-xs rounded-2xl border border-white/5 bg-white/[0.02]">
-          Список ключевых персон формируется.
+          Team list is being populated.
         </div>
       `;
       return;
@@ -696,12 +696,12 @@ async function initImportantPeople() {
             <div class="flex items-start gap-4 mb-4">
               <div class="relative flex-shrink-0">
                 ${avatarHtml}
-                <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-[#0e0e16] rounded-full" title="Активный участник"></span>
+                <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-[#0e0e16] rounded-full" title="Active member"></span>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h3 class="text-sm font-bold text-white group-hover:text-brand-blue transition-colors truncate">${escapeHtmlLanding(p.name)}</h3>
-                  <svg class="w-4 h-4 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Верифицирован">
+                  <svg class="w-4 h-4 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Verified">
                     <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
                     <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
                   </svg>
@@ -719,7 +719,7 @@ async function initImportantPeople() {
 
           <div class="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-secondary group-hover:text-white transition-colors">
             <span class="font-medium text-[11px] text-brand-blue/90 group-hover:text-brand-blue flex items-center gap-1">
-              Открыть профиль
+              Open Profile
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:translate-x-1 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </span>
             <span class="text-[10px] text-secondary/60">UnoAuth VIP</span>
@@ -738,7 +738,7 @@ async function initImportantPeople() {
     console.error('Failed to load important people:', err);
     grid.innerHTML = `
       <div class="col-span-full p-6 text-center text-secondary text-xs rounded-2xl border border-white/5 bg-white/[0.02]">
-        Не удалось загрузить список участников.
+        Failed to load team list.
       </div>
     `;
   }
@@ -775,10 +775,10 @@ function initAuthModal() {
 
     if (memeStatusEl) {
       if (memeChosen) {
-        memeStatusEl.textContent = 'Выбрано';
+        memeStatusEl.textContent = 'Selected';
         memeStatusEl.className = 'text-[10px] text-brand-blue font-medium';
       } else {
-        memeStatusEl.textContent = 'Не выбран';
+        memeStatusEl.textContent = 'Not selected';
         memeStatusEl.className = 'text-[10px] text-white/40';
       }
     }
@@ -874,33 +874,33 @@ function initAuthModal() {
     if (idInput) idInput.value = '';
     if (answerInput) answerInput.value = '';
 
-    promptEl.textContent = 'Загрузка...';
+    promptEl.textContent = 'Loading...';
     gridEl.innerHTML = `
       <div class="col-span-4 py-5 text-center text-xs text-white/40 flex items-center justify-center gap-2">
         <span class="w-3.5 h-3.5 border-2 border-brand-blue border-t-transparent rounded-full animate-spin"></span>
-        <span>Загрузка...</span>
+        <span>Loading...</span>
       </div>
     `;
 
     try {
       const res = await fetch('/api/auth/captcha');
-      if (!res.ok) throw new Error('Не удалось получить капчу');
+      if (!res.ok) throw new Error('Failed to load captcha');
       const data = await res.json();
 
       state.id = data.id;
       if (idInput) idInput.value = data.id;
-      promptEl.textContent = data.prompt || 'Выберите изображение:';
+      promptEl.textContent = data.prompt || 'Select image:';
 
       gridEl.innerHTML = '';
       (data.options || []).forEach((opt, idx) => {
         const card = document.createElement('div');
         card.className = 'unoshield-meme-card group';
         card.setAttribute('data-idx', String(idx));
-        card.title = `Вариант ${idx + 1}`;
+        card.title = `Option ${idx + 1}`;
 
         const img = document.createElement('img');
         img.src = opt.imageBase64 ? `data:image/jpeg;base64,${opt.imageBase64}` : opt.imageUrl;
-        img.alt = 'Вариант подтверждения';
+        img.alt = 'Verification option';
         card.appendChild(img);
 
         const badge = document.createElement('div');
@@ -926,10 +926,10 @@ function initAuthModal() {
       });
     } catch (err) {
       console.warn('[Captcha] Load error:', err);
-      promptEl.textContent = 'Ошибка загрузки';
+      promptEl.textContent = 'Load error';
       gridEl.innerHTML = `
         <div class="col-span-4 py-3 text-center text-xs text-red-400">
-          Не удалось загрузить мем. <button type="button" class="underline text-brand-blue ml-1 retry-captcha-btn cursor-pointer">Повторить</button>
+          Failed to load captcha. <button type="button" class="underline text-brand-blue ml-1 retry-captcha-btn cursor-pointer">Retry</button>
         </div>
       `;
       gridEl.querySelector('.retry-captcha-btn')?.addEventListener('click', () => {
@@ -968,7 +968,7 @@ function initAuthModal() {
       const willShow = input.type === 'password';
       input.type = willShow ? 'text' : 'password';
       btn.setAttribute('aria-pressed', willShow ? 'true' : 'false');
-      btn.setAttribute('aria-label', willShow ? 'Скрыть пароль' : 'Показать пароль');
+      btn.setAttribute('aria-label', willShow ? 'Hide password' : 'Show password');
       btn.classList.toggle('is-visible', willShow);
     });
   });
@@ -983,7 +983,7 @@ function initAuthModal() {
   const hasSession = !!(savedToken && savedUser);
 
   if (hasSession && btnOpenLogin) {
-    btnOpenLogin.textContent = 'Личный кабинет →';
+    btnOpenLogin.textContent = 'Dashboard →';
   }
 
   document.querySelectorAll('[data-open-auth]').forEach(el => {
@@ -1118,14 +1118,14 @@ function initAuthModal() {
       const data = await res.json();
       if (!res.ok) {
         if (codeSlotsError) {
-          codeSlotsError.textContent = data.error || 'Неверный проверочный код';
+          codeSlotsError.textContent = data.error || 'Invalid verification code';
         }
         return false;
       }
       return data;
     } catch (err) {
       if (codeSlotsError) {
-        codeSlotsError.textContent = err.message || 'Ошибка соединения с сервером';
+        codeSlotsError.textContent = err.message || 'Server connection error';
       }
       return false;
     }
@@ -1134,7 +1134,7 @@ function initAuthModal() {
   async function handleCodeSlotsComplete(code) {
     if (codeSlotsStatus === 'loading' || codeSlotsStatus === 'success') return;
     setCodeSlotsStatus('loading');
-    if (codeSlotsError) codeSlotsError.textContent = 'Проверка кода...';
+    if (codeSlotsError) codeSlotsError.textContent = 'Verifying code...';
 
     const verifyResult = await verifyCode(code);
     if (!verifyResult) {
@@ -1254,12 +1254,12 @@ function initAuthModal() {
     function updateTimer() {
       const remaining = Math.max(0, Math.floor((expireTime - Date.now()) / 1000));
       if (timerEl) {
-        timerEl.textContent = `Ожидание подтверждения (${remaining}с)...`;
+        timerEl.textContent = `Waiting for confirmation (${remaining}s)...`;
       }
       if (remaining <= 0) {
         stop2FaPolling();
         reset2FaView();
-        showAuthAlert('Время ожидания подтверждения истекло. Попробуйте снова.');
+        showAuthAlert('Confirmation timed out. Please try again.');
       }
     }
     updateTimer();
@@ -1270,7 +1270,7 @@ function initAuthModal() {
         const res = await fetch(`/api/auth/login/status?attemptId=${encodeURIComponent(attemptId)}`);
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || 'Ошибка проверки статуса 2FA');
+          throw new Error(errData.error || '2FA status check error');
         }
         const data = await res.json();
         if (data.status === 'approved') {
@@ -1283,7 +1283,7 @@ function initAuthModal() {
           });
           const compData = await compRes.json();
           if (!compRes.ok) {
-            throw new Error(compData.error || 'Не удалось завершить вход');
+            throw new Error(compData.error || 'Failed to complete login');
           }
           setTimeout(() => {
             loginSuccess(compData.user, compData.token, current2FaRemember);
@@ -1291,11 +1291,11 @@ function initAuthModal() {
         } else if (data.status === 'rejected') {
           stop2FaPolling();
           reset2FaView();
-          showAuthAlert('Вход был отклонён в Telegram.');
+          showAuthAlert('Login was declined in Telegram.');
         } else if (data.status === 'expired') {
           stop2FaPolling();
           reset2FaView();
-          showAuthAlert('Время ожидания подтверждения в Telegram истекло.');
+          showAuthAlert('Telegram confirmation timed out.');
         }
       } catch (pollErr) {
         console.warn('[2FA Poll Error]:', pollErr.message);
@@ -1326,7 +1326,7 @@ function initAuthModal() {
       formLogin.classList.remove('hidden');
       formRegister.classList.add('hidden');
       document.getElementById('auth-modal-title').textContent = 'UnoAuth Studio';
-      document.getElementById('auth-modal-subtitle').textContent = 'Вход в панель управления защитой софта';
+      document.getElementById('auth-modal-subtitle').textContent = 'Private Licensing & Protection Control Panel';
     } else {
       tabRegister.classList.add('active');
       tabRegister.setAttribute('aria-selected', 'true');
@@ -1334,8 +1334,8 @@ function initAuthModal() {
       tabLogin.setAttribute('aria-selected', 'false');
       formRegister.classList.remove('hidden');
       formLogin.classList.add('hidden');
-      document.getElementById('auth-modal-title').textContent = 'Регистрация студии';
-      document.getElementById('auth-modal-subtitle').textContent = 'Создайте аккаунт для ваших приложений и ключей';
+      document.getElementById('auth-modal-title').textContent = 'Studio Registration';
+      document.getElementById('auth-modal-subtitle').textContent = 'Create an account for your apps and keys';
     }
     loadMemeCaptcha(tab);
   }
@@ -1389,7 +1389,7 @@ function initAuthModal() {
       const submitBtn = formLogin.querySelector('button[type="submit"]');
 
       if (!username || !password) {
-        showAuthAlert('Пожалуйста, введите логин и пароль');
+        showAuthAlert('Please enter your username and password');
         return;
       }
 
@@ -1400,21 +1400,21 @@ function initAuthModal() {
       const captchaAnswer = (rawAnswer !== undefined && rawAnswer !== '') ? parseInt(rawAnswer, 10) : activeCaptcha.login.selected;
 
       if (!captchaId || captchaAnswer === null || isNaN(captchaAnswer)) {
-        showAuthAlert('Выберите изображение для подтверждения');
+        showAuthAlert('Select the matching image to verify');
         return;
       }
 
       const loginSliders = activeCaptcha.login.sliders || [0, 0, 0];
       const completedSliders = loginSliders.filter(v => v >= 90).length;
       if (completedSliders < 3) {
-        showAuthAlert('Передвиньте все 3 ползунка вправо');
+        showAuthAlert('Slide all 3 sliders to the right');
         return;
       }
 
       const origText = submitBtn ? submitBtn.textContent : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Проверка входа...';
+        submitBtn.textContent = 'Verifying login...';
       }
 
       try {
@@ -1433,7 +1433,7 @@ function initAuthModal() {
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || 'Ошибка входа в систему');
+          throw new Error(data.error || 'Login failed');
         }
 
         if (data.requires2fa) {
@@ -1463,12 +1463,12 @@ function initAuthModal() {
       const submitBtn = formRegister.querySelector('button[type="submit"]');
 
       if (!name || !username || !password) {
-        showAuthAlert('Пожалуйста, заполните все поля регистрации');
+        showAuthAlert('Please fill in all registration fields');
         return;
       }
 
       if (password.length < 6) {
-        showAuthAlert('Пароль должен содержать не менее 6 символов');
+        showAuthAlert('Password must be at least 6 characters');
         return;
       }
 
@@ -1479,21 +1479,21 @@ function initAuthModal() {
       const captchaAnswer = (rawAnswer !== undefined && rawAnswer !== '') ? parseInt(rawAnswer, 10) : activeCaptcha.register.selected;
 
       if (!captchaId || captchaAnswer === null || isNaN(captchaAnswer)) {
-        showAuthAlert('Выберите изображение для подтверждения');
+        showAuthAlert('Select the matching image to verify');
         return;
       }
 
       const regSliders = activeCaptcha.register.sliders || [0, 0, 0];
       const completedRegSliders = regSliders.filter(v => v >= 90).length;
       if (completedRegSliders < 3) {
-        showAuthAlert('Передвиньте все 3 ползунка вправо');
+        showAuthAlert('Slide all 3 sliders to the right');
         return;
       }
 
       const origText = submitBtn ? submitBtn.textContent : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Создание учетной записи...';
+        submitBtn.textContent = 'Creating account...';
       }
 
       try {
@@ -1512,7 +1512,7 @@ function initAuthModal() {
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || 'Ошибка при регистрации');
+          throw new Error(data.error || 'Registration error');
         }
 
         loginSuccess(data.user, data.token);
@@ -1558,9 +1558,9 @@ function initSlideCommit(options = {}) {
   if (!track || !handle) return null;
 
   const config = {
-    label: options.label || 'Проведите для оплаты',
-    doneLabel: options.doneLabel || 'Перенаправление…',
-    errorLabel: options.errorLabel || 'Ошибка оплаты',
+    label: options.label || 'Slide to pay',
+    doneLabel: options.doneLabel || 'Redirecting...',
+    errorLabel: options.errorLabel || 'Payment error',
     trackColor: options.trackColor || '#151726',
     handleColor: options.handleColor || '#ffffff',
     successColor: options.successColor || '#22c55e',
@@ -1656,7 +1656,7 @@ function initSlideCommit(options = {}) {
     if (iconLock) iconLock.classList.add('hidden');
     if (iconCheck) iconCheck.classList.add('hidden');
     if (iconFail) iconFail.classList.remove('hidden');
-    if (labelText) labelText.textContent = errorMsg || config.errorLabel || 'Ошибка оплаты';
+    if (labelText) labelText.textContent = errorMsg || config.errorLabel || 'Payment error';
     if (label) label.style.opacity = '1';
 
     try {
@@ -1699,7 +1699,7 @@ function initSlideCommit(options = {}) {
     if (iconSpinner) iconSpinner.classList.remove('hidden');
     if (iconCheck) iconCheck.classList.add('hidden');
     if (iconFail) iconFail.classList.add('hidden');
-    if (labelText) labelText.textContent = 'Переход к оплате…';
+    if (labelText) labelText.textContent = 'Proceeding to payment…';
     if (label) label.style.opacity = '1';
 
     try {
@@ -1864,7 +1864,7 @@ function initPaymentModal() {
   let currentPlan = 'pro';
   let currentDays = 30;
   let currentMethod = 'sbp';
-  let currentMethodTitle = 'СБП (Система быстрых платежей)';
+  let currentMethodTitle = 'SBP (Fast Payment System)';
   let promoDiscount = 0;
   let promoFixedDiscount = 0;
   let promoAppliedCode = '';
@@ -1909,16 +1909,16 @@ function initPaymentModal() {
         if (methods.length === 0) {
           grid.innerHTML = `
             <div class="ua-methods-empty">
-              <span class="ua-methods-empty-title">Способы оплаты не настроены</span>
+              <span class="ua-methods-empty-title">No payment methods configured</span>
               <span class="ua-methods-empty-text">
-                В панели не включён ни один способ оплаты, поэтому оформить перевод пока нельзя.
-                Списание не производится. Напишите в поддержку — подскажем доступные варианты.
+                No payment method is enabled in the dashboard.
+                No charge will be made. Contact support for options.
               </span>
-              <a class="ua-btn ua-btn-ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Написать в поддержку</a>
+              <a class="ua-btn ua-btn-ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Contact Support</a>
             </div>
           `;
           currentMethod = '';
-          currentMethodTitle = 'Не выбран';
+          currentMethodTitle = 'Not selected';
           syncStubSummary();
           return;
         }
@@ -1959,16 +1959,16 @@ function initPaymentModal() {
       console.warn('[UnoAuth] Failed to fetch active payment methods dynamically:', e);
       grid.innerHTML = `
         <div class="ua-methods-empty">
-          <span class="ua-methods-empty-title">Список способов оплаты недоступен</span>
+          <span class="ua-methods-empty-title">Payment methods unavailable</span>
           <span class="ua-methods-empty-text">
-            Не удалось получить способы оплаты с сервера. Списание не производится.
-            Обновите страницу или напишите в поддержку.
+            Failed to load payment methods from server.
+            Refresh the page or contact support.
           </span>
-          <a class="ua-btn ua-btn-ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Написать в поддержку</a>
+          <a class="ua-btn ua-btn-ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Contact Support</a>
         </div>
       `;
       currentMethod = '';
-      currentMethodTitle = 'Не выбран';
+      currentMethodTitle = 'Not selected';
       syncStubSummary();
     }
   }
@@ -2006,7 +2006,7 @@ function initPaymentModal() {
     const period = plan.periods[currentDays] || plan.periods[30];
 
     if (modalTitle) {
-      modalTitle.textContent = `Покупка «${plan.name} ${period.label}»`;
+      modalTitle.textContent = `Purchase «${plan.name} ${period.label}»`;
     }
 
     const basePrice = period.price;
@@ -2043,7 +2043,7 @@ function initPaymentModal() {
 
     const proceedBtnLabel = document.getElementById('btn-pay-proceed-label');
     if (proceedBtnLabel) {
-      proceedBtnLabel.textContent = `Купить / Оплатить ${finalPrice.toLocaleString('ru-RU')} ₽`;
+      proceedBtnLabel.textContent = `Pay ${finalPrice.toLocaleString('en-US')} RUB`;
     }
 
     if (slideCommit) {
@@ -2062,7 +2062,7 @@ function initPaymentModal() {
 
     if (stubPlanName) stubPlanName.textContent = `${activePlan.name} (${activePeriod.label})`;
     if (stubPlanPrice) stubPlanPrice.textContent = amount.toLocaleString('ru-RU') + ' ₽';
-    if (stubMethodName) stubMethodName.textContent = currentMethod ? (currentMethodTitle || 'Не выбран') : 'Не выбран';
+    if (stubMethodName) stubMethodName.textContent = currentMethod ? (currentMethodTitle || 'Not selected') : 'Not selected';
   }
 
   function showFormView() {
@@ -2121,7 +2121,7 @@ function initPaymentModal() {
         if (userDisplay) userDisplay.innerHTML = `<i class="bi bi-check-circle-fill text-accent-security mr-1"></i> ${escapeHtml(auth.user.username || auth.user.name)}`;
         if (guestBox) guestBox.classList.add('hidden');
       } else {
-        if (userDisplay) userDisplay.textContent = 'Укажите логин ниже';
+        if (userDisplay) userDisplay.textContent = 'Enter username below';
         if (guestBox) guestBox.classList.remove('hidden');
         if (usernameInput && !usernameInput.value) {
           try {
@@ -2200,7 +2200,7 @@ function initPaymentModal() {
   btnApplyPromo?.addEventListener('click', async () => {
     const code = (promoInput?.value || '').trim().toUpperCase();
     if (!code) {
-      setPromoMessage('Введите промокод, чтобы применить скидку', 'is-warn');
+      setPromoMessage('Enter a promo code to apply a discount', 'is-warn');
       return;
     }
 
@@ -2232,16 +2232,16 @@ function initPaymentModal() {
         }
 
         updateOrderCalculation();
-        setPromoMessage(data.message || `Промокод ${data.code} применён`, 'is-ok');
+        setPromoMessage(data.message || `Promo code ${data.code} applied`, 'is-ok');
       } else {
         promoDiscount = 0;
         promoFixedDiscount = 0;
         promoAppliedCode = '';
         updateOrderCalculation();
-        setPromoMessage((data && data.message) ? data.message : 'Промокод не найден или больше не действует', 'is-error');
+        setPromoMessage((data && data.message) ? data.message : 'Promo code not found or expired', 'is-error');
       }
     } catch (err) {
-      setPromoMessage('Не удалось проверить промокод: ' + err.message, 'is-error');
+      setPromoMessage('Failed to validate promo code: ' + err.message, 'is-error');
     } finally {
       btnApplyPromo.disabled = false;
       btnApplyPromo.textContent = origText;
@@ -2256,11 +2256,11 @@ function initPaymentModal() {
     if (invAmount) invAmount.textContent = finalAmount.toLocaleString('ru-RU') + ' ₽';
 
     const mData = activeMethodsMap[currentMethod];
-    if (invMethodName) invMethodName.textContent = (mData && mData.title) ? mData.title : (currentMethodTitle || 'Способ не выбран');
+    if (invMethodName) invMethodName.textContent = (mData && mData.title) ? mData.title : (currentMethodTitle || 'Method not selected');
 
     const requisite = (mData && mData.requisite) ? mData.requisite : '';
     if (invRequisite) {
-      invRequisite.textContent = requisite || 'Реквизит не задан в настройках способа оплаты';
+      invRequisite.textContent = requisite || 'Payment details not configured';
     }
     if (btnCopyRequisite) {
       btnCopyRequisite.disabled = !requisite;
@@ -2287,7 +2287,7 @@ function initPaymentModal() {
       if (secondsLeft <= 0) {
         clearInterval(timerInterval);
         timerInterval = null;
-        if (invTimer) invTimer.textContent = 'Таймер остановлен';
+        if (invTimer) invTimer.textContent = 'Timer stopped';
         return;
       }
       const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
@@ -2352,9 +2352,9 @@ function initPaymentModal() {
   }
 
   slideCommit = initSlideCommit({
-    label: 'Проведите для оплаты',
-    doneLabel: 'Перенаправление…',
-    errorLabel: 'Ошибка оплаты',
+    label: 'Slide to pay',
+    doneLabel: 'Redirecting...',
+    errorLabel: 'Payment error',
     trackColor: '#151726',
     handleColor: '#ffffff',
     successColor: '#22c55e',
@@ -2368,8 +2368,8 @@ function initPaymentModal() {
     holdMs: 1500,
     onConfirm: async () => {
       if (!currentMethod) {
-        setNotice(payNotice, 'Способ оплаты не выбран. Выберите один из доступных способов слева.', 'is-warn');
-        return { error: 'Выберите способ' };
+        setNotice(payNotice, 'No payment method selected. Choose one on the left.', 'is-warn');
+        return { error: 'Select a method' };
       }
 
       const finalPrice = updateOrderCalculation();
@@ -2385,28 +2385,28 @@ function initPaymentModal() {
       if (result.kind === 'not_configured') {
         setNotice(
           payNotice,
-          result.message || 'Платёжный шлюз Platega еще не настроен. Укажите ключи в панели управления или .env',
+          result.message || 'Platega gateway is not configured yet.',
           'is-warn'
         );
         syncStubSummary(finalPrice);
         setTimeout(() => {
           showStubView();
         }, 400);
-        return { error: 'Шлюз не настроен' };
+        return { error: 'Gateway not configured' };
       }
 
       if (result.kind === 'error') {
         setNotice(payNotice, result.message, 'is-warn');
-        return { error: result.message || 'Ошибка оплаты' };
+        return { error: result.message || 'Payment error' };
       }
 
       if (result.kind === 'auth') {
         setNotice(
           payNotice,
-          'Чтобы оформить заказ, войдите в аккаунт или укажите ваш логин для привязки подписки.',
+          'Sign in or enter your username to link the subscription.',
           'is-warn'
         );
-        return { error: 'Требуется логин' };
+        return { error: 'Username required' };
       }
 
       syncStubSummary(finalPrice);
@@ -2460,15 +2460,15 @@ function initPaymentModal() {
     const requisite = (mData && mData.requisite) ? mData.requisite : '';
 
     if (!requisite) {
-      setNotice(invNotice, 'Реквизит для этого способа не настроен, копировать нечего. Списание не производится — обратитесь в поддержку.', 'is-warn');
+      setNotice(invNotice, 'No payment details configured to copy.', 'is-warn');
       return;
     }
 
     try {
       await navigator.clipboard.writeText(requisite);
-      setNotice(invNotice, 'Реквизит скопирован. Автоматической активации нет — после перевода отправьте чек в поддержку.', 'is-ok');
+      setNotice(invNotice, 'Payment details copied. Send receipt to support after transfer.', 'is-ok');
     } catch (err) {
-      setNotice(invNotice, 'Не удалось скопировать автоматически. Выделите реквизит и скопируйте вручную.', 'is-warn');
+      setNotice(invNotice, 'Failed to copy automatically. Please copy manually.', 'is-warn');
     }
   });
 

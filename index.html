@@ -45,8 +45,8 @@
   <!-- Глобальный баннер распродажи -->
   <div id="global-sale-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-brand-blue/90 to-accent-purple/90 text-white text-xs py-2 px-4 text-center font-medium shadow-lg backdrop-blur-md flex items-center justify-center gap-3">
     <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider" id="sale-banner-badge">SALE</span>
-    <span id="sale-banner-text">Специальное предложение: скидка на тарифы</span>
-    <a href="#pricing" class="underline hover:text-white/80 transition-colors font-semibold ml-1">Выбрать тариф →</a>
+    <span id="sale-banner-text">Special Offer</span>
+    <a href="#pricing" class="underline hover:text-white/80 transition-colors font-semibold ml-1">View Plans →</a>
   </div>
 
 
@@ -58,9 +58,9 @@
 
   <!-- Верхняя панель навигации (Apple Frosted Glass Capsule) -->
   <header id="main-header" class="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none" role="banner">
-    <nav class="nav-glass relative flex items-center justify-between w-full max-w-5xl px-4 sm:px-6 py-2.5 sm:py-3 rounded-full pointer-events-auto" aria-label="Основная навигация">
+    <nav class="nav-glass relative flex items-center justify-between w-full max-w-5xl px-4 sm:px-6 py-2.5 sm:py-3 rounded-full pointer-events-auto" aria-label="Primary Navigation">
       <!-- Логотип -->
-      <a href="#" id="nav-brand" class="nav-brand flex items-center gap-2 group flex-shrink-0" aria-label="LarpAuth на главную">
+      <a href="#" id="nav-brand" class="nav-brand flex items-center gap-2 group flex-shrink-0" aria-label="LarpAuth Home">
         <span class="nav-logo-text font-bold text-base sm:text-lg tracking-tight text-white select-none">LarpAuth</span>
       </a>
 
@@ -197,19 +197,19 @@
         <div class="metric-strip grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-xl">
           <div class="hero-metric-card p-3 text-center" style="--delay: 1700ms;">
             <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white tabular-nums">99.99%</div>
-            <div class="text-xs text-secondary mt-1">Доступность Edge Cloud</div>
+            <div class="text-xs text-secondary mt-1">Edge Cloud Uptime</div>
           </div>
           <div class="hero-metric-card p-3 text-center" style="--delay: 1800ms;">
             <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-accent-security tabular-nums">&lt; 12 ms</div>
-            <div class="text-xs text-secondary mt-1">Средняя скорость валидации</div>
+            <div class="text-xs text-secondary mt-1">Avg. Validation Speed</div>
           </div>
           <div class="hero-metric-card p-3 text-center" style="--delay: 1900ms;">
             <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-brand-blue tabular-nums">4.8M+</div>
-            <div class="text-xs text-secondary mt-1">Отраженных атак реверса</div>
+            <div class="text-xs text-secondary mt-1">Blocked Reverse Attacks</div>
           </div>
           <div class="hero-metric-card p-3 text-center" style="--delay: 2000ms;">
             <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-accent-purple tabular-nums">RSA-4096</div>
-            <div class="text-xs text-secondary mt-1">Zero-Trust Шифрование</div>
+            <div class="text-xs text-secondary mt-1">Zero-Trust Encryption</div>
           </div>
         </div>
       </div>
@@ -235,16 +235,16 @@
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-10 text-xs">
         <div>
-          <div class="font-semibold text-white uppercase tracking-wider mb-3">Продукт</div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Product</div>
           <ul class="space-y-2 text-secondary">
-            <li><a href="#features" class="hover:text-white transition-colors">Аппаратный HWID</a></li>
-            <li><a href="#features" class="hover:text-white transition-colors">Защита памяти</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Hardware ID</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Memory Protection</a></li>
             <li><a href="#features" class="hover:text-white transition-colors">Code-on-Demand</a></li>
-            <li><a href="#features" class="hover:text-white transition-colors">Матрица лицензий</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">License Matrix</a></li>
           </ul>
         </div>
         <div>
-          <div class="font-semibold text-white uppercase tracking-wider mb-3">Платформы</div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Platforms</div>
           <ul class="space-y-2 text-secondary">
             <li><a href="#features" class="hover:text-white transition-colors">C++ Native</a></li>
             <li><a href="#features" class="hover:text-white transition-colors">C# (.NET Core)</a></li>
@@ -253,31 +253,31 @@
           </ul>
         </div>
         <div>
-          <div class="font-semibold text-white uppercase tracking-wider mb-3">Безопасность</div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Security</div>
           <ul class="space-y-2 text-secondary">
-            <li><a href="#features" class="hover:text-white transition-colors">Анти-отладка ядра</a></li>
-            <li><a href="#faq" class="hover:text-white transition-colors">Архитектура шифрования</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Kernel Anti-Debug</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">Encryption Architecture</a></li>
             <li><a href="#faq" class="hover:text-white transition-colors">TPM 2.0 Enclave</a></li>
-            <li><a href="#pricing" class="hover:text-white transition-colors">Тарифные планы</a></li>
+            <li><a href="#pricing" class="hover:text-white transition-colors">Plans</a></li>
           </ul>
         </div>
         <div>
-          <div class="font-semibold text-white uppercase tracking-wider mb-3">Компания & Сообщество</div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Company & Community</div>
           <ul class="space-y-2 text-secondary">
             <li><a href="https://t.me/LarpAuthOffisial_bot" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Бот (@LarpAuthOffisial_bot)</a></li>
-            <li><a href="https://t.me/LarpAuth_support" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Поддержка (24/7)</a></li>
-            <li><a href="terms.html" class="hover:text-white transition-colors">Условия обслуживания</a></li>
-            <li><a href="privacy.html" class="hover:text-white transition-colors">Политика конфиденциальности</a></li>
+            <li><a href="https://t.me/LarpAuth_support" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Support (24/7)</a></li>
+            <li><a href="terms.html" class="hover:text-white transition-colors">Terms of Service</a></li>
+            <li><a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-between pt-8 border-t border-white/[0.06] text-xs text-secondary gap-4">
         <div>
-          © 2026 LarpAuth Technologies Inc. Все права защищены.
+          © 2026 LarpAuth. All rights reserved.
         </div>
         <div class="flex items-center gap-6">
-          <a href="status.html" class="hover:text-white transition-colors">Статус серверов</a>
+          <a href="status.html" class="hover:text-white transition-colors">Server Status</a>
         </div>
       </div>
     </div>
@@ -287,7 +287,7 @@
   <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="auth-card relative w-full max-w-md p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14]/95 shadow-2xl max-h-[92vh] overflow-y-auto custom-scrollbar">
       <!-- Кнопка закрытия окна -->
-      <button id="auth-close-btn" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Закрыть окно">
+      <button id="auth-close-btn" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close окно">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
@@ -402,20 +402,20 @@
       <!-- ФОРМА РЕГИСТРАЦИИ -->
       <form id="form-register" class="space-y-4 hidden">
         <div>
-          <label for="reg-name" class="block text-xs font-medium text-secondary mb-1.5">Имя или Название Студии</label>
+          <label for="reg-name" class="block text-xs font-medium text-secondary mb-1.5">Name or Studio Name</label>
           <input type="text" id="reg-name" name="name" required placeholder="CyberDev Studio" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors">
         </div>
 
         <div>
-          <label for="reg-username" class="block text-xs font-medium text-secondary mb-1.5">Логин разработчика</label>
+          <label for="reg-username" class="block text-xs font-medium text-secondary mb-1.5">Admin Login</label>
           <input type="text" id="reg-username" name="username" required placeholder="alex_studio" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors">
         </div>
 
         <div>
-          <label for="reg-password" class="block text-xs font-medium text-secondary mb-1.5">Пароль защиты (мин. 8 символов)</label>
+          <label for="reg-password" class="block text-xs font-medium text-secondary mb-1.5">Password (min. 8 characters)</label>
           <div class="relative">
             <input type="password" id="reg-password" name="password" required minlength="8" placeholder="••••••••••••" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors pr-10">
-            <button type="button" class="btn-toggle-pwd absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-white text-xs cursor-pointer" aria-label="Показать пароль">
+            <button type="button" class="btn-toggle-pwd absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-white text-xs cursor-pointer" aria-label="Show password">
               <i class="bi bi-eye"></i>
             </button>
           </div>
@@ -426,12 +426,12 @@
           <!-- Хедер виджета -->
           <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <div class="flex flex-col">
-              <span class="text-[10px] uppercase tracking-wider text-white/50 font-medium">Подтверждение</span>
+              <span class="text-[10px] uppercase tracking-wider text-white/50 font-medium">Confirmation</span>
               <span id="reg-captcha-prompt" class="text-xs text-white/90 font-medium mt-0.5">
-                Загрузка...
+                Loading...
               </span>
             </div>
-            <button type="button" id="btn-reload-reg-captcha" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white transition-colors cursor-pointer" title="Обновить">
+            <button type="button" id="btn-reload-reg-captcha" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white transition-colors cursor-pointer" title="Refresh">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
@@ -451,24 +451,24 @@
           <!-- Ползунки -->
           <div class="pt-2 border-t border-white/[0.06] space-y-2">
             <div class="text-[11px] text-white/60 font-medium">
-              Передвиньте ползунки вправо
+              Slide the sliders to the right
             </div>
 
             <div class="space-y-1.5">
               <div class="LarpShield-slider-row" id="reg-slider-row-0">
-                <span class="LarpShield-slider-label">Тест 1</span>
+                <span class="LarpShield-slider-label">Test 1</span>
                 <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="reg-slider-0" data-idx="0">
                 <span class="LarpShield-slider-val" id="reg-slider-val-0">0%</span>
               </div>
 
               <div class="LarpShield-slider-row" id="reg-slider-row-1">
-                <span class="LarpShield-slider-label">Тест 2</span>
+                <span class="LarpShield-slider-label">Test 2</span>
                 <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="reg-slider-1" data-idx="1">
                 <span class="LarpShield-slider-val" id="reg-slider-val-1">0%</span>
               </div>
 
               <div class="LarpShield-slider-row" id="reg-slider-row-2">
-                <span class="LarpShield-slider-label">Тест 3</span>
+                <span class="LarpShield-slider-label">Test 3</span>
                 <input type="range" min="0" max="100" value="0" class="LarpShield-range" id="reg-slider-2" data-idx="2">
                 <span class="LarpShield-slider-val" id="reg-slider-val-2">0%</span>
               </div>
@@ -480,7 +480,7 @@
         </div>
 
         <button type="submit" class="btn-apple-glow w-full py-3 rounded-xl font-semibold text-sm mt-2 cursor-pointer">
-          Создать аккаунт разработчика
+          Create Developer Account
         </button>
       </form>
 
@@ -493,13 +493,13 @@
               <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/>
             </svg>
           </div>
-          <h4 class="text-base font-bold text-white">Подтверждение в Telegram</h4>
+          <h4 class="text-base font-bold text-white">Telegram Confirmation</h4>
           <p class="text-xs text-secondary max-w-xs mx-auto leading-relaxed">
-            Запрос отправлен в привязанный Telegram. Откройте чат с ботом и нажмите <b>«Подтвердить вход»</b> либо введите 6-значный проверочный код.
+            Request sent to your linked Telegram. Open the bot chat and tap <b>"Confirm Login"</b> or enter the 6-digit code.
           </p>
           <div class="flex items-center justify-center gap-2 text-xs font-mono text-brand-blue">
             <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
-            <span id="login-2fa-timer">Ожидание подтверждения (180с)...</span>
+            <span id="login-2fa-timer">Waiting for confirmation (180s)...</span>
           </div>
 
           <div class="pt-1 flex flex-col gap-2 max-w-xs mx-auto">
@@ -510,7 +510,7 @@
                 <path d="M12 15h0"></path>
                 <path d="M17 15h0"></path>
               </svg>
-              Ввести 6-значный код
+              Enter 6-digit code
             </button>
           </div>
         </div>
@@ -524,9 +524,9 @@
             </svg>
           </div>
           <div>
-            <h4 class="text-base font-bold text-white">Код подтверждения</h4>
+            <h4 class="text-base font-bold text-white">Verification Code</h4>
             <p class="text-xs text-secondary max-w-xs mx-auto leading-relaxed mt-1">
-              Бот отправил 6-значный код в ваш Telegram. Введите его для входа:
+              The bot sent a 6-digit code to your Telegram. Enter it to sign in:
             </p>
           </div>
 
@@ -541,7 +541,7 @@
                 pattern="[0-9]*" 
                 maxlength="6" 
                 autocomplete="one-time-code" 
-                aria-label="6-значный код подтверждения"
+                aria-label="6-digit verification code"
               />
               <div class="code-slots-row" id="code-slots-row">
                 <div class="code-slot-item is-active" data-index="0">
@@ -590,13 +590,13 @@
 
           <div class="pt-1 flex flex-col gap-2 max-w-xs mx-auto">
             <button type="button" id="btn-switch-to-tg" class="w-full py-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-secondary hover:text-white text-xs font-medium transition-colors cursor-pointer">
-              Ждать нажатия кнопки в боте
+              Wait for bot confirmation
             </button>
           </div>
         </div>
 
         <button type="button" id="btn-cancel-2fa" class="w-full py-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-secondary hover:text-white text-xs font-medium transition-colors cursor-pointer">
-          Отменить вход
+          Cancel login
         </button>
       </div>
 
@@ -616,11 +616,11 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight">Оформление подписки LarpAuth</h3>
-            <p class="text-[11px] text-secondary">Безопасная оплата через шлюз Platega.io</p>
+            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight">LarpAuth Subscription Checkout</h3>
+            <p class="text-[11px] text-secondary">Secure checkout via Platega.io</p>
           </div>
         </div>
-        <button id="btn-close-payment-modal" class="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white flex items-center justify-center text-xs transition-colors border border-white/10 cursor-pointer" title="Закрыть" aria-label="Закрыть">
+        <button id="btn-close-payment-modal" class="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white flex items-center justify-center text-xs transition-colors border border-white/10 cursor-pointer" title="Close" aria-label="Close">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -631,20 +631,20 @@
         <div class="w-full md:w-[54%] p-5 sm:p-6 bg-[#080911]/90 border-b md:border-b-0 md:border-r border-white/[0.08] overflow-y-auto custom-scrollbar flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-secondary">Способ оплаты</span>
-              <span class="text-[11px] text-white/40 font-mono">Шлюз Platega</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-secondary">Payment Method</span>
+              <span class="text-[11px] text-white/40 font-mono">Platega Gateway</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="payment-methods-grid">
               <div class="col-span-2 sm:col-span-3 text-center py-12 sm:py-16 text-secondary text-xs flex flex-col items-center justify-center gap-3">
                 <span class="w-6 h-6 border-2 border-brand-blue border-t-transparent rounded-full animate-spin"></span>
-                <span class="text-xs text-secondary font-medium">Загрузка доступных способов оплаты...</span>
+                <span class="text-xs text-secondary font-medium">Loading available payment methods...</span>
               </div>
             </div>
           </div>
 
           <div class="mt-6 pt-4 border-t border-white/[0.06] flex items-center gap-2 text-[11px] text-secondary">
             <svg class="w-4 h-4 text-accent-security shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Платежи защищены 256-битным шифрованием</span>
+            <span>Payments protected with 256-bit encryption</span>
           </div>
         </div>
 
@@ -653,33 +653,33 @@
 
           <div id="pay-view-form">
             <h3 class="text-lg sm:text-xl font-black text-white text-center mb-5 tracking-tight" id="pay-modal-title">
-              Покупка «Developer Pro на 30 дней»
+              Purchase «Developer Pro (30 days)»
             </h3>
 
             <!-- Выбор периода -->
             <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#141624] border border-white/10 mb-5 select-none" role="tablist">
-              <button type="button" class="pay-period-btn active text-center cursor-pointer" data-days="30" data-label="на 30 дней">
-                30 дней
+              <button type="button" class="pay-period-btn active text-center cursor-pointer" data-days="30" data-label="for 30 days">
+                30 days
               </button>
-              <button type="button" class="pay-period-btn text-center cursor-pointer" data-days="90" data-label="на 90 дней">
-                90 дней
+              <button type="button" class="pay-period-btn text-center cursor-pointer" data-days="90" data-label="for 90 days">
+                90 days
               </button>
-              <button type="button" class="pay-period-btn text-center cursor-pointer" data-days="3650" data-label="Навсегда">
-                Навсегда
+              <button type="button" class="pay-period-btn text-center cursor-pointer" data-days="3650" data-label="Lifetime">
+                Lifetime
               </button>
             </div>
 
             <!-- Привязка к аккаунту -->
             <div class="mb-4">
               <div id="pay-user-box" class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs">
-                <span class="text-secondary">Привязка к аккаунту:</span>
+                <span class="text-secondary">Link to account:</span>
                 <span id="pay-user-display" class="font-bold text-brand-blue font-mono">—</span>
               </div>
               <div id="pay-guest-input-box" class="hidden mt-2">
                 <input 
                   type="text" 
                   id="pay-username-input" 
-                  placeholder="Логин в LarpAuth для автоматической активации" 
+                  placeholder="LarpAuth username for auto-activation" 
                   class="w-full px-4 py-2 rounded-xl bg-[#131520] border border-white/10 text-xs text-white placeholder-secondary/50 focus:outline-none focus:border-brand-blue font-sans"
                 />
               </div>
@@ -687,7 +687,7 @@
 
             <!-- Стоимость -->
             <div class="text-lg font-bold text-white mb-4 flex items-baseline gap-2.5">
-              <span class="text-secondary font-normal">К оплате:</span>
+              <span class="text-secondary font-normal">Total:</span>
               <span id="pay-modal-price" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums">1 990</span>
               <span class="text-base text-white font-bold">₽</span>
               <span id="pay-discount-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">-15%</span>
@@ -699,11 +699,11 @@
                 <input 
                   type="text" 
                   id="pay-promo-input" 
-                  placeholder="Введите промокод (не обязательно)" 
+                  placeholder="Enter promo code (optional)" 
                   class="w-full px-4 py-2.5 rounded-xl bg-[#131520] border border-white/10 text-xs sm:text-sm text-white placeholder-secondary/50 focus:outline-none focus:border-brand-blue transition-all font-sans"
                 />
                 <button type="button" id="btn-apply-promo" class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer">
-                  Применить
+                  Apply
                 </button>
               </div>
               <div id="pay-promo-msg" class="hidden text-[11px] mt-1.5 font-medium"></div>
@@ -718,7 +718,7 @@
                 class="slide-commit-track relative w-full h-[56px] rounded-[28px] overflow-hidden flex items-center select-none cursor-pointer"
                 role="slider"
                 tabindex="0"
-                aria-label="Проведите для оплаты"
+                aria-label="Slide to pay"
                 aria-valuemin="0"
                 aria-valuemax="100"
                 aria-valuenow="0"
@@ -729,7 +729,7 @@
                 <!-- Лейбл слайдера с анимацией мерцания (Shimmer) -->
                 <div id="slide-commit-label" class="slide-commit-label absolute inset-0 flex items-center justify-center pointer-events-none text-xs sm:text-sm font-semibold tracking-wide text-white/90 pl-14 pr-4">
                   <span class="slide-shimmer-text flex items-center gap-2">
-                    <span id="slide-label-text">Проведите для оплаты</span>
+                    <span id="slide-label-text">Slide to pay</span>
                     <span id="slide-commit-amount" class="text-white/70 font-mono font-medium">1 990 ₽</span>
                     <span class="slide-shimmer-arrow">»</span>
                   </span>
@@ -758,14 +758,14 @@
 
             <!-- Скрытая кнопка для доступности и обратной совместимости -->
             <button type="button" id="btn-pay-proceed" class="hidden" aria-hidden="true">
-              <span id="btn-pay-proceed-label">Купить / Оплатить через Platega</span>
+              <span id="btn-pay-proceed-label">Pay via Platega</span>
             </button>
             <p class="text-[11px] text-secondary text-center mb-3 leading-snug">
-              Нажимая кнопку, вы соглашаетесь с <a href="terms.html" target="_blank" class="text-brand-blue hover:underline">Пользовательским соглашением</a> и <a href="privacy.html" target="_blank" class="text-brand-blue hover:underline">Политикой конфиденциальности</a>.
+              By clicking, you agree to the <a href="terms.html" target="_blank" class="text-brand-blue hover:underline">Terms of Service</a> and <a href="privacy.html" target="_blank" class="text-brand-blue hover:underline">Политикой конфиденциальности</a>.
             </p>
 
             <button type="button" id="btn-pay-funpay" class="hidden w-full py-3 rounded-xl font-bold text-xs sm:text-sm bg-[#e4e7eb] hover:bg-white text-black active:scale-[0.99] flex items-center justify-center gap-2 mb-4 transition-all shadow cursor-pointer">
-              <span>Оплатить через</span>
+              <span>Pay via</span>
               <span class="font-black tracking-wider bg-black text-white px-1.5 py-0.5 rounded text-[10px]">FUNPAY</span>
             </button>
 
@@ -773,10 +773,10 @@
             <div class="mt-2 p-3 rounded-xl bg-white/[0.02] border border-white/[0.08]">
               <div class="flex items-center gap-1.5 text-xs font-semibold text-white/90 mb-1">
                 <i class="bi bi-lightning-charge-fill text-accent-security"></i>
-                <span>Мгновенная активация</span>
+                <span>Instant activation</span>
               </div>
               <p class="text-[11px] text-secondary leading-relaxed font-sans">
-                После успешной оплаты в шлюзе Platega.io доступ к тарифам и функционалу LarpShield предоставляется автоматически.
+                Access is granted automatically after successful payment.
               </p>
             </div>
           </div>
@@ -786,29 +786,29 @@
               <i class="bi bi-credit-card-2-front"></i>
             </div>
             <div>
-              <h4 class="text-base font-bold text-white mb-1.5">Прямой перевод или поддержка</h4>
+              <h4 class="text-base font-bold text-white mb-1.5">Direct Transfer or Support</h4>
               <p class="text-xs text-secondary leading-relaxed max-w-xs mx-auto">
-                Если вы хотите оплатить заказ напрямую по банковским реквизитам, СБП или криптовалютой без перехода в шлюз, выберите вариант ниже:
+                Choose a direct payment option below or contact support:
               </p>
             </div>
 
             <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-left text-xs font-mono space-y-2">
               <div class="flex justify-between text-secondary">
-                <span>Выбранный тариф:</span>
-                <span class="text-white font-bold" id="stub-plan-name">Developer Pro (30 дней)</span>
+                <span>Selected plan:</span>
+                <span class="text-white font-bold" id="stub-plan-name">Developer Pro (30 days)</span>
               </div>
               <div class="flex justify-between text-secondary">
-                <span>К оплате:</span>
+                <span>Total:</span>
                 <span class="text-brand-blue font-bold" id="stub-plan-price">1 990 ₽</span>
               </div>
               <div class="flex justify-between text-secondary">
-                <span>Способ оплаты:</span>
-                <span class="text-white font-bold" id="stub-method-name">Platega (Банковские карты / СБП)</span>
+                <span>Payment method:</span>
+                <span class="text-white font-bold" id="stub-method-name">Platega (Cards / SBP)</span>
               </div>
             </div>
 
             <div class="p-3.5 rounded-xl bg-accent-amber/10 border border-accent-amber/20 text-[11px] text-accent-amber text-center">
-              Для прямого оформления или ручной активации лицензии обратитесь в службу поддержки:
+              For direct checkout or manual activation, contact support:
               <div class="mt-2 font-bold text-white flex flex-wrap items-center justify-center gap-3 font-mono">
                 <a href="https://t.me/LarpAuth_support" target="_blank" class="hover:underline text-brand-blue inline-flex items-center gap-1.5"><i class="bi bi-telegram"></i> @LarpAuth_support</a>
               </div>
@@ -816,50 +816,50 @@
 
             <div class="pt-2 flex flex-col gap-2">
               <button type="button" id="btn-stub-invoice" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 transition-colors cursor-pointer">
-                Показать реквизиты для прямого перевода (СБП / Crypto)
+                Show direct transfer details (SBP / Crypto)
               </button>
               <button type="button" id="btn-stub-back" class="w-full py-2 rounded-xl text-xs text-secondary hover:text-white transition-colors cursor-pointer">
-                ← Назад к выбору тарифа
+                ← Back to plan selection
               </button>
             </div>
           </div>
 
           <div id="pay-view-invoice" class="hidden space-y-3.5">
             <div class="p-3.5 rounded-xl bg-white/[0.03] border border-brand-blue/30 text-center">
-              <div class="text-[11px] text-secondary font-mono">Счет на оплату</div>
+              <div class="text-[11px] text-secondary font-mono">Invoice</div>
               <div class="text-sm font-bold text-white" id="inv-order-id">#ORD-84920</div>
               <div class="text-2xl font-extrabold text-brand-blue font-mono mt-1" id="inv-amount">1 990 ₽</div>
-              <div class="text-xs text-secondary mt-0.5" id="inv-method-name">СБП (Система быстрых платежей)</div>
+              <div class="text-xs text-secondary mt-0.5" id="inv-method-name">SBP (Fast Payment System)</div>
             </div>
 
             <div class="p-3 rounded-xl bg-black/50 border border-white/10 space-y-2 font-mono text-xs">
               <div class="flex items-center justify-between text-secondary">
-                <span>Получатель:</span>
+                <span>Recipient:</span>
                 <span class="text-white font-sans">LarpAuth Enterprise</span>
               </div>
               <div class="flex items-center justify-between text-secondary">
-                <span>Реквизиты:</span>
+                <span>Details:</span>
                 <span class="text-brand-blue font-bold select-all" id="inv-requisite">+7 (999) 000-20-26</span>
               </div>
               <div class="flex items-center justify-between text-secondary">
-                <span>Осталось времени:</span>
+                <span>Time remaining:</span>
                 <span class="text-accent-amber font-bold" id="inv-timer">14:59</span>
               </div>
             </div>
 
             <button type="button" id="btn-inv-confirm" class="btn-apple-glow w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2">
-              <span class="inline-flex items-center gap-1.5"><i class="bi bi-check-circle-fill text-accent-security"></i> Я оплатил</span>
+              <span class="inline-flex items-center gap-1.5"><i class="bi bi-check-circle-fill text-accent-security"></i> I have paid</span>
             </button>
 
             <button type="button" id="btn-inv-back" class="w-full py-2 rounded-xl text-xs text-secondary hover:text-white bg-white/[0.05] transition-colors">
-              ⬅ Выбрать другой способ
+              ⬅ Choose another method
             </button>
           </div>
 
           <!-- Кнопка закрытия/отмены внизу -->
           <div class="flex items-center justify-center pt-3 border-t border-white/[0.06] mt-4">
             <button type="button" id="btn-pay-cancel" class="text-xs text-secondary hover:text-white transition-colors cursor-pointer py-1 px-3">
-              Отменить и закрыть
+              Cancel and close
             </button>
           </div>
 
@@ -870,14 +870,14 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Профиль важного человека -->
+  <!-- Модальное окно: Profile важного человека -->
   <div id="modal-person-profile" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl hidden" role="dialog" aria-modal="true" style="display: none;">
     <div class="relative w-full max-w-lg p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Фоновое свечение в шапке карточки -->
       <div class="absolute -top-24 -left-24 w-60 h-60 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"></div>
 
       <!-- Кнопка закрытия -->
-      <button id="btn-close-person-modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer z-10" aria-label="Закрыть"><i class="bi bi-x-lg text-xs"></i></button>
+      <button id="btn-close-person-modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer z-10" aria-label="Close"><i class="bi bi-x-lg text-xs"></i></button>
 
       <!-- Шапка профиля -->
       <div class="flex items-center gap-4 mb-6 relative z-10">
@@ -886,23 +886,23 @@
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 id="person-modal-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">Имя участника</h3>
-            <svg class="w-5 h-5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Верифицированный профиль экосистемы">
+            <h3 id="person-modal-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">Member Name</h3>
+            <svg class="w-5 h-5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Verified profile">
               <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
               <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
             </svg>
           </div>
           <div id="person-modal-role" class="inline-block mt-1.5 px-2.5 py-1 rounded-lg bg-brand-blue/15 border border-brand-blue/30 text-brand-blue text-xs font-semibold">
-            Роль
+            Role
           </div>
         </div>
       </div>
 
-      <!-- Краткое описание -->
+      <!-- Short Description -->
       <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 relative z-10 mb-6">
-        <label class="block text-xs font-semibold uppercase tracking-wider text-secondary mb-2">Краткое описание</label>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-secondary mb-2">Bio</label>
         <div id="person-modal-desc" class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-xs sm:text-sm text-white/90 leading-relaxed font-sans whitespace-pre-line shadow-inner">
-          Описание...
+          Description...
         </div>
       </div>
 
@@ -915,19 +915,19 @@
               <polyline points="15 3 21 3 21 9"/>
               <line x1="10" y1="14" x2="21" y2="3"/>
             </svg>
-            <span>Открыть профиль</span>
+            <span>Open Profile</span>
           </a>
 
           <a id="person-modal-tg-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 text-white bg-[#229ED9]/20 hover:bg-[#229ED9]/30 border border-[#229ED9]/40 transition-colors">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.15 3.35-1.35 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/>
             </svg>
-            <span>Написать в Telegram</span>
+            <span>Message on Telegram</span>
           </a>
         </div>
 
         <button type="button" id="btn-close-person-modal-footer" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-secondary hover:text-white bg-white/[0.05] hover:bg-white/10 transition-colors ml-auto cursor-pointer">
-          Закрыть
+          Close
         </button>
       </div>
     </div>

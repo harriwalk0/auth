@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title id="page-title">Профиль разработчика — UnoAuth</title>
-  <meta name="description" content="Публичный профиль разработчика в экосистеме защиты ПО UnoAuth.">
+  <title id="page-title">Developer Profile — LarpAuth</title>
+  <meta name="description" content="Public developer profile on LarpAuth.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   
   <!-- Tailwind CSS & Inter Font -->
@@ -225,16 +225,16 @@
         <span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-pulse"></span>
       </a>
       <span class="text-white/20 text-xs hidden sm:inline">•</span>
-      <span class="text-xs text-white/50 hidden sm:inline">Профиль разработчика</span>
+      <span class="text-xs text-white/50 hidden sm:inline">Developer Profile</span>
     </div>
 
     <div class="flex items-center gap-2.5" id="nav-auth-section">
       <!-- Заполняется динамически (кнопка входа или ссылка в дашборд) -->
       <a href="dashboard.html" class="hidden px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors" id="btn-goto-dashboard">
-        В дашборд →
+        Dashboard →
       </a>
       <a href="index.html" class="px-3.5 py-1.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-xs font-semibold text-white transition-colors shadow-lg shadow-brand-blue/20" id="btn-login-header">
-        Войти
+        Sign In
       </a>
     </div>
   </header>
@@ -242,15 +242,15 @@
   <!-- Основной контент -->
   <main class="relative z-10 flex-1 container mx-auto px-4 sm:px-6 py-6 sm:py-10 max-w-4xl">
 
-    <!-- Загрузка / скелетон -->
+    <!-- Loading / скелетон -->
     <div id="profile-loading" class="glass-card rounded-3xl p-12 text-center text-secondary text-xs">
       <div class="inline-flex items-center gap-3">
         <span class="w-3 h-3 rounded-full bg-brand-blue animate-ping"></span>
-        <span class="text-sm font-medium text-white/80">Загрузка профиля...</span>
+        <span class="text-sm font-medium text-white/80">Loading profile...</span>
       </div>
     </div>
 
-    <!-- Ошибка: пользователь не найден -->
+    <!-- Error: пользователь не найден -->
     <div id="profile-error" class="hidden glass-card rounded-3xl p-12 text-center max-w-md mx-auto my-12">
       <div class="w-14 h-14 rounded-2xl bg-accent-crimson/15 border border-accent-crimson/30 text-accent-crimson mx-auto flex items-center justify-center mb-4">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -259,10 +259,10 @@
           <line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
       </div>
-      <h2 class="text-lg font-bold text-white mb-1">Пользователь не найден</h2>
-      <p class="text-xs text-secondary mb-6">Возможно, ссылка устарела или указанный никнейм не зарегистрирован в системе UnoAuth.</p>
+      <h2 class="text-lg font-bold text-white mb-1">User not found</h2>
+      <p class="text-xs text-secondary mb-6">This link may be expired or the username is not registered in LarpAuth.</p>
       <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors">
-        На главную
+        Home
       </a>
     </div>
 
@@ -283,7 +283,7 @@
               <polyline points="16 6 12 2 8 6"/>
               <line x1="12" y1="2" x2="12" y2="15"/>
             </svg>
-            <span>Поделиться</span>
+            <span>Share</span>
           </button>
         </div>
 
@@ -301,17 +301,17 @@
                 </div>
                 <img id="avatar-img" src="" alt="Avatar" class="w-full h-full object-cover hidden">
               </div>
-              <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-accent-security border-2 border-[#0e0e16] shadow-md" title="В сети"></span>
+              <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-accent-security border-2 border-[#0e0e16] shadow-md" title="Online"></span>
             </div>
 
             <!-- Кнопки действий -->
             <div class="flex items-center gap-2.5 flex-wrap" id="profile-actions-bar">
-              <button id="btn-copy-link" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer" title="Скопировать ссылку">
+              <button id="btn-copy-link" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer" title="Copy Link">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                 </svg>
-                <span id="copy-btn-text">Копировать ссылку</span>
+                <span id="copy-btn-text">Copy Link</span>
               </button>
 
               <button id="btn-friend-action" class="btn-apple-glow px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all">
@@ -321,7 +321,7 @@
                   <line x1="19" y1="8" x2="19" y2="14"/>
                   <line x1="22" y1="11" x2="16" y2="11"/>
                 </svg>
-                <span id="friend-btn-text">Добавить в друзья</span>
+                <span id="friend-btn-text">Add Friend</span>
               </button>
             </div>
 
@@ -333,7 +333,7 @@
               <div class="flex items-center gap-2.5 flex-wrap">
                 <div class="inline-flex items-center gap-2 min-w-0">
                   <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate" id="profile-name">
-                    Загрузка...
+                    Loading...
                   </h1>
                   <span id="profile-verified-badge" class="hidden flex-shrink-0 items-center" style="display: none;" title="Верифицированный профиль UnoAuth">
                     <svg class="w-6 h-6 flex-shrink-0 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" viewBox="0 0 24 24" fill="none">
@@ -351,22 +351,22 @@
               </div>
             </div>
 
-            <!-- Статус -->
+            <!-- Status -->
             <div id="profile-status-wrapper" class="hidden">
               <div id="profile-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-white/90 transition-all">
                 <span class="text-brand-blue font-bold"><i class="bi bi-chat-quote-fill"></i></span>
-                <span id="profile-status-text" class="italic">Статус</span>
+                <span id="profile-status-text" class="italic">Status</span>
               </div>
             </div>
 
             <!-- Био / О себе -->
             <div class="pt-2">
               <p class="text-xs sm:text-sm text-secondary leading-relaxed max-w-2xl whitespace-pre-line" id="profile-bio">
-                Описание профиля отсутствует.
+                No profile description.
               </p>
             </div>
 
-            <!-- Саундтрек профиля (инлайн бейдж с идеально выровненной кнопкой) -->
+            <!-- Profile Soundtrack (инлайн бейдж с идеально выровненной кнопкой) -->
             <div id="profile-music-inline" class="hidden pt-3">
               <div id="profile-music-inline-pill" class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl transition-all max-w-full">
                 <button type="button" id="btn-inline-play-pause" class="w-7 h-7 rounded-full bg-brand-blue/20 hover:bg-brand-blue/30 border border-brand-blue/40 text-brand-blue flex items-center justify-center transition-all flex-shrink-0 cursor-pointer p-0 m-0 leading-none shadow-sm" title="Слушать">
@@ -385,7 +385,7 @@
                     <span class="w-1 bg-brand-blue rounded-full eq-bar-3 eq-paused"></span>
                     <span class="w-1 bg-brand-blue rounded-full eq-bar-4 eq-paused"></span>
                   </div>
-                  <span class="text-xs font-semibold text-white truncate" id="profile-music-inline-title">Саундтрек профиля</span>
+                  <span class="text-xs font-semibold text-white truncate" id="profile-music-inline-title">Profile Soundtrack</span>
                 </div>
               </div>
             </div>
@@ -395,22 +395,22 @@
           <!-- Разделитель и метаданные (Жидкое стекло на карточках) -->
           <div class="mt-8 pt-6 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
-              <span class="text-secondary text-[11px] block mb-1">Организация</span>
+              <span class="text-secondary text-[11px] block mb-1">Organization</span>
               <span class="font-semibold text-white truncate block" id="meta-company">—</span>
             </div>
 
             <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
-              <span class="text-secondary text-[11px] block mb-1">Друзей</span>
+              <span class="text-secondary text-[11px] block mb-1">Friends</span>
               <span class="font-semibold text-white font-mono block" id="meta-friends-count">0</span>
             </div>
 
             <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
-              <span class="text-secondary text-[11px] block mb-1">На платформе</span>
+              <span class="text-secondary text-[11px] block mb-1">Member Since</span>
               <span class="font-semibold text-white block" id="meta-joined">—</span>
             </div>
 
             <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
-              <span class="text-secondary text-[11px] block mb-1">Статус экосистемы</span>
+              <span class="text-secondary text-[11px] block mb-1">Status</span>
               <span class="font-semibold text-accent-security flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-accent-security animate-pulse"></span>
                 Active Member
@@ -425,11 +425,11 @@
       <!-- Баннер экосистемы UnoAuth -->
       <div id="ecosystem-banner-card" class="p-6 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all duration-300">
         <div>
-          <h3 class="text-sm font-bold text-white mb-1">Защитите свои программные продукты с UnoAuth</h3>
+          <h3 class="text-sm font-bold text-white mb-1">Protect your software with LarpAuth</h3>
           <p class="text-xs text-secondary max-w-xl">Аппаратная привязка HWID, защита от реверса x64dbg/IDA Pro, облачное лицензирование и моментальные вебхуки.</p>
         </div>
         <a href="index.html#pricing" class="btn-apple-glow px-4 py-2.5 rounded-xl text-xs font-semibold flex-shrink-0">
-          Узнать подробнее
+          Learn More
         </a>
       </div>
 
@@ -440,7 +440,7 @@
   <!-- Футер -->
   <footer class="relative z-10 border-t border-white/[0.06] py-6 text-center text-xs text-secondary">
     <div class="container mx-auto px-4">
-      <p>© 2026 UnoAuth Platform. Защита программного обеспечения и управление лицензиями.</p>
+      <p>© 2026 LarpAuth Platform. Software Protection & License Management.</p>
     </div>
   </footer>
 
@@ -455,7 +455,7 @@
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
           </svg>
-          <span class="text-[11px] font-semibold tracking-wide text-white/90">Громкость</span>
+          <span class="text-[11px] font-semibold tracking-wide text-white/90">Volume</span>
         </div>
         <div class="flex items-center gap-1.5 font-mono text-[11px]">
           <span id="elastic-slider-value-text" class="px-2 py-0.5 rounded-md bg-white/[0.08] text-brand-blue font-bold tracking-wider">750</span>
@@ -495,7 +495,7 @@
     </div>
 
     <div id="profile-music-widget-pill" class="rounded-2xl p-3 px-4 shadow-2xl flex items-center gap-3 transition-all">
-      <button type="button" id="btn-audio-play-pause" class="w-9 h-9 rounded-full bg-brand-blue/20 hover:bg-brand-blue/30 border border-brand-blue/40 text-brand-blue flex items-center justify-center transition-all flex-shrink-0 cursor-pointer shadow-lg shadow-brand-blue/20 p-0 m-0 leading-none" title="Воспроизвести / Пауза">
+      <button type="button" id="btn-audio-play-pause" class="w-9 h-9 rounded-full bg-brand-blue/20 hover:bg-brand-blue/30 border border-brand-blue/40 text-brand-blue flex items-center justify-center transition-all flex-shrink-0 cursor-pointer shadow-lg shadow-brand-blue/20 p-0 m-0 leading-none" title="Play / Pause">
         <svg id="audio-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="m-auto translate-x-[0.5px]">
           <polygon points="6 4 18 12 6 20"/>
         </svg>
@@ -513,9 +513,9 @@
             <span class="w-1 bg-brand-blue rounded-full eq-bar-3 eq-paused"></span>
             <span class="w-1 bg-brand-blue rounded-full eq-bar-4 eq-paused"></span>
           </div>
-          <span class="text-[10px] uppercase font-bold tracking-wider text-brand-blue">Музыка профиля</span>
+          <span class="text-[10px] uppercase font-bold tracking-wider text-brand-blue">Profile Music</span>
         </div>
-        <div class="text-xs font-semibold text-white truncate mt-0.5" id="audio-track-title">Трек профиля</div>
+        <div class="text-xs font-semibold text-white truncate mt-0.5" id="audio-track-title">Profile Track</div>
       </div>
 
       <button type="button" id="btn-audio-mute" class="p-2 rounded-lg text-secondary hover:text-white transition-colors cursor-pointer" title="Регулятор громкости">
@@ -658,7 +658,7 @@
 
         document.getElementById('profile-name').textContent = user.name || user.username;
         document.getElementById('profile-username').textContent = `@${user.username}`;
-        document.getElementById('meta-company').textContent = user.company || 'Независимый разработчик';
+        document.getElementById('meta-company').textContent = user.company || 'Independent Developer';
         document.getElementById('meta-friends-count').textContent = user.friends_count || 0;
 
         if (user.created_at) {
@@ -692,7 +692,7 @@
         // Bio
         const bioEl = document.getElementById('profile-bio');
         if (bioEl) {
-          bioEl.textContent = user.bio && user.bio.trim() ? user.bio : 'Разработчик пока не добавил описание профиля.';
+          bioEl.textContent = user.bio && user.bio.trim() ? user.bio : 'Developer has not added a bio yet.';
         }
 
         // Status
@@ -879,43 +879,43 @@
 
         if (status === 'self') {
           btn.classList.add('bg-white/[0.06]', 'hover:bg-white/10', 'border', 'border-white/10', 'text-white');
-          text.textContent = 'Редактировать профиль';
+          text.textContent = 'Edit Profile';
           btn.onclick = () => { window.location.href = 'dashboard.html#settings'; };
           return;
         }
 
         if (status === 'friends') {
           btn.classList.add('bg-accent-security/15', 'border', 'border-accent-security/30', 'text-accent-security', 'hover:bg-accent-crimson/15', 'hover:text-accent-crimson', 'hover:border-accent-crimson/30');
-          text.innerHTML = '<i class="bi bi-check-lg mr-1"></i> В друзьях';
-          btn.title = 'Нажмите, чтобы удалить из друзей';
+          text.innerHTML = '<i class="bi bi-check-lg mr-1"></i> Friends';
+          btn.title = 'Click to remove friend';
           btn.onclick = handleRemoveFriend;
           return;
         }
 
         if (status === 'pending_sent') {
           btn.classList.add('bg-white/10', 'border', 'border-white/20', 'text-white/80', 'hover:bg-accent-crimson/20', 'hover:text-accent-crimson');
-          text.textContent = 'Запрос отправлен';
-          btn.title = 'Нажмите, чтобы отменить заявку';
+          text.textContent = 'Request sent';
+          btn.title = 'Click to cancel request';
           btn.onclick = handleRemoveFriend;
           return;
         }
 
         if (status === 'pending_received') {
           btn.classList.add('bg-brand-blue', 'hover:bg-brand-hover', 'text-white', 'shadow-lg', 'shadow-brand-blue/25');
-          text.textContent = 'Принять заявку';
+          text.textContent = 'Accept request';
           btn.onclick = handleAcceptFriend;
           return;
         }
 
         // Default: 'none'
         btn.classList.add('btn-apple-glow');
-        text.textContent = 'Добавить в друзья';
+        text.textContent = 'Add Friend';
         btn.onclick = handleAddFriend;
       }
 
       async function handleAddFriend() {
         if (!token) {
-          showToast('Войдите в аккаунт, чтобы добавить разработчика в друзья', 'error');
+          showToast('Sign in to add this developer as a friend', 'error');
           setTimeout(() => {
             window.location.href = `index.html#login?return=${encodeURIComponent(window.location.href)}`;
           }, 1200);
@@ -924,7 +924,7 @@
 
         const btn = document.getElementById('btn-friend-action');
         const text = document.getElementById('friend-btn-text');
-        text.textContent = 'Отправка...';
+        text.textContent = 'Sending...';
         btn.disabled = true;
 
         try {
@@ -939,15 +939,15 @@
 
           const data = await res.json();
           if (res.ok) {
-            showToast(data.message || 'Запрос в друзья отправлен!', 'success');
+            showToast(data.message || 'Friend request sent!', 'success');
             targetProfile.friendship_status = data.status || 'pending_sent';
             updateFriendButton(targetProfile.friendship_status);
           } else {
-            showToast(data.error || 'Ошибка при отправке запроса', 'error');
+            showToast(data.error || 'Error sending request', 'error');
             updateFriendButton(targetProfile.friendship_status);
           }
         } catch (_) {
-          showToast('Сетевая ошибка', 'error');
+          showToast('Network error', 'error');
           updateFriendButton(targetProfile.friendship_status);
         } finally {
           btn.disabled = false;
@@ -958,7 +958,7 @@
         if (!token) return;
         const btn = document.getElementById('btn-friend-action');
         const text = document.getElementById('friend-btn-text');
-        text.textContent = 'Принятие...';
+        text.textContent = 'Accepting...';
         btn.disabled = true;
 
         try {
@@ -973,17 +973,17 @@
 
           const data = await res.json();
           if (res.ok) {
-            showToast('Запрос в друзья принят!', 'success');
+            showToast('Friend request accepted!', 'success');
             targetProfile.friendship_status = 'friends';
             targetProfile.friends_count = (targetProfile.friends_count || 0) + 1;
             document.getElementById('meta-friends-count').textContent = targetProfile.friends_count;
             updateFriendButton('friends');
           } else {
-            showToast(data.error || 'Ошибка', 'error');
+            showToast(data.error || 'Error', 'error');
             updateFriendButton(targetProfile.friendship_status);
           }
         } catch (_) {
-          showToast('Ошибка сети', 'error');
+          showToast('Network error', 'error');
           updateFriendButton(targetProfile.friendship_status);
         } finally {
           btn.disabled = false;
@@ -993,8 +993,8 @@
       async function handleRemoveFriend() {
         if (!token) return;
         const confirmMsg = targetProfile.friendship_status === 'friends'
-          ? `Удалить ${targetProfile.name} из списка друзей?`
-          : `Отменить отправленный запрос пользователю ${targetProfile.name}?`;
+          ? `Remove ${targetProfile.name} from friends?`
+          : `Cancel friend request to ${targetProfile.name}?`;
         
         if (!confirm(confirmMsg)) return;
 
@@ -1009,7 +1009,7 @@
           });
 
           if (res.ok) {
-            showToast('Статус дружбы обновлен', 'info');
+            showToast('Friendship status updated', 'info');
             targetProfile.friendship_status = 'none';
             if (targetProfile.friends_count > 0) {
               targetProfile.friends_count--;
@@ -1017,10 +1017,10 @@
             }
             updateFriendButton('none');
           } else {
-            showToast('Не удалось обновить статус', 'error');
+            showToast('Failed to update status', 'error');
           }
         } catch (_) {
-          showToast('Ошибка сети', 'error');
+          showToast('Network error', 'error');
         }
       }
 
@@ -1348,7 +1348,7 @@
         const musicWidget = document.getElementById('profile-music-widget');
         const inlineWidget = document.getElementById('profile-music-inline');
         const audioEl = document.getElementById('profile-audio');
-        const trackTitle = (user && user.music_title && user.music_title.trim()) ? user.music_title.trim() : 'Музыка профиля';
+        const trackTitle = (user && user.music_title && user.music_title.trim()) ? user.music_title.trim() : 'Profile Music';
 
         if (!user || !user.music_url || !audioEl) {
           if (musicWidget) musicWidget.classList.add('hidden');
@@ -1480,15 +1480,15 @@
             const url = window.location.href;
             try {
               await navigator.clipboard.writeText(url);
-              showToast('Ссылка на профиль скопирована в буфер обмена!', 'success');
+              showToast('Profile link copied to clipboard!', 'success');
               const textSpan = document.getElementById('copy-btn-text');
               if (textSpan) {
                 const old = textSpan.textContent;
-                textSpan.textContent = 'Скопировано!';
+                textSpan.textContent = 'Copied!';
                 setTimeout(() => { textSpan.textContent = old; }, 2000);
               }
             } catch (_) {
-              prompt('Скопируйте ссылку на профиль:', url);
+              prompt('Copy profile link:', url);
             }
           });
         });

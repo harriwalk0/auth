@@ -37,7 +37,7 @@ db.exec(`
     password_hash TEXT NOT NULL,
     salt TEXT NOT NULL,
     role TEXT DEFAULT 'developer',
-    plan TEXT DEFAULT 'Без подписки',
+    plan TEXT DEFAULT 'No Subscription',
     company TEXT,
     created_at TEXT NOT NULL,
     telegram_id TEXT,
@@ -1335,11 +1335,11 @@ const sqlOps = {
     return result;
   },
 
-  createUser({ name, username, password, company = '', plan = 'Без подписки', is_verified = 0 }) {
+  createUser({ name, username, password, company = '', plan = 'No Subscription', is_verified = 0 }) {
     const cleanUsername = (username || name).trim();
     const existing = db.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE').get(cleanUsername);
     if (existing) {
-      throw new Error('Пользователь с таким логином уже зарегистрирован');
+      throw new Error('User with this username already exists');
     }
     const { hash, salt } = hashPassword(password);
     const id = `usr-${crypto.randomBytes(4).toString('hex')}`;
@@ -1404,7 +1404,7 @@ const sqlOps = {
     const username = tgUser.username ? tgUser.username.toLowerCase() : `tg_${tgId}`;
     const isAdmin = Array.isArray(adminIds) && adminIds.map(String).includes(tgId);
     const role = isAdmin ? 'admin' : 'developer';
-    const plan = isAdmin ? 'Enterprise Studio' : 'Без подписки';
+    const plan = isAdmin ? 'Enterprise Studio' : 'No Subscription';
     const dummyPwd = crypto.randomBytes(16).toString('hex');
     const { hash, salt } = hashPassword(dummyPwd);
     const createdAt = new Date().toISOString();
@@ -1571,7 +1571,7 @@ const sqlOps = {
   },
 
   createTelegramBindingToken(userId, ttlMinutes = 5) {
-    if (!userId) throw new Error('userId обязателен');
+    if (!userId) throw new Error('userId is required');
     const id = `bind-${crypto.randomBytes(8).toString('hex')}`;
     const token = crypto.randomBytes(32).toString('hex');
     const codeNum = Math.floor(1000 + Math.random() * 9000);
@@ -1628,31 +1628,31 @@ const sqlOps = {
 
   useTelegramBindingToken(codeWord, tgUser) {
     if (!codeWord || !tgUser || !tgUser.id) {
-      throw new Error('Код привязки и данные Telegram обязательны');
+      throw new Error('Link code and Telegram data are required');
     }
     const tokenRow = this.getTelegramBindingTokenByCode(codeWord);
     if (!tokenRow) {
-      throw new Error('Код привязки не найден');
+      throw new Error('Link code not found');
     }
     if (tokenRow.status !== 'pending') {
       if (tokenRow.status === 'expired') {
-        throw new Error('Срок действия кода привязки истёк');
+        throw new Error('Link code expired');
       }
       if (tokenRow.status === 'used') {
-        throw new Error('Этот код привязки уже был использован');
+        throw new Error('Link code already used');
       }
-      throw new Error('Код привязки недействителен');
+      throw new Error('Link code invalid');
     }
 
     const tgId = String(tgUser.id);
     const existingOther = db.prepare('SELECT id, username FROM users WHERE telegram_id = ? AND id != ?').get(tgId, tokenRow.user_id);
     if (existingOther) {
-      throw new Error('Этот Telegram-аккаунт уже привязан к другому пользователю UnoAuth');
+      throw new Error('This Telegram account is already linked to another LarpAuth user');
     }
 
     const targetUser = db.prepare('SELECT * FROM users WHERE id = ?').get(tokenRow.user_id);
     if (!targetUser) {
-      throw new Error('Пользователь для привязки не найден');
+      throw new Error('User to link not found');
     }
 
     const now = new Date().toISOString();
@@ -1677,7 +1677,7 @@ const sqlOps = {
   },
 
   createLoginAttempt({ userId, ip, userAgent, browser, os, device, location, ttlMinutes = 3 }) {
-    if (!userId) throw new Error('userId обязателен');
+    if (!userId) throw new Error('userId is required');
     const id = `att-${crypto.randomBytes(12).toString('hex')}`;
     const code = String(crypto.randomInt(100000, 999999));
     const now = new Date();
@@ -1923,7 +1923,7 @@ const sqlOps = {
       const hours = Math.floor(uptimeSec / 3600);
       const mins = Math.floor((uptimeSec % 3600) / 60);
       const secs = uptimeSec % 60;
-      const uptimeFormatted = hours > 0 ? `${hours}ч ${mins}м` : `${mins}м ${secs}с`;
+      const uptimeFormatted = hours > 0 ? `${hours}h ${mins}m` : `${mins}m ${secs}s`;
 
       const mem = process.memoryUsage();
       const ramMb = Math.round(mem.rss / (1024 * 1024));
@@ -2218,13 +2218,13 @@ const sqlOps = {
     };
   },
 
-  createLicense({ key = null, appId, customerId = null, customerName = 'Новый клиент', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
+  createLicense({ key = null, appId, customerId = null, customerName = 'New Customer', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
     const targetAppId = appId || app_id;
-    const targetCustomerName = customerName || customer_name || 'Новый клиент';
+    const targetCustomerName = customerName || customer_name || 'New Customer';
     if (userId && userRole !== 'admin') {
       const app = this.getApplicationById(targetAppId, userId, userRole);
       if (!app) {
-        throw new Error('Приложение не найдено или у вас нет прав на выпуск лицензий для него');
+        throw new Error('Application not found or no permission to issue licenses for it');
       }
     }
 
@@ -2354,7 +2354,7 @@ const sqlOps = {
         targetId: lic.key,
         action: 'security.account_sharing_detected',
         actor: 'UnoShield Guard',
-        details: `Подозрение на шеринг ключа ${lic.key}: ${travelCheck.reason}`,
+        details: `Suspected key sharing on ${lic.key}: ${travelCheck.reason}`,
         ip: ipAddress
       });
 
@@ -2457,15 +2457,15 @@ const sqlOps = {
   },
 
   verifyLicense({ key, hwid, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false, osName = 'Windows' }) {
-    if (!key) throw new Error('Ключ лицензии обязателен');
+    if (!key) throw new Error('License key is required');
     if (!hwid || typeof hwid !== 'string' || !hwid.trim()) {
-      throw new Error('HWID отпечаток устройства обязателен для проверки лицензии');
+      throw new Error('Device HWID is required for license verification');
     }
 
     const cleanHwid = hwid.trim();
     const ban = this.checkBlacklist({ hwid: cleanHwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[UnoShield Blacklist] Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`);
+      throw new Error(`[LarpShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
@@ -2476,9 +2476,9 @@ const sqlOps = {
       WHERE l.key = ?
     `).get(key.trim());
 
-    if (!lic) throw new Error('Ключ не найден');
-    if (lic.status !== 'active') throw new Error(`Лицензия ${lic.status}`);
-    if (lic.expires_at && new Date(lic.expires_at) < new Date()) throw new Error('Лицензия просрочена');
+    if (!lic) throw new Error('Key not found');
+    if (lic.status !== 'active') throw new Error(`License ${lic.status}`);
+    if (lic.expires_at && new Date(lic.expires_at) < new Date()) throw new Error('License expired');
 
     // 1. HWID Integrity & Anti-Spoofer / Anti-VM check
     const hwidCheck = analyzeHwidIntegrity({
@@ -2490,11 +2490,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[UnoShield Anti-Spoof] Обнаружен фиктивный или спуфнутый HWID (${hwidCheck.flags.join(', ')}). Проверка отклонена.`);
+      throw new Error(`[LarpShield Anti-Spoof] Fake or spoofed HWID detected (${hwidCheck.flags.join(', ')}). Verification rejected.`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[UnoShield Anti-VM] Запуск на виртуальных машинах запрещен разработчиком (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[LarpShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -2518,7 +2518,7 @@ const sqlOps = {
         targetId: lic.key,
         action: 'security.account_sharing_detected',
         actor: 'UnoShield Guard',
-        details: `Подозрение на шеринг ключа ${lic.key}: ${travelCheck.reason}`,
+        details: `Suspected key sharing on ${lic.key}: ${travelCheck.reason}`,
         ip: ipAddress
       });
 
@@ -2530,7 +2530,7 @@ const sqlOps = {
 
     const now = new Date().toISOString();
     const dev = db.prepare('SELECT * FROM devices WHERE license_id = ? AND hwid_hash = ?').get(lic.id, cleanHwid);
-    if (!dev) throw new Error('Данное устройство не авторизовано для этого ключа. Требуется активация.');
+    if (!dev) throw new Error('This device is not authorized for this key. Activation required.');
 
     const isSpoofedVal = hwidCheck.isSpoofed ? 1 : 0;
     const isVmVal = (hwidCheck.isVm || isVm) ? 1 : 0;
@@ -2926,7 +2926,7 @@ const sqlOps = {
   updateOrderStatus(orderId, status, details = {}) {
     const now = new Date().toISOString();
     const order = this.getOrder(orderId);
-    if (!order) throw new Error(`Заказ ${orderId} не найден`);
+    if (!order) throw new Error(`Order ${orderId} not found`);
 
     const txId = details.plategaTransactionId !== undefined ? details.plategaTransactionId : order.platega_transaction_id;
     const url = details.plategaUrl !== undefined ? details.plategaUrl : order.platega_url;
@@ -2961,7 +2961,7 @@ const sqlOps = {
       order = this.getOrderByPlategaTx(transactionId);
     }
     if (!order) {
-      throw new Error(`Заказ не найден (orderId: ${orderId}, txId: ${transactionId})`);
+      throw new Error(`Order not found (orderId: ${orderId}, txId: ${transactionId})`);
     }
 
     const now = new Date().toISOString();
@@ -2971,7 +2971,7 @@ const sqlOps = {
     }
 
     if (amount !== null && amount !== undefined && order.amount && Number(amount) < Number(order.amount)) {
-      throw new Error(`Недостаточная сумма платежа: получено ${amount}, ожидалось ${order.amount}`);
+      throw new Error(`Insufficient payment amount: received ${amount}, expected ${order.amount}`);
     }
 
     const finalTxId = transactionId || order.platega_transaction_id;
@@ -2984,11 +2984,11 @@ const sqlOps = {
     // Map plan id/code to canonical title in users.plan
     const planRaw = (order.plan || '').toLowerCase();
     let canonicalPlan = 'Developer Pro';
-    if (planRaw.includes('starter') || planRaw.includes('стартер')) {
+    if (planRaw.includes('starter')) {
       canonicalPlan = 'Starter Core';
-    } else if (planRaw.includes('enterprise') || planRaw.includes('энтерпрайз') || planRaw.includes('studio')) {
+    } else if (planRaw.includes('enterprise') || planRaw.includes('studio')) {
       canonicalPlan = 'Enterprise Studio';
-    } else if (planRaw.includes('pro') || planRaw.includes('про')) {
+    } else if (planRaw.includes('pro')) {
       canonicalPlan = 'Developer Pro';
     } else if (order.plan && order.plan.length > 2) {
       canonicalPlan = order.plan;
@@ -3012,7 +3012,7 @@ const sqlOps = {
     const finalAmount = amount !== null && amount !== undefined ? Number(amount) : Number(order.amount);
     const finalCurrency = (currency || order.currency || 'RUB').toUpperCase();
     const finalMethod = paymentMethod || order.payment_method || 'platega';
-    const customerName = user ? (user.name || user.username) : (order.username || 'Покупатель');
+    const customerName = user ? (user.name || user.username) : (order.username || 'Buyer');
 
     try {
       db.prepare(`
@@ -3041,7 +3041,7 @@ const sqlOps = {
       action: 'payment.confirmed',
       targetType: 'order',
       targetId: order.id,
-      details: `Оплата заказа ${order.id} (${finalAmount} ${finalCurrency}) подтверждена. Тариф "${canonicalPlan}" активирован.`,
+      details: `Order ${order.id} (${finalAmount} ${finalCurrency}) paid. Plan "${canonicalPlan}" activated.`,
       ip,
       metadata: {
         order_id: order.id,
@@ -3162,7 +3162,7 @@ const sqlOps = {
   },
 
   createWebhook({ ownerId, appId = null, url, events = ['license.created'], ip = '127.0.0.1', userAgent = null }) {
-    if (!ownerId || !url) throw new Error('ownerId и url обязательны');
+    if (!ownerId || !url) throw new Error('ownerId and url are required');
     const id = `wh-${crypto.randomBytes(6).toString('hex')}`;
     const rawSecret = 'whsec_' + crypto.randomBytes(32).toString('hex');
     const hint = `whsec_...${rawSecret.slice(-4)}`;
@@ -3198,7 +3198,7 @@ const sqlOps = {
       action: 'webhook.created',
       targetType: 'webhook',
       targetId: id,
-      details: `Создан вебхук endpoint: ${url.trim()}`,
+      details: `Created webhook endpoint: ${url.trim()}`,
       ip,
       userAgent,
       metadata: { app_id: appId, events: eventList, url: url.trim(), secret_hint: hint }
@@ -3220,9 +3220,9 @@ const sqlOps = {
 
   updateWebhook(id, { url, events, enabled }, userId = null, role = null, ip = '127.0.0.1', userAgent = null) {
     const wh = db.prepare('SELECT * FROM webhooks WHERE id = ?').get(id);
-    if (!wh) throw new Error('Вебхук не найден');
+    if (!wh) throw new Error('Webhook not found');
     if (userId && role !== 'admin' && wh.owner_id !== userId) {
-      throw new Error('Доступ запрещен');
+      throw new Error('Access denied');
     }
 
     const newUrl = url !== undefined ? url.trim() : wh.url;
@@ -3244,7 +3244,7 @@ const sqlOps = {
       action: 'webhook.updated',
       targetType: 'webhook',
       targetId: id,
-      details: `Обновлен вебхук ${id} (активен: ${newEnabled === 1})`,
+      details: `Updated webhook ${id} (enabled: ${newEnabled === 1})`,
       ip,
       userAgent,
       metadata: { url: newUrl, enabled: newEnabled === 1, events: JSON.parse(newEvents) }
@@ -3255,9 +3255,9 @@ const sqlOps = {
 
   deleteWebhook(id, userId = null, role = null, ip = '127.0.0.1', userAgent = null) {
     const wh = db.prepare('SELECT * FROM webhooks WHERE id = ?').get(id);
-    if (!wh) throw new Error('Вебхук не найден');
+    if (!wh) throw new Error('Webhook not found');
     if (userId && role !== 'admin' && wh.owner_id !== userId) {
-      throw new Error('Доступ запрещен');
+      throw new Error('Access denied');
     }
 
     db.prepare('DELETE FROM webhook_deliveries WHERE webhook_id = ?').run(id);
@@ -3271,7 +3271,7 @@ const sqlOps = {
       action: 'webhook.deleted',
       targetType: 'webhook',
       targetId: id,
-      details: `Удален вебхук ${id} (${wh.url})`,
+      details: `Deleted webhook ${id} (${wh.url})`,
       ip,
       userAgent,
       metadata: { url: wh.url, app_id: wh.app_id }
@@ -3282,9 +3282,9 @@ const sqlOps = {
 
   rotateWebhookSecret(id, userId = null, role = null, ip = '127.0.0.1', userAgent = null) {
     const wh = db.prepare('SELECT * FROM webhooks WHERE id = ?').get(id);
-    if (!wh) throw new Error('Вебхук не найден');
+    if (!wh) throw new Error('Webhook not found');
     if (userId && role !== 'admin' && wh.owner_id !== userId) {
-      throw new Error('Доступ запрещен');
+      throw new Error('Access denied');
     }
 
     const rawSecret = 'whsec_' + crypto.randomBytes(32).toString('hex');
@@ -3319,7 +3319,7 @@ const sqlOps = {
       action: 'webhook.secret_rotated',
       targetType: 'webhook',
       targetId: id,
-      details: `Секретный ключ вебхука ${id} ротирован`,
+      details: `Webhook secret key ${id} rotated`,
       ip,
       userAgent,
       metadata: { secret_hint: hint }
@@ -3377,15 +3377,15 @@ const sqlOps = {
   },
 
   createRelease({ appId, version, checksum = '', fileSize = '0 MB', notes = '', status = 'draft', channel = 'stable', isMandatory = 0, downloadUrl = '', filePath = '', minOsVersion = '', userId = null, userRole = null }) {
-    if (!appId) throw new Error('Параметр app_id обязателен');
-    if (!version || !String(version).trim()) throw new Error('Параметр version обязателен');
+    if (!appId) throw new Error('Parameter app_id is required');
+    if (!version || !String(version).trim()) throw new Error('Parameter version is required');
 
     if (userId && userRole !== 'admin') {
       const app = db.prepare('SELECT id, name FROM applications WHERE (id = ? OR slug = ?) AND owner_id = ?').get(appId, appId, userId);
-      if (!app) throw new Error('Приложение не найдено или у вас нет прав на создание релиза');
+      if (!app) throw new Error('Application not found or no permission to create release');
     }
     const realApp = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Приложение не найдено');
+    if (!realApp) throw new Error('Application not found');
 
     const id = `rel_${crypto.randomBytes(6).toString('hex')}`;
     const now = new Date().toISOString();
@@ -3419,7 +3419,7 @@ const sqlOps = {
   updateRelease(releaseId, fields = {}, userId = null, userRole = null) {
     const existing = this.getReleaseById(releaseId, userId, userRole);
     if (!existing) {
-      throw new Error('Релиз не найден или у вас нет прав на его изменение');
+      throw new Error('Release not found or no permission to modify it');
     }
 
     const updates = [];
@@ -3469,7 +3469,7 @@ const sqlOps = {
   deleteRelease(releaseId, userId = null, userRole = null) {
     const existing = this.getReleaseById(releaseId, userId, userRole);
     if (!existing) {
-      throw new Error('Релиз не найден или у вас нет прав на его удаление');
+      throw new Error('Release not found or no permission to delete it');
     }
     const res = db.prepare('DELETE FROM releases WHERE id = ?').run(releaseId);
     return res.changes > 0;
@@ -3498,18 +3498,18 @@ const sqlOps = {
   publishRelease(releaseId, userId = null, userRole = null) {
     const existing = this.getReleaseById(releaseId, userId, userRole);
     if (!existing) {
-      throw new Error('Релиз не найден или у вас нет прав на его публикацию');
+      throw new Error('Release not found or no permission to publish it');
     }
     db.prepare("UPDATE releases SET status = 'published' WHERE id = ?").run(releaseId);
     return this.getReleaseById(releaseId);
   },
 
   saveProtectedScript({ appId, userId, title = '', rawCode = '', protectedCode, autoLogin = 1, virtualized = 1, antiTamper = 1 }) {
-    if (!appId) throw new Error('Параметр appId обязателен');
-    if (!protectedCode) throw new Error('Защищенный код не может быть пустым');
+    if (!appId) throw new Error('Parameter appId is required');
+    if (!protectedCode) throw new Error('Protected code cannot be empty');
 
     const realApp = db.prepare('SELECT id, name, slug FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Приложение не найдено');
+    if (!realApp) throw new Error('Application not found');
 
     const existing = db.prepare('SELECT id FROM protected_scripts WHERE app_id = ?').get(realApp.id);
     const now = new Date().toISOString();
@@ -3582,7 +3582,7 @@ const sqlOps = {
     `).get(scriptId, scriptId);
     if (!script) return false;
     if (script.user_id !== userId && script.owner_id !== userId) {
-      throw new Error('У вас нет прав на удаление этого скрипта');
+      throw new Error('You do not have permission to delete this script');
     }
     db.prepare('DELETE FROM protected_scripts WHERE id = ?').run(script.id);
     return true;
@@ -3613,11 +3613,11 @@ const sqlOps = {
   },
 
   saveShop(userId, data = {}) {
-    if (!userId) throw new Error('Пользователь не авторизован');
+    if (!userId) throw new Error('User is not authenticated');
     const existing = db.prepare('SELECT * FROM shops WHERE user_id = ?').get(userId);
     const now = new Date().toISOString();
 
-    const name = data.name !== undefined ? String(data.name).trim() : (existing ? existing.name : 'Мой Магазин');
+    const name = data.name !== undefined ? String(data.name).trim() : (existing ? existing.name : 'My Shop');
     const description = data.description !== undefined ? String(data.description).trim() : (existing ? existing.description : '');
     
     let appId = null;
@@ -3731,18 +3731,18 @@ const sqlOps = {
   },
 
   createEntitlement({ appId, featureKey, name, description = '', planLevel = 'All', userId = null, userRole = null }) {
-    if (!appId) throw new Error('app_id обязателен');
-    if (!featureKey || !String(featureKey).trim()) throw new Error('feature_key обязателен (например, aimbot, esp, radar)');
-    if (!name || !String(name).trim()) throw new Error('name обязателен');
+    if (!appId) throw new Error('app_id is required');
+    if (!featureKey || !String(featureKey).trim()) throw new Error('feature_key is required (e.g., aimbot, esp, radar)');
+    if (!name || !String(name).trim()) throw new Error('name is required');
 
     const cleanKey = String(featureKey).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
 
     if (userId && userRole !== 'admin') {
       const app = db.prepare('SELECT id FROM applications WHERE (id = ? OR slug = ?) AND owner_id = ?').get(appId, appId, userId);
-      if (!app) throw new Error('Приложение не найдено или у вас нет прав на добавление прав доступа');
+      if (!app) throw new Error('Application not found or no permission to add entitlements');
     }
     const realApp = db.prepare('SELECT id FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Приложение не найдено');
+    if (!realApp) throw new Error('Application not found');
 
     const id = `ent_${crypto.randomBytes(6).toString('hex')}`;
     const now = new Date().toISOString();
@@ -3768,7 +3768,7 @@ const sqlOps = {
         JOIN applications a ON e.app_id = a.id
         WHERE e.id = ? AND a.owner_id = ?
       `).get(entitlementId, userId);
-      if (!ent) throw new Error('Право доступа не найдено или нет прав');
+      if (!ent) throw new Error('Entitlement not found or permission denied');
     }
     db.prepare('DELETE FROM license_entitlements WHERE entitlement_id = ?').run(entitlementId);
     const res = db.prepare('DELETE FROM entitlements WHERE id = ?').run(entitlementId);
@@ -3804,17 +3804,17 @@ const sqlOps = {
   },
 
   createBulkLicenses({ appId, count = 10, plan = 'Developer Pro', durationDays = 30, maxDevices = 1, prefix = null, notes = '', entitlementIds = [], userId = null, userRole = null }) {
-    if (!appId) throw new Error('app_id обязателен');
+    if (!appId) throw new Error('app_id is required');
     const safeCount = Math.max(1, Math.min(500, parseInt(count, 10) || 10));
 
     if (userId && userRole !== 'admin') {
       const app = this.getApplicationById(appId, userId, userRole);
       if (!app) {
-        throw new Error('Приложение не найдено или у вас нет прав на выпуск лицензий для него');
+        throw new Error('Application not found or no permission to issue licenses for it');
       }
     }
     const realApp = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Приложение не найдено');
+    if (!realApp) throw new Error('Application not found');
 
     const p = (plan || '').toLowerCase();
     const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
@@ -3834,11 +3834,11 @@ const sqlOps = {
     const createdAt = new Date().toISOString();
     const duration = Math.max(1, parseInt(durationDays, 10) || 30);
     const expiresAt = new Date(Date.now() + duration * 24 * 60 * 60 * 1000).toISOString();
-    const cleanNotes = (notes || 'Пакетная генерация').trim();
+    const cleanNotes = (notes || 'Batch generation').trim();
 
     const insertLicense = db.prepare(`
       INSERT INTO licenses (id, key, app_id, customer_id, customer_name, plan, status, max_devices, duration_days, created_at, expires_at, notes)
-      VALUES (?, ?, ?, NULL, 'Пакетный ключ', ?, 'active', ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, NULL, 'Batch Key', ?, 'active', ?, ?, ?, ?, ?)
     `);
 
     const insertEntitlement = db.prepare(`
@@ -3941,7 +3941,7 @@ const sqlOps = {
   createApiKey({ name, scopes = ['licenses:read'], expiresInDays = null, rateLimit = 60, userId = null, userRole = 'developer', actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null }) {
     const targetUserId = userId || actorId;
     if (!targetUserId) {
-      throw new Error('Не указан идентификатор владельца API ключа');
+      throw new Error('API key owner ID not specified');
     }
 
     const VALID_SCOPES = [
@@ -3996,7 +3996,7 @@ const sqlOps = {
       action: 'api_key.created',
       targetType: 'api_key',
       targetId: id,
-      details: `Создан API ключ "${name || 'API Key'}" (${prefix}) [scopes: ${normalizedScopes.join(', ')}]`,
+      details: `Created API key "${name || 'API Key'}" (${prefix}) [scopes: ${normalizedScopes.join(', ')}]`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: targetUserId, name: name || 'API Key', prefix, scopes: normalizedScopes, rate_limit: validRateLimit, expires_at: expiresAt }
@@ -4026,7 +4026,7 @@ const sqlOps = {
 
     const key = db.prepare('SELECT * FROM api_keys WHERE key_hash = ?').get(keyHash);
     if (!key) {
-      return { error: 'Недействительный API ключ', code: 'INVALID_API_KEY' };
+      return { error: 'Invalid API key', code: 'INVALID_API_KEY' };
     }
 
     if (key.status === 'revoked') {
@@ -4037,11 +4037,11 @@ const sqlOps = {
         action: 'api_key.revoked_used',
         targetType: 'api_key',
         targetId: key.id,
-        details: `Попытка использования отозванного API ключа ${key.prefix}`,
+        details: `Attempted use of revoked API key ${key.prefix}`,
         ip: clientIp,
         metadata: { key_id: key.id, prefix: key.prefix }
       });
-      return { error: 'API ключ был отозван', code: 'API_KEY_REVOKED' };
+      return { error: 'API key has been revoked', code: 'API_KEY_REVOKED' };
     }
 
     if (key.expires_at && new Date(key.expires_at).getTime() <= Date.now()) {
@@ -4053,25 +4053,25 @@ const sqlOps = {
         action: 'api_key.expired_used',
         targetType: 'api_key',
         targetId: key.id,
-        details: `Попытка использования просроченного API ключа ${key.prefix}`,
+        details: `Attempted use of expired API key ${key.prefix}`,
         ip: clientIp,
         metadata: { key_id: key.id, prefix: key.prefix, expires_at: key.expires_at }
       });
-      return { error: 'Срок действия API ключа истек', code: 'API_KEY_EXPIRED' };
+      return { error: 'API key expired', code: 'API_KEY_EXPIRED' };
     }
 
     if (key.status !== 'active') {
-      return { error: 'API ключ неактивен', code: 'API_KEY_INACTIVE' };
+      return { error: 'API key is inactive', code: 'API_KEY_INACTIVE' };
     }
 
     const user = db.prepare('SELECT id, username, name, role, plan FROM users WHERE id = ?').get(key.user_id);
     if (!user) {
-      return { error: 'Аккаунт владельца API ключа не найден или недоступен', code: 'ACCOUNT_UNAVAILABLE' };
+      return { error: 'API key owner account not found or unavailable', code: 'ACCOUNT_UNAVAILABLE' };
     }
 
     const ban = this.checkBlacklist({ ip: clientIp, username: user.username, user: user.id });
     if (ban) {
-      return { error: `Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`, code: 'ACCOUNT_BANNED' };
+      return { error: `Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`, code: 'ACCOUNT_BANNED' };
     }
 
     const now = new Date().toISOString();
@@ -4105,10 +4105,10 @@ const sqlOps = {
 
   revokeApiKey(id, userId = null, userRole = null, actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null) {
     const key = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(id);
-    if (!key) throw new Error('API ключ не найден');
+    if (!key) throw new Error('API key not found');
 
     if (userId && userRole !== 'admin' && key.user_id !== userId) {
-      throw new Error('У вас нет прав на отзыв этого API ключа');
+      throw new Error('You do not have permission to revoke this API key');
     }
 
     const now = new Date().toISOString();
@@ -4121,7 +4121,7 @@ const sqlOps = {
       action: 'api_key.revoked',
       targetType: 'api_key',
       targetId: id,
-      details: `API ключ "${key.name}" (${key.prefix}) отозван`,
+      details: `API key "${key.name}" (${key.prefix}) revoked`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: key.user_id, name: key.name, prefix: key.prefix }
@@ -4132,14 +4132,14 @@ const sqlOps = {
 
   rotateApiKey(id, expiresInDays = null, userId = null, userRole = null, actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null) {
     const key = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(id);
-    if (!key) throw new Error('API ключ не найден');
+    if (!key) throw new Error('API key not found');
 
     if (userId && userRole !== 'admin' && key.user_id !== userId) {
-      throw new Error('У вас нет прав на ротацию этого API ключа');
+      throw new Error('You do not have permission to rotate this API key');
     }
 
     if (key.status === 'revoked') {
-      throw new Error('Нельзя ротировать отозванный API ключ');
+      throw new Error('Cannot rotate a revoked API key');
     }
 
     const newRawKey = 'uno_live_' + crypto.randomBytes(24).toString('hex');
@@ -4163,7 +4163,7 @@ const sqlOps = {
       action: 'api_key.secret_rotated',
       targetType: 'api_key',
       targetId: id,
-      details: `API ключ "${key.name}" ротирован (новый префикс: ${newPrefix})`,
+      details: `API key "${key.name}" rotated (new prefix: ${newPrefix})`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: key.user_id, name: key.name, new_prefix: newPrefix, expires_at: newExpiresAt }
@@ -4185,10 +4185,10 @@ const sqlOps = {
 
   deleteApiKey(id, userId = null, userRole = null, actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null) {
     const key = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(id);
-    if (!key) throw new Error('API ключ не найден');
+    if (!key) throw new Error('API key not found');
 
     if (userId && userRole !== 'admin' && key.user_id !== userId) {
-      throw new Error('У вас нет прав на удаление этого API ключа');
+      throw new Error('You do not have permission to delete this API key');
     }
 
     db.prepare('DELETE FROM api_keys WHERE id = ?').run(id);
@@ -4200,7 +4200,7 @@ const sqlOps = {
       action: 'api_key.deleted',
       targetType: 'api_key',
       targetId: id,
-      details: `API ключ "${key.name}" (${key.prefix}) удален`,
+      details: `API key "${key.name}" (${key.prefix}) deleted`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: key.user_id, name: key.name, prefix: key.prefix }
@@ -4211,10 +4211,10 @@ const sqlOps = {
 
   updateUserPassword(userId, newPassword, actorId = null, actorName = null, actorRole = null, ip = '127.0.0.1', userAgent = null) {
     if (!newPassword || newPassword.length < 6) {
-      throw new Error('Пароль должен содержать минимум 6 символов');
+      throw new Error('Password must be at least 6 characters');
     }
     const user = this.getUserById(userId);
-    if (!user) throw new Error('Пользователь не найден');
+    if (!user) throw new Error('User not found');
 
     const { hash, salt } = hashPassword(newPassword);
     db.prepare('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?').run(hash, salt, userId);
@@ -4230,7 +4230,7 @@ const sqlOps = {
       action: 'auth.password.changed',
       targetType: 'user',
       targetId: userId,
-      details: `Изменен пароль для пользователя ${user.username}`,
+      details: `Changed password for user ${user.username}`,
       ip,
       userAgent,
       metadata: { username: user.username, target_user_id: userId }
@@ -4241,7 +4241,7 @@ const sqlOps = {
 
   toggleUserMfa(userId, enabled, actorId = null, actorName = null, actorRole = null, ip = '127.0.0.1', userAgent = null) {
     const user = this.getUserById(userId);
-    if (!user) throw new Error('Пользователь не найден');
+    if (!user) throw new Error('User not found');
 
     const isEnabled = Boolean(enabled);
     const userCols = db.prepare("PRAGMA table_info(users)").all().map(c => c.name);
@@ -4261,7 +4261,7 @@ const sqlOps = {
       action: isEnabled ? 'auth.mfa.enabled' : 'auth.mfa.disabled',
       targetType: 'user',
       targetId: userId,
-      details: `Двухфакторная аутентификация (MFA) ${isEnabled ? 'включена' : 'отключена'} для ${user.username}`,
+      details: `Two-factor authentication (MFA) ${isEnabled ? 'enabled' : 'disabled'} for ${user.username}`,
       ip,
       userAgent,
       metadata: { username: user.username, mfa_enabled: isEnabled }
@@ -4374,7 +4374,7 @@ const sqlOps = {
 
   updateUserByAdmin(id, { name, role, plan, company, is_verified }) {
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    if (!user) throw new Error('Пользователь не найден');
+    if (!user) throw new Error('User not found');
     const newName = name !== undefined && name.trim() ? name.trim() : user.name;
     const newRole = role !== undefined ? role : user.role;
     const newPlan = plan !== undefined ? plan : user.plan;
@@ -4395,7 +4395,7 @@ const sqlOps = {
 
   setUserVerified(id, isVerified) {
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    if (!user) throw new Error('Пользователь не найден');
+    if (!user) throw new Error('User not found');
     const val = (isVerified === 1 || isVerified === true || isVerified === '1' || isVerified === 'true') ? 1 : 0;
     db.prepare('UPDATE users SET is_verified = ? WHERE id = ?').run(val, id);
     const updated = db.prepare('SELECT id, name, username, role, plan, company, created_at, telegram_id, telegram_username, is_verified FROM users WHERE id = ?').get(id);
@@ -4407,10 +4407,10 @@ const sqlOps = {
 
   deleteUser(id) {
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    if (!user) throw new Error('Пользователь не найден');
+    if (!user) throw new Error('User not found');
     const adminCount = db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'admin'").get().c;
     if (user.role === 'admin' && adminCount <= 1) {
-      throw new Error('Нельзя удалить единственного администратора системы');
+      throw new Error('Cannot delete the only system administrator');
     }
     db.prepare('DELETE FROM api_keys WHERE user_id = ?').run(id);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
@@ -4565,11 +4565,11 @@ const sqlOps = {
     return db.prepare('SELECT * FROM blacklist ORDER BY banned_at DESC').all();
   },
 
-  addBan({ type, value, reason = 'Нарушение лицензионного соглашения', bannedBy = 'Admin' }) {
-    if (!type || !value) throw new Error('Тип бана и значение (HWID/IP/Username) обязательны');
+  addBan({ type, value, reason = 'License agreement violation', bannedBy = 'Admin' }) {
+    if (!type || !value) throw new Error('Ban type and value (HWID/IP/Username) are required');
     const safeType = type.toLowerCase().trim();
     if (!['hwid', 'ip', 'user'].includes(safeType)) {
-      throw new Error('Недопустимый тип бана. Доступны: hwid, ip, user');
+      throw new Error('Invalid ban type. Allowed: hwid, ip, user');
     }
     const safeVal = value.trim();
     const id = `ban-${crypto.randomBytes(4).toString('hex')}`;
@@ -4596,7 +4596,7 @@ const sqlOps = {
       targetId: id,
       action: 'blacklist.banned',
       actor: bannedBy,
-      details: `Внесен в черный список [${safeType.toUpperCase()}]: ${safeVal}. Причина: ${reason.trim()}`
+      details: `Blacklisted [${safeType.toUpperCase()}]: ${safeVal}. Reason: ${reason.trim()}`
     });
 
     return db.prepare('SELECT * FROM blacklist WHERE id = ?').get(id);
@@ -4604,7 +4604,7 @@ const sqlOps = {
 
   removeBan(id) {
     const ban = db.prepare('SELECT * FROM blacklist WHERE id = ?').get(id);
-    if (!ban) throw new Error('Запись в черном списке не найдена');
+    if (!ban) throw new Error('Blacklist entry not found');
 
     db.prepare('DELETE FROM blacklist WHERE id = ?').run(id);
 
@@ -4617,18 +4617,18 @@ const sqlOps = {
       targetId: id,
       action: 'blacklist.unbanned',
       actor: 'Admin',
-      details: `Удален из черного списка [${ban.type.toUpperCase()}]: ${ban.value}`
+      details: `Removed from blacklist [${ban.type.toUpperCase()}]: ${ban.value}`
     });
 
     return { success: true, removed: ban };
   },
 
   assignAppReseller({ appId, username, assignedBy = 'Admin', notes = '', userId = null, role = null }) {
-    if (!appId || !username) throw new Error('ID приложения и логин пользователя обязательны');
+    if (!appId || !username) throw new Error('Application ID and username are required');
     const cleanUsername = username.trim().toLowerCase();
 
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или у вас нет прав на назначение реселлеров');
+    if (!app) throw new Error('Application not found or no permission to assign resellers');
 
     let user = db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE').get(cleanUsername);
     if (!user) {
@@ -4663,7 +4663,7 @@ const sqlOps = {
       targetId: user.id,
       action: 'reseller.assigned',
       actor: assignedBy,
-      details: `Пользователь ${user.username} назначен реселлером для приложения "${app.name}"`
+      details: `User ${user.username} assigned as reseller for "${app.name}"`
     });
 
     return {
@@ -4686,11 +4686,11 @@ const sqlOps = {
   removeAppReseller({ appId, userId, actorUserId = null, actorRole = null }) {
     if (actorUserId && actorRole !== 'admin') {
       const app = this.getApplicationById(appId, actorUserId, actorRole);
-      if (!app) throw new Error('Приложение не найдено или у вас нет прав на управление реселлерами');
+      if (!app) throw new Error('Application not found or no permission to manage resellers');
     }
 
     const rec = db.prepare('SELECT * FROM app_resellers WHERE app_id = ? AND user_id = ?').get(appId, userId);
-    if (!rec) throw new Error('Привязка реселлера не найдена');
+    if (!rec) throw new Error('Reseller link not found');
 
     db.prepare('DELETE FROM app_resellers WHERE app_id = ? AND user_id = ?').run(appId, userId);
 
@@ -4699,7 +4699,7 @@ const sqlOps = {
       targetId: userId,
       action: 'reseller.removed',
       actor: 'Owner',
-      details: `Пользователь ${userId} исключен из реселлеров приложения ${appId}`
+      details: `User ${userId} removed from resellers of ${appId}`
     });
 
     return { success: true };
@@ -5066,7 +5066,7 @@ const sqlOps = {
 
     const existing = db.prepare('SELECT id FROM payment_methods WHERE key = ?').get(cleanKey);
     if (existing) {
-      throw new Error(`Способ оплаты с идентификатором "${cleanKey}" уже существует`);
+      throw new Error(`Payment method "${cleanKey}" already exists`);
     }
 
     const id = 'pm_' + crypto.randomBytes(6).toString('hex');
@@ -5114,7 +5114,7 @@ const sqlOps = {
     this.ensureDefaultPaymentMethods();
     const current = this.getPaymentMethodById(id);
     if (!current) {
-      throw new Error('Способ оплаты не найден');
+      throw new Error('Payment method not found');
     }
 
     const now = new Date().toISOString();
@@ -5144,7 +5144,7 @@ const sqlOps = {
     this.ensureDefaultPaymentMethods();
     const current = this.getPaymentMethodById(id);
     if (!current) {
-      throw new Error('Способ оплаты не найден');
+      throw new Error('Payment method not found');
     }
     const newStatus = current.is_active === 1 ? 0 : 1;
     const now = new Date().toISOString();
@@ -5160,7 +5160,7 @@ const sqlOps = {
   deletePaymentMethod(id) {
     const current = this.getPaymentMethodById(id);
     if (!current) {
-      throw new Error('Способ оплаты не найден');
+      throw new Error('Payment method not found');
     }
     db.prepare('DELETE FROM payment_methods WHERE id = ?').run(current.id);
     return { success: true, id: current.id, key: current.key, title: current.title };
@@ -5187,9 +5187,9 @@ const sqlOps = {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
       `);
 
-      insert.run('starter', 'Starter Core', 'Базовая защита от взлома и пиратства', 'Для инди-разработчиков', '', 790, 2130, 4990, 990, 790, 1, now);
-      insert.run('pro', 'Developer Pro', 'Полный арсенал защиты и неограниченный масштаб', 'Для коммерческого софта', 'Рекомендуемый выбор', 1990, 4990, 11990, 2490, 1990, 2, now);
-      insert.run('enterprise', 'Enterprise Studio', 'Выделенная инфраструктура и кастомные протекторы', 'Корпорациям и Студиям', '', 6390, 16990, 39990, 7990, 6390, 3, now);
+      insert.run('starter', 'Starter Core', 'Basic anti-crack & anti-piracy protection', 'For indie developers', '', 790, 2130, 4990, 990, 790, 1, now);
+      insert.run('pro', 'Developer Pro', 'Full protection suite and unlimited scale', 'For commercial software', 'Recommended', 1990, 4990, 11990, 2490, 1990, 2, now);
+      insert.run('enterprise', 'Enterprise Studio', 'Dedicated infrastructure and custom protectors', 'For Studios & Enterprise', '', 6390, 16990, 39990, 7990, 6390, 3, now);
 
       db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('pricing_seeded', '1')").run();
       console.log('[SQLite] Seeded 3 default pricing plans.');
@@ -5200,7 +5200,7 @@ const sqlOps = {
       const now = new Date().toISOString();
       db.prepare(`
         INSERT OR REPLACE INTO promotions (id, is_active, title, discount_percent, banner_enabled, banner_text, badge_text, expires_at, updated_at)
-        VALUES ('global_sale', 0, 'Сезонная распродажа UnoAuth', 20, 0, 'Специальное предложение: скидка -20% на все лицензии!', 'SALE -20%', NULL, ?)
+        VALUES ('global_sale', 0, 'LarpAuth Seasonal Sale', 20, 0, 'Special offer: 20% off all licenses!', 'SALE -20%', NULL, ?)
       `).run(now);
       console.log('[SQLite] Seeded default promotion settings.');
     }
@@ -5212,10 +5212,10 @@ const sqlOps = {
         INSERT OR IGNORE INTO promocodes (id, code, discount_type, discount_value, max_uses, used_count, min_order_amount, is_active, created_at, description)
         VALUES (?, ?, ?, ?, ?, 0, 0, 1, ?, ?)
       `);
-      insCode.run('promo_uno2026', 'UNO2026', 'percent', 15, 0, now, 'Официальный промокод сообщества (-15%)');
-      insCode.run('promo_dev15', 'DEV15', 'percent', 15, 100, now, 'Скидка 15% для разработчиков');
-      insCode.run('promo_start', 'START', 'percent', 20, 50, now, 'Приветственная скидка 20%');
-      insCode.run('promo_promo', 'PROMO', 'percent', 10, 0, now, 'Базовая скидка 10%');
+      insCode.run('promo_uno2026', 'UNO2026', 'percent', 15, 0, now, 'Official community promo code (-15%)');
+      insCode.run('promo_dev15', 'DEV15', 'percent', 15, 100, now, '15% developer discount');
+      insCode.run('promo_start', 'START', 'percent', 20, 50, now, '20% welcome discount');
+      insCode.run('promo_promo', 'PROMO', 'percent', 10, 0, now, '10% base discount');
       console.log('[SQLite] Seeded default promocodes.');
     }
   },
@@ -5233,7 +5233,7 @@ const sqlOps = {
   updatePricingPlan(id, data) {
     this.ensureDefaultPricing();
     const current = this.getPricingPlanById(id);
-    if (!current) throw new Error('Тариф не найден: ' + id);
+    if (!current) throw new Error('Plan not found: ' + id);
 
     const name = data.name !== undefined ? String(data.name).trim() : current.name;
     const tagline = data.tagline !== undefined ? String(data.tagline).trim() : current.tagline;
@@ -5311,12 +5311,12 @@ const sqlOps = {
 
   createPromocode(data) {
     if (!data.code || !data.code.trim()) {
-      throw new Error('Код промокода обязателен');
+      throw new Error('Promo code is required');
     }
     const cleanCode = data.code.trim().toUpperCase();
     const existing = this.getPromocodeByCode(cleanCode);
     if (existing) {
-      throw new Error('Промокод с таким кодом уже существует');
+      throw new Error('Promo code already exists');
     }
 
     const id = 'promo_' + crypto.randomBytes(6).toString('hex');
@@ -5340,14 +5340,14 @@ const sqlOps = {
 
   updatePromocode(id, data) {
     const current = this.getPromocodeById(id);
-    if (!current) throw new Error('Промокод не найден');
+    if (!current) throw new Error('Promo code not found');
 
     let cleanCode = current.code;
     if (data.code && data.code.trim().toUpperCase() !== current.code) {
       cleanCode = data.code.trim().toUpperCase();
       const existing = this.getPromocodeByCode(cleanCode);
       if (existing && existing.id !== id) {
-        throw new Error('Промокод с таким кодом уже существует');
+        throw new Error('Promo code already exists');
       }
     }
 
@@ -5371,7 +5371,7 @@ const sqlOps = {
 
   togglePromocode(id) {
     const current = this.getPromocodeById(id);
-    if (!current) throw new Error('Промокод не найден');
+    if (!current) throw new Error('Promo code not found');
     const newStatus = current.is_active === 1 ? 0 : 1;
     db.prepare('UPDATE promocodes SET is_active = ? WHERE id = ?').run(newStatus, id);
     return this.getPromocodeById(id);
@@ -5379,7 +5379,7 @@ const sqlOps = {
 
   deletePromocode(id) {
     const current = this.getPromocodeById(id);
-    if (!current) throw new Error('Промокод не найден');
+    if (!current) throw new Error('Promo code not found');
     db.prepare('DELETE FROM promocodes WHERE id = ?').run(id);
     return { success: true, id, code: current.code };
   },
@@ -5387,28 +5387,28 @@ const sqlOps = {
   validatePromocode(code, basePrice = 0) {
     this.ensureDefaultPricing();
     if (!code || !code.trim()) {
-      return { valid: false, message: 'Введите промокод' };
+      return { valid: false, message: 'Enter a promo code' };
     }
     const cleanCode = code.trim().toUpperCase();
     const promo = this.getPromocodeByCode(cleanCode);
 
     if (!promo) {
-      return { valid: false, message: 'Промокод не существует' };
+      return { valid: false, message: 'Promo code does not exist' };
     }
     if (promo.is_active !== 1) {
-      return { valid: false, message: 'Промокод деактивирован' };
+      return { valid: false, message: 'Promo code is disabled' };
     }
     if (promo.expires_at) {
       const exp = new Date(promo.expires_at);
       if (exp < new Date()) {
-        return { valid: false, message: 'Срок действия промокода истек' };
+        return { valid: false, message: 'Promo code expired' };
       }
     }
     if (promo.max_uses > 0 && promo.used_count >= promo.max_uses) {
-      return { valid: false, message: 'Лимит использований промокода исчерпан' };
+      return { valid: false, message: 'Promo code usage limit reached' };
     }
     if (promo.min_order_amount > 0 && basePrice < promo.min_order_amount) {
-      return { valid: false, message: `Минимальная сумма заказа для этого промокода: ${promo.min_order_amount} ₽` };
+      return { valid: false, message: `Minimum order amount for this promo code: ${promo.min_order_amount} RUB` };
     }
 
     let discountAmount = 0;
@@ -5432,7 +5432,7 @@ const sqlOps = {
       discount_percent: discountPercent,
       discount_amount: discountAmount,
       final_amount: finalAmount,
-      message: `Промокод ${promo.code} применен! Скидка ${promo.discount_type === 'percent' ? promo.discount_value + '%' : promo.discount_value + ' ₽'} учтена.`
+      message: `Promo code ${promo.code} applied! Discount ${promo.discount_type === 'percent' ? promo.discount_value + '%' : promo.discount_value + ' RUB'} учтена.`
     };
   },
 
@@ -5719,9 +5719,9 @@ const sqlOps = {
   },
 
   addImportantPerson({ name, role, short_description, avatar_url = '', telegram_url = '', profile_url = '', order_num = 0 }) {
-    if (!name || !name.trim()) throw new Error('Имя или псевдоним обязательно');
-    if (!role || !role.trim()) throw new Error('Роль или должность обязательна');
-    if (!short_description || !short_description.trim()) throw new Error('Краткое описание обязательно');
+    if (!name || !name.trim()) throw new Error('Name or alias is required');
+    if (!role || !role.trim()) throw new Error('Role or title is required');
+    if (!short_description || !short_description.trim()) throw new Error('Short description is required');
 
     const id = 'vip_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
     const now = new Date().toISOString();
@@ -5746,9 +5746,9 @@ const sqlOps = {
   },
 
   updateImportantPerson(id, { name, role, short_description, avatar_url, telegram_url, profile_url, order_num } = {}) {
-    if (!id) throw new Error('ID обязателен');
+    if (!id) throw new Error('ID is required');
     const existing = this.getImportantPersonById(id);
-    if (!existing) throw new Error('Человек не найден');
+    if (!existing) throw new Error('Entry not found');
 
     const newName = name !== undefined ? String(name).trim() : existing.name;
     const newRole = role !== undefined ? String(role).trim() : existing.role;
@@ -5758,9 +5758,9 @@ const sqlOps = {
     const newProfile = profile_url !== undefined ? String(profile_url).trim() : (existing.profile_url || '');
     const newOrder = order_num !== undefined ? (parseInt(order_num, 10) || 0) : (existing.order_num || 0);
 
-    if (!newName) throw new Error('Имя или псевдоним обязательно');
-    if (!newRole) throw new Error('Роль или должность обязательна');
-    if (!newDesc) throw new Error('Краткое описание обязательно');
+    if (!newName) throw new Error('Name or alias is required');
+    if (!newRole) throw new Error('Role or title is required');
+    if (!newDesc) throw new Error('Short description is required');
 
     db.prepare(`
       UPDATE important_people
@@ -5781,7 +5781,7 @@ const sqlOps = {
   },
 
   deleteImportantPerson(id) {
-    if (!id) throw new Error('ID обязателен');
+    if (!id) throw new Error('ID is required');
     const existing = this.getImportantPersonById(id);
     if (!existing) return false;
     db.prepare('DELETE FROM important_people WHERE id = ?').run(id);
@@ -6010,7 +6010,7 @@ const sqlOps = {
       name: user.name,
       username: user.username,
       role: user.role,
-      plan: user.plan || 'Без подписки',
+      plan: user.plan || 'No Subscription',
       company: user.company || null,
       created_at: user.created_at,
       avatar_url: user.avatar_url || null,
@@ -6030,16 +6030,16 @@ const sqlOps = {
   },
 
   sendFriendRequest(userId, targetUsernameOrId) {
-    if (!userId || !targetUsernameOrId) throw new Error('Параметры не указаны');
+    if (!userId || !targetUsernameOrId) throw new Error('Parameters not specified');
     const cleanTarget = String(targetUsernameOrId).trim().replace(/^@/, '');
     const target = db.prepare('SELECT id, name, username, role, plan, avatar_url FROM users WHERE id = ? OR username = ? COLLATE NOCASE').get(cleanTarget, cleanTarget);
     if (!target) {
-      const err = new Error('Пользователь не найден');
+      const err = new Error('User not found');
       err.code = 'USER_NOT_FOUND';
       throw err;
     }
     if (target.id === userId) {
-      const err = new Error('Нельзя добавить в друзья самого себя');
+      const err = new Error('You cannot add yourself as a friend');
       err.code = 'SELF_FRIEND_REQUEST';
       throw err;
     }
@@ -6055,13 +6055,13 @@ const sqlOps = {
 
     if (existing) {
       if (existing.status === 'accepted') {
-        const err = new Error('Пользователь уже находится в вашем списке друзей');
+        const err = new Error('User is already in your friends list');
         err.code = 'ALREADY_FRIENDS';
         throw err;
       }
       if (existing.status === 'pending') {
         if (existing.user_id === userId) {
-          const err = new Error('Запрос в друзья уже отправлен и ожидает подтверждения');
+          const err = new Error('Friend request already sent and pending');
           err.code = 'ALREADY_SENT';
           throw err;
         } else {
@@ -6071,7 +6071,7 @@ const sqlOps = {
       }
       db.prepare("UPDATE friends SET user_id = ?, friend_id = ?, status = 'pending', updated_at = ? WHERE id = ?")
         .run(userId, target.id, now, existing.id);
-      return { success: true, message: 'Запрос в друзья отправлен', status: 'pending_sent', friend: target };
+      return { success: true, message: 'Friend request sent', status: 'pending_sent', friend: target };
     }
 
     const id = 'fr_' + crypto.randomBytes(8).toString('hex');
@@ -6080,11 +6080,11 @@ const sqlOps = {
       VALUES (?, ?, ?, 'pending', ?, ?)
     `).run(id, userId, target.id, now, now);
 
-    return { success: true, message: 'Запрос в друзья отправлен', status: 'pending_sent', friend: target };
+    return { success: true, message: 'Friend request sent', status: 'pending_sent', friend: target };
   },
 
   acceptFriendRequest(userId, requesterIdOrRequestId) {
-    if (!userId || !requesterIdOrRequestId) throw new Error('Параметры не указаны');
+    if (!userId || !requesterIdOrRequestId) throw new Error('Parameters not specified');
     const now = new Date().toISOString();
     const req = db.prepare(`
       SELECT id, user_id, friend_id, status
@@ -6093,34 +6093,34 @@ const sqlOps = {
     `).get(userId, requesterIdOrRequestId, requesterIdOrRequestId);
 
     if (!req) {
-      const err = new Error('Запрос в друзья не найден или уже обработан');
+      const err = new Error('Friend request not found or already processed');
       err.code = 'REQUEST_NOT_FOUND';
       throw err;
     }
 
     db.prepare("UPDATE friends SET status = 'accepted', updated_at = ? WHERE id = ?").run(now, req.id);
-    return { success: true, message: 'Запрос принят', status: 'friends' };
+    return { success: true, message: 'Request accepted', status: 'friends' };
   },
 
   rejectFriendRequest(userId, requesterIdOrRequestId) {
-    if (!userId || !requesterIdOrRequestId) throw new Error('Параметры не указаны');
+    if (!userId || !requesterIdOrRequestId) throw new Error('Parameters not specified');
     const req = db.prepare(`
       SELECT id FROM friends
       WHERE friend_id = ? AND (id = ? OR user_id = ?) AND status = 'pending'
     `).get(userId, requesterIdOrRequestId, requesterIdOrRequestId);
 
     if (!req) {
-      const err = new Error('Запрос в друзья не найден');
+      const err = new Error('Friend request not found');
       err.code = 'REQUEST_NOT_FOUND';
       throw err;
     }
 
     db.prepare("DELETE FROM friends WHERE id = ?").run(req.id);
-    return { success: true, message: 'Запрос отклонён', status: 'none' };
+    return { success: true, message: 'Request declined', status: 'none' };
   },
 
   removeFriend(userId, targetUserId) {
-    if (!userId || !targetUserId) throw new Error('Параметры не указаны');
+    if (!userId || !targetUserId) throw new Error('Parameters not specified');
     const cleanTarget = String(targetUserId).trim().replace(/^@/, '');
     const target = db.prepare('SELECT id FROM users WHERE id = ? OR username = ? COLLATE NOCASE').get(cleanTarget, cleanTarget);
     const targetId = target ? target.id : targetUserId;
@@ -6360,26 +6360,26 @@ const sqlOps = {
 
   kickAppSession(appId, deviceId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено');
+    if (!app) throw new Error('Application not found');
 
     const dev = db.prepare('SELECT * FROM devices WHERE id = ? AND app_id = ?').get(deviceId, app.id);
-    if (!dev) throw new Error('Сессия не найдена');
+    if (!dev) throw new Error('Session not found');
 
     db.prepare("UPDATE devices SET status = 'revoked', last_seen_at = NULL WHERE id = ?").run(dev.id);
     return { success: true };
   },
 
   verifyAppHandshake(appSlug, clientNonce = '') {
-    if (!appSlug) throw new Error('Слаг приложения обязателен');
+    if (!appSlug) throw new Error('Application slug is required');
     const app = db.prepare('SELECT * FROM applications WHERE slug = ? OR id = ?').get(appSlug, appSlug);
-    if (!app) throw new Error('Приложение не найдено');
+    if (!app) throw new Error('Application not found');
 
     if (app.killswitch_active === 1 || app.service_status === 'frozen') {
-      throw new Error('[UnoShield Killswitch] Запуск приложения заблокирован разработчиком в экстренном режиме');
+      throw new Error('[LarpShield Killswitch] Application launch blocked by developer in emergency mode');
     }
 
     if (app.service_status === 'updating' || app.service_status === 'maintenance') {
-      throw new Error(`[UnoShield Update] Приложение находится на техническом обслуживании. ${app.motd ? 'Сообщение: ' + app.motd : ''}`);
+      throw new Error(`[LarpShield Update] Application is under maintenance. ${app.motd ? 'Message: ' + app.motd : ''}`);
     }
 
     const serverNonce = crypto.randomBytes(16).toString('hex');
@@ -6403,16 +6403,16 @@ const sqlOps = {
   },
 
   handleAppHeartbeat(appSlugOrId, { token, hwid, memoryChecksum, isDebuggerPresent, isVm, osName = 'Windows', ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '' } = {}) {
-    if (!hwid) throw new Error('HWID обязателен');
+    if (!hwid) throw new Error('HWID is required');
     const app = db.prepare('SELECT * FROM applications WHERE slug = ? OR id = ?').get(appSlugOrId, appSlugOrId);
-    if (!app) throw new Error('Приложение не найдено');
+    if (!app) throw new Error('Application not found');
 
     if (app.killswitch_active === 1 || app.service_status === 'frozen') {
       return {
         alive: false,
         killswitch: true,
         action: 'terminate',
-        message: 'Аварийный Killswitch активирован'
+        message: 'Emergency Killswitch activated'
       };
     }
 
@@ -6424,7 +6424,7 @@ const sqlOps = {
         targetId: app.id,
         action: 'security.debugger_detected',
         actor: 'Shield Guard',
-        details: `Обнаружен отладчик (debugger) или попытка хука памяти софта "${app.name}". HWID: ${hwid}, IP: ${ipAddress}`
+        details: `Debugger or memory hook attempt detected in "${app.name}". HWID: ${hwid}, IP: ${ipAddress}`
       });
 
       if (app.shadowban_mode === 1) {
@@ -6459,7 +6459,7 @@ const sqlOps = {
         targetId: app.id,
         action: 'security.vm_detected',
         actor: 'Shield Guard',
-        details: `Обнаружена виртуальная машина (VM/Sandbox) "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
+        details: `Virtual machine (VM/Sandbox) detected in "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
       });
       return {
         alive: false,
@@ -6474,7 +6474,7 @@ const sqlOps = {
         targetId: app.id,
         action: 'security.spoofer_detected',
         actor: 'Shield Guard',
-        details: `Обнаружен фиктивный/спуфнутый HWID в "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
+        details: `Fake/spoofed HWID detected in "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
       });
       return {
         alive: false,
@@ -6523,17 +6523,17 @@ const sqlOps = {
 
   createAppSubscription(appId, { name, level = 1 }, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const cleanName = String(name || '').trim();
-    if (!cleanName) throw new Error('Имя подписки обязательно');
+    if (!cleanName) throw new Error('Subscription name is required');
 
     const numLevel = parseInt(level, 10);
-    if (isNaN(numLevel) || numLevel < 1) throw new Error('Уровень подписки должен быть положительным числом');
+    if (isNaN(numLevel) || numLevel < 1) throw new Error('Subscription level must be a positive number');
 
     const existing = db.prepare('SELECT id FROM app_subscriptions WHERE app_id = ? AND (lower(name) = lower(?) OR level = ?)').get(appId, cleanName, numLevel);
     if (existing) {
-      throw new Error(`Подписка с именем "${cleanName}" или уровнем ${numLevel} уже существует для данного приложения`);
+      throw new Error(`Subscription named "${cleanName}" or level ${numLevel} already exists for this application`);
     }
 
     const id = `sub-${crypto.randomBytes(4).toString('hex')}`;
@@ -6549,28 +6549,28 @@ const sqlOps = {
 
   updateAppSubscription(appId, subId, { name, level, status }, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const sub = db.prepare('SELECT * FROM app_subscriptions WHERE id = ? AND app_id = ?').get(subId, appId);
-    if (!sub) throw new Error('Подписка не найдена');
+    if (!sub) throw new Error('Subscription not found');
 
     const updates = [];
     const params = [];
 
     if (name !== undefined) {
       const cleanName = String(name || '').trim();
-      if (!cleanName) throw new Error('Имя подписки не может быть пустым');
+      if (!cleanName) throw new Error('Subscription name cannot be empty');
       const clash = db.prepare('SELECT id FROM app_subscriptions WHERE app_id = ? AND lower(name) = lower(?) AND id != ?').get(appId, cleanName, subId);
-      if (clash) throw new Error(`Подписка с именем "${cleanName}" уже существует`);
+      if (clash) throw new Error(`Subscription named "${cleanName}" already exists`);
       updates.push('name = ?');
       params.push(cleanName);
     }
 
     if (level !== undefined) {
       const numLevel = parseInt(level, 10);
-      if (isNaN(numLevel) || numLevel < 1) throw new Error('Уровень подписки должен быть положительным числом');
+      if (isNaN(numLevel) || numLevel < 1) throw new Error('Subscription level must be a positive number');
       const clash = db.prepare('SELECT id FROM app_subscriptions WHERE app_id = ? AND level = ? AND id != ?').get(appId, numLevel, subId);
-      if (clash) throw new Error(`Подписка с уровнем ${numLevel} уже существует`);
+      if (clash) throw new Error(`Subscription with level ${numLevel} already exists`);
       updates.push('level = ?');
       params.push(numLevel);
     }
@@ -6591,10 +6591,10 @@ const sqlOps = {
 
   toggleAppSubscription(appId, subId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const sub = db.prepare('SELECT * FROM app_subscriptions WHERE id = ? AND app_id = ?').get(subId, appId);
-    if (!sub) throw new Error('Подписка не найдена');
+    if (!sub) throw new Error('Subscription not found');
 
     const nextStatus = sub.status === 'active' ? 'paused' : 'active';
     db.prepare('UPDATE app_subscriptions SET status = ? WHERE id = ? AND app_id = ?').run(nextStatus, subId, appId);
@@ -6603,65 +6603,65 @@ const sqlOps = {
 
   deleteAppSubscription(appId, subId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const totalCount = db.prepare('SELECT COUNT(*) as c FROM app_subscriptions WHERE app_id = ?').get(appId).c;
     if (totalCount <= 1) {
-      throw new Error('Нельзя удалить последнюю подписку приложения');
+      throw new Error('Cannot delete the last subscription of an application');
     }
 
     const res = db.prepare('DELETE FROM app_subscriptions WHERE id = ? AND app_id = ?').run(subId, appId);
-    if (res.changes === 0) throw new Error('Подписка не найдена');
+    if (res.changes === 0) throw new Error('Subscription not found');
     return { success: true };
   },
 
   pauseApplication(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
     db.prepare("UPDATE applications SET status = 'paused' WHERE id = ?").run(appId);
     this.addAuditLog({
       targetType: 'application',
       targetId: appId,
       action: 'application.pause',
       actor: userId || 'User',
-      details: `Приложение "${app.name}" переведено на паузу`
+      details: `Application "${app.name}" paused`
     });
     return this.getApplicationById(appId, userId, role);
   },
 
   resumeApplication(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
     db.prepare("UPDATE applications SET status = 'active' WHERE id = ?").run(appId);
     this.addAuditLog({
       targetType: 'application',
       targetId: appId,
       action: 'application.resume',
       actor: userId || 'User',
-      details: `Приложение "${app.name}" возобновлено (active)`
+      details: `Application "${app.name}" resumed (active)`
     });
     return this.getApplicationById(appId, userId, role);
   },
 
   renameApplication(appId, newName, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
     const cleanName = String(newName || '').trim();
-    if (!cleanName || cleanName.length < 2) throw new Error('Имя приложения должно содержать не менее 2 символов');
+    if (!cleanName || cleanName.length < 2) throw new Error('Application name must be at least 2 characters');
     db.prepare("UPDATE applications SET name = ? WHERE id = ?").run(cleanName, appId);
     this.addAuditLog({
       targetType: 'application',
       targetId: appId,
       action: 'application.rename',
       actor: userId || 'User',
-      details: `Приложение "${app.name}" переименовано в "${cleanName}"`
+      details: `Application "${app.name}" renamed to "${cleanName}"`
     });
     return this.getApplicationById(appId, userId, role);
   },
 
   updateAppDescription(appId, description, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
     const cleanDesc = String(description || '').trim();
     db.prepare("UPDATE applications SET description = ? WHERE id = ?").run(cleanDesc, appId);
     return this.getApplicationById(appId, userId, role);
@@ -6669,7 +6669,7 @@ const sqlOps = {
 
   rotateAppSecret(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
     const newSecret = crypto.randomBytes(32).toString('hex');
     db.prepare("UPDATE applications SET app_secret = ? WHERE id = ?").run(newSecret, appId);
     this.addAuditLog({
@@ -6677,7 +6677,7 @@ const sqlOps = {
       targetId: appId,
       action: 'application.rotate_secret',
       actor: userId || 'User',
-      details: `Секрет приложения "${app.name}" был обновлен`
+      details: `Application secret for "${app.name}" was rotated`
     });
     return { app_secret: newSecret };
   },
@@ -6706,10 +6706,10 @@ const sqlOps = {
     }
 
     if (!botToken) {
-      throw new Error('Telegram Bot Token не настроен (UNAUTH_TELEGRAM_BOT_TOKEN)');
+      throw new Error('Telegram Bot Token is not configured');
     }
     if (targetChatIds.length === 0) {
-      throw new Error('ID администратора Telegram не настроен (UNAUTH_TELEGRAM_ADMIN_IDS)');
+      throw new Error('Telegram Admin ID is not configured');
     }
 
     const backupDir = path.join(__dirname, 'data', 'backups');
@@ -6741,15 +6741,15 @@ const sqlOps = {
 
       const dateStr = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
       const caption = customCaption || (
-        `📦 <b>UnoAuth: Резервная копия базы данных</b>\n\n` +
-        `📅 <b>Дата:</b> <code>${dateStr} (МСК)</code>\n` +
-        `📊 <b>Статистика:</b>\n` +
-        ` • Пользователей: <b>${usersCount}</b>\n` +
-        ` • Приложений: <b>${appsCount}</b>\n` +
-        ` • Активных ключей: <b>${licsCount}</b>\n` +
-        ` • Оплаченных заказов: <b>${ordersCount}</b>\n\n` +
-        `💾 <b>Размер:</b> ${originalSizeMb} MB (сжато: ${gzSizeMb} MB)\n` +
-        `🛡 <i>База данных защищена и готова к моментальному восстановлению.</i>`
+        `📦 <b>LarpAuth: Database Backup</b>\n\n` +
+        `📅 <b>Date:</b> <code>${dateStr} (UTC)</code>\n` +
+        `📊 <b>Stats:</b>\n` +
+        ` • Users: <b>${usersCount}</b>\n` +
+        ` • Applications: <b>${appsCount}</b>\n` +
+        ` • Active Keys: <b>${licsCount}</b>\n` +
+        ` • Paid Orders: <b>${ordersCount}</b>\n\n` +
+        `💾 <b>Size:</b> ${originalSizeMb} MB (compressed: ${gzSizeMb} MB)\n` +
+        `🛡 <i>Database is backed up and ready for instant recovery.</i>`
       );
 
       const results = [];
@@ -6779,7 +6779,7 @@ const sqlOps = {
         targetId: 'database',
         action: 'database.backup_telegram',
         actor: 'Backup Engine',
-        details: `Резервная копия базы данных сформирована (${fileName}, ${gzSizeMb} MB). Отправка: ${results.map(r => `${r.chatId}:${r.ok}`).join(', ')}`
+        details: `Database backup created (${fileName}, ${gzSizeMb} MB). Sent: ${results.map(r => `${r.chatId}:${r.ok}`).join(', ')}`
       });
 
       return {
@@ -6811,7 +6811,7 @@ const sqlOps = {
 
   updateAppTheme(appId, themeConfig, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const configJson = typeof themeConfig === 'object' && themeConfig !== null ? JSON.stringify(themeConfig) : null;
     db.prepare("UPDATE applications SET theme_config = ? WHERE id = ?").run(configJson, app.id);
@@ -6821,7 +6821,7 @@ const sqlOps = {
       targetId: app.id,
       action: 'application.theme_updated',
       actor: userId || 'User',
-      details: `Обновлена визуальная тема Ophyn UI для приложения "${app.name}"`
+      details: `Updated UI theme for "${app.name}"`
     });
 
     return { success: true, theme: themeConfig };
@@ -6829,7 +6829,7 @@ const sqlOps = {
 
   getAppResellers(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     return db.prepare(`
       SELECT r.*, u.name as user_name, u.username
@@ -6842,10 +6842,10 @@ const sqlOps = {
 
   addAppReseller({ appId, targetUserId, keyQuota = 50, allowedPlans = 'all', canResetHwid = 1, notes = '', assignedBy = 'admin' }) {
     const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(appId);
-    if (!app) throw new Error('Приложение не найдено');
+    if (!app) throw new Error('Application not found');
 
     const user = db.prepare("SELECT * FROM users WHERE id = ? OR username = ?").get(targetUserId, targetUserId);
-    if (!user) throw new Error('Пользователь не найден');
+    if (!user) throw new Error('User not found');
 
     if (user.role === 'client') {
       db.prepare("UPDATE users SET role = 'reseller' WHERE id = ?").run(user.id);
@@ -6873,7 +6873,7 @@ const sqlOps = {
       targetId: id,
       action: 'reseller.assigned',
       actor: assignedBy,
-      details: `Пользователь ${user.username} назначен реселлером приложения "${app.name}" (Квота: ${keyQuota})`
+      details: `User ${user.username} assigned as reseller for "${app.name}" (Quota: ${keyQuota})`
     });
 
     return { id, created: true };
@@ -6881,7 +6881,7 @@ const sqlOps = {
 
   removeAppReseller(resellerAssignmentId, assignedBy = 'admin') {
     const row = db.prepare("SELECT * FROM app_resellers WHERE id = ?").get(resellerAssignmentId);
-    if (!row) throw new Error('Связь реселлера не найдена');
+    if (!row) throw new Error('Reseller assignment not found');
 
     db.prepare("DELETE FROM app_resellers WHERE id = ?").run(resellerAssignmentId);
 
@@ -6890,7 +6890,7 @@ const sqlOps = {
       targetId: resellerAssignmentId,
       action: 'reseller.removed',
       actor: assignedBy,
-      details: `Реселлер удален из приложения`
+      details: `Reseller removed from application`
     });
     return { success: true };
   },
@@ -6940,10 +6940,10 @@ const sqlOps = {
   resellerGenerateKey({ resellerUserId, userId, appId, plan = 'Standard', durationDays = 30, maxDevices = 1, notes = '', customerName = '' }) {
     const rUserId = resellerUserId || userId;
     const assignment = db.prepare("SELECT * FROM app_resellers WHERE user_id = ? AND app_id = ?").get(rUserId, appId);
-    if (!assignment) throw new Error('Вы не являетесь авторизованным реселлером для этого приложения');
+    if (!assignment) throw new Error('You are not an authorized reseller for this application');
 
     if (assignment.keys_issued >= assignment.key_quota) {
-      throw new Error(`Квота генерации ключей исчерпана (${assignment.keys_issued}/${assignment.key_quota}). Обратитесь к разработчику за увеличением квоты.`);
+      throw new Error(`Key generation quota exhausted (${assignment.keys_issued}/${assignment.key_quota}).`);
     }
 
     const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
@@ -6955,7 +6955,7 @@ const sqlOps = {
     db.prepare(`
       INSERT INTO licenses (id, key, app_id, customer_id, customer_name, plan, status, max_devices, duration_days, created_at, expires_at, notes, reseller_id)
       VALUES (?, ?, ?, NULL, ?, ?, 'active', ?, ?, ?, ?, ?, ?)
-    `).run(licId, rawKey, appId, customerName || 'Покупатель реселлера', plan, maxDevices, durationDays, now.toISOString(), expiresAt, notes, rUserId);
+    `).run(licId, rawKey, appId, customerName || 'Reseller Customer', plan, maxDevices, durationDays, now.toISOString(), expiresAt, notes, rUserId);
 
     db.prepare("UPDATE app_resellers SET keys_issued = keys_issued + 1 WHERE id = ?").run(assignment.id);
 
@@ -6964,7 +6964,7 @@ const sqlOps = {
       targetId: rawKey,
       action: 'reseller.key_generated',
       actor: `Reseller:${rUserId}`,
-      details: `Реселлер сгенерировал ключ ${rawKey} для приложения (Осталось квоты: ${assignment.key_quota - assignment.keys_issued - 1})`
+      details: `Reseller generated key ${rawKey} (Remaining quota: ${assignment.key_quota - assignment.keys_issued - 1})`
     });
 
     return {
@@ -6988,7 +6988,7 @@ const sqlOps = {
 
   updateAppGetKeyConfig(appId, getkeyConfig, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const configJson = typeof getkeyConfig === 'object' && getkeyConfig !== null ? JSON.stringify(getkeyConfig) : null;
     db.prepare("UPDATE applications SET getkey_config = ? WHERE id = ?").run(configJson, app.id);
@@ -6998,7 +6998,7 @@ const sqlOps = {
       targetId: app.id,
       action: 'application.getkey_config_updated',
       actor: userId || 'User',
-      details: `Обновлены параметры Get Key монетизации для "${app.name}"`
+      details: `Updated Get Key monetization settings for "${app.name}"`
     });
 
     return { success: true, getkey_config: getkeyConfig };
@@ -7023,11 +7023,11 @@ const sqlOps = {
       userIdentifier = null,
       ipAddress = '127.0.0.1'
     } = data;
-    if (!appId) throw new Error('Параметр appId обязателен для краш-лога');
-    if (!errorMessage) throw new Error('Текст ошибки (errorMessage) обязателен');
+    if (!appId) throw new Error('Parameter appId is required for crash log');
+    if (!errorMessage) throw new Error('errorMessage is required');
 
     const app = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!app) throw new Error('Приложение не найдено');
+    if (!app) throw new Error('Application not found');
 
     const id = `crash-${crypto.randomBytes(4).toString('hex')}`;
     const now = new Date().toISOString();
@@ -7058,7 +7058,7 @@ const sqlOps = {
 
   getAppCrashLogs(appId, userId = null, role = null, { limit = 50, offset = 0, executor = null, search = '' } = {}) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     let query = `SELECT * FROM client_crash_logs WHERE app_id = ?`;
     const params = [app.id];
@@ -7103,7 +7103,7 @@ const sqlOps = {
 
   clearAppCrashLogs(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
+    if (!app) throw new Error('Application not found or access denied');
 
     const count = db.prepare('SELECT COUNT(*) as c FROM client_crash_logs WHERE app_id = ?').get(app.id).c;
     db.prepare('DELETE FROM client_crash_logs WHERE app_id = ?').run(app.id);
@@ -7113,7 +7113,7 @@ const sqlOps = {
       targetId: app.id,
       action: 'application.crashes_cleared',
       actor: userId || 'User',
-      details: `Очищены краш-логи приложения "${app.name}" (Удалено записей: ${count})`
+      details: `Cleared crash logs for "${app.name}" (${count} entries removed)`
     });
 
     return { success: true, cleared: true, count, clearedCount: count };
