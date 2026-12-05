@@ -1,0 +1,28 @@
+24: const { handleWebhookRoutes } = require('./webhook-routes.js');
+25: const webhookQueue = require('./webhook-queue.js');
+37: verifyPlategaWebhook,
+441: webhooks: true,
+458: webhooks: true,
+473: webhooks: true,
+488: webhooks: false,
+503: webhooks: false,
+656: // Webhook API routes (SSRF protected, owner scoped, strictly authorized)
+657: const handledWebhook = await handleWebhookRoutes({
+669: if (handledWebhook) return;
+1320: webhookQueue.emitWebhookEvent('user.logout', { ...who }, { ownerId: who.id });
+3039: if (method === 'POST' && (pathname === '/api/webhooks/platega' || pathname === '/api/platega/callback' || pathname === '/api/platega/webhook')) {
+3041: const isVerified = verifyPlategaWebhook(req.headers, sqlOps);
+3044: console.warn(`[Platega Webhook] Unauthorized attempt from IP: ${clientIp}`);
+3046: actorId: 'platega-webhook',
+3049: action: 'webhook.platega.unauthorized',
+3050: targetType: 'webhook',
+3071: console.log(`[Platega Webhook] Received status "${status}" for transaction ${txId} (${amount} ${currency})`);
+3103: console.warn('[Platega Webhook] Telegram alert error:', tgErr.message);
+3113: console.error('[Platega Webhook] Error activating order:', actErr.message);
+4149: ['server.js', 'db.js', 'recaptcha.js', 'rate-limiter.js', 'device-detector.js', 'telegram-bot.js', 'webhook-crypto.js', 'webhook-events.js', 'webhook-queue.js', 'webhook-routes.js', 'webhook-ssrf.js', 'webhook-store.js'].includes(lowerPath);
+4226: webhookQueue.patchExistingFlows();
+4227: webhookQueue.startWorker();
+4242: // 1. Stop accepting new webhook work and let in-flight POSTs settle.
+4247: if (typeof webhookQueue.shutdownWorker === 'function') {
+4248: await webhookQueue.shutdownWorker(8000);
+4250: webhookQueue.stopWorker();

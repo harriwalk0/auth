@@ -1,0 +1,1 @@
+3209: if (method === 'GET' && pathname === '/api/releases') {

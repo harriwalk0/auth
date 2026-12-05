@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>UnoAuth — Бескомпромиссная защита и лицензирование софта нового поколения</title>
+  <meta name="description" content="UnoAuth — платформа криптографической защиты, аппаратной привязки HWID, анти-дампа и лицензирования для разработчиков программного обеспечения.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN для мгновенной отрисовки всех служебных классов и сброса стилей -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'base': '#000000',
+            'subtle': '#060609',
+            'primary': '#f5f5f7',
+            'secondary': '#86868b',
+            'brand-blue': '#2997ff',
+            'accent-security': '#30d158',
+            'accent-crimson': '#ff453a',
+            'accent-purple': '#bf5af2',
+            'accent-amber': '#ffd60a'
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SF Mono', 'Menlo', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="halloween.css">
+</head>
+<body class="bg-[#000000] text-[#f5f5f7] antialiased selection:bg-[#2997ff] selection:text-white">
+  <!-- Глобальный баннер распродажи -->
+  <div id="global-sale-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-brand-blue/90 to-accent-purple/90 text-white text-xs py-2 px-4 text-center font-medium shadow-lg backdrop-blur-md flex items-center justify-center gap-3">
+    <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider" id="sale-banner-badge">SALE</span>
+    <span id="sale-banner-text">Специальное предложение: скидка на тарифы</span>
+    <a href="#pricing" class="underline hover:text-white/80 transition-colors font-semibold ml-1">Выбрать тариф →</a>
+  </div>
+
+
+  <!-- Фоновый динамический свет от курсора (Ambient Cursor Spotlight) -->
+  <div id="ambient-glow" class="pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 opacity-60" aria-hidden="true"></div>
+
+  <!-- Тонкая фоновая сетка Apple Pro Grid -->
+  <div class="fixed inset-0 z-0 bg-grid-pattern opacity-25 pointer-events-none" aria-hidden="true"></div>
+
+  <!-- Верхняя панель навигации (Apple Frosted Glass Capsule) -->
+  <header id="main-header" class="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none" role="banner">
+    <nav class="nav-glass relative flex items-center justify-between w-full max-w-5xl px-4 sm:px-6 py-2.5 sm:py-3 rounded-full pointer-events-auto" aria-label="Основная навигация">
+      <!-- Логотип -->
+      <a href="#" id="nav-brand" class="nav-brand flex items-center gap-2 group flex-shrink-0" aria-label="UnoAuth на главную">
+        <span class="nav-logo-text font-bold text-base sm:text-lg tracking-tight text-white select-none">UnoAuth</span>
+      </a>
+
+      <!-- Ссылки меню -->
+      <ul class="nav-links hidden md:flex items-center gap-7 text-sm font-medium text-secondary flex-shrink-0">
+        <li><a href="#features" class="nav-link hover:text-white transition-colors">Возможности</a></li>
+        <li><a href="#pricing" class="nav-link hover:text-white transition-colors">Тарифы</a></li>
+        <li><a href="#faq" class="nav-link hover:text-white transition-colors">FAQ</a></li>
+      </ul>
+
+      <!-- Кнопки действий -->
+      <div class="nav-actions flex items-center gap-2 sm:gap-4 flex-shrink-0">
+        <button id="btn-open-login" class="nav-login-btn text-xs sm:text-sm font-medium text-[#86868b] hover:text-white transition-colors cursor-pointer flex items-center gap-1.5" data-open-auth="login">
+          <span>Личный кабинет</span>
+          <span class="nav-arrow">&rarr;</span>
+        </button>
+        <button id="btn-open-register" class="btn-apple-primary text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer" data-open-auth="register">
+          <span>Начать защиту</span>
+          <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <button id="btn-mobile-menu-toggle" class="md:hidden p-2 text-secondary hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center touch-target" aria-label="Открыть меню" aria-expanded="false">
+          <svg id="icon-mobile-menu-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <svg id="icon-mobile-menu-close" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu-drawer" class="mobile-menu-drawer drawer-closed md:hidden absolute top-[calc(100%+8px)] left-4 right-4 p-5 rounded-3xl z-50 pointer-events-auto">
+      <div class="flex flex-col space-y-2">
+        <a href="#features" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">Возможности</a>
+        <a href="#pricing" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">Тарифы</a>
+        <a href="#faq" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">FAQ</a>
+        
+        <div class="pt-3 border-t border-white/10 flex flex-col gap-2.5">
+          <button id="btn-mobile-open-login" class="w-full text-center py-2.5 text-xs font-semibold text-white bg-white/10 rounded-xl hover:bg-white/15 transition-colors cursor-pointer flex items-center justify-center gap-1.5" data-open-auth="login">
+            <span>Личный кабинет</span>
+            <span>&rarr;</span>
+          </button>
+          <button id="btn-mobile-open-register" class="w-full text-center py-2.5 text-xs font-semibold text-white btn-apple-primary rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2" data-open-auth="register">
+            <span>Начать защиту</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="relative z-10 pb-24 overflow-hidden">
+    <!-- Секция HERO (Apple Keynote Style) с фоновым видео Play1.mp4 -->
+    <section id="hero" class="hero-section relative w-full pt-32 sm:pt-36 pb-16 sm:pb-24 overflow-hidden">
+      <!-- Фоновое видео контейнер в границах Hero секции -->
+      <div class="hero-video-container pointer-events-none select-none" aria-hidden="true">
+        <video 
+          id="hero-bg-video"
+          class="hero-video-element"
+          autoplay 
+          loop 
+          muted 
+          playsinline 
+          webkit-playsinline
+          preload="auto"
+        >
+          <source src="media/Play1.mp4" type="video/mp4">
+          <source src="Play1.mp4" type="video/mp4">
+        </video>
+        <!-- Премиальный оверлей и плавное растворение в черный фон -->
+        <div class="hero-video-overlay"></div>
+        <div class="hero-video-fade-top"></div>
+        <div class="hero-video-fade-bottom"></div>
+      </div>
+
+      <!-- Контент HERO (Поверх видео слоя, z-10) -->
+      <div class="hero-content relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-5xl">
+        <!-- Версионный бейдж -->
+        <div class="hero-badge-blur inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md mb-8">
+          <span class="flex h-2 w-2 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-security opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-security"></span>
+          </span>
+          <span class="text-xs font-medium text-secondary">
+            UnoAuth Shield v2.4 • Защита софта C++, C#, Rust, Python, Go
+          </span>
+          <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-brand-blue/20 text-brand-blue border border-brand-blue/30">
+            PRO CORE
+          </span>
+        </div>
+
+        <!-- Главный дисплейный заголовок с BlurText анимацией -->
+        <h1 class="hero-title text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08] mb-6 select-none">
+          <span class="blur-word" style="--delay: 100ms;">Неприступная</span>
+          <span class="blur-word" style="--delay: 190ms;">броня</span>
+          <span class="blur-word" style="--delay: 280ms;">для</span><br>
+          <span class="hero-gradient-text inline-block">
+            <span class="blur-word" style="--delay: 370ms;">вашего</span>
+            <span class="blur-word" style="--delay: 460ms;">программного</span>
+            <span class="blur-word" style="--delay: 550ms;">софта.</span>
+          </span>
+        </h1>
+
+        <!-- Подзаголовок с BlurText анимацией -->
+        <p class="hero-subtitle text-lg sm:text-xl text-secondary max-w-3xl mx-auto mb-10 leading-relaxed font-normal">
+          <span class="blur-word-subtle" style="--delay: 650ms;">Многовекторная</span>
+          <span class="blur-word-subtle" style="--delay: 685ms;">привязка</span>
+          <span class="blur-word-subtle" style="--delay: 720ms;">к</span>
+          <span class="blur-word-subtle" style="--delay: 755ms;">железу</span>
+          <span class="blur-word-subtle" style="--delay: 790ms;">HWID,</span>
+          <span class="blur-word-subtle" style="--delay: 825ms;">мгновенная</span>
+          <span class="blur-word-subtle" style="--delay: 860ms;">блокировка</span>
+          <span class="blur-word-subtle" style="--delay: 895ms;">дамперов</span>
+          <span class="blur-word-subtle" style="--delay: 930ms;">и</span>
+          <span class="blur-word-subtle" style="--delay: 965ms;">отладчиков,</span>
+          <span class="blur-word-subtle" style="--delay: 1000ms;">криптографическое</span>
+          <span class="blur-word-subtle" style="--delay: 1035ms;">рукопожатие</span>
+          <span class="blur-word-subtle" style="--delay: 1070ms;">с</span>
+          <span class="blur-word-subtle" style="--delay: 1105ms;">облаком</span>
+          <span class="blur-word-subtle" style="--delay: 1140ms;">за</span>
+          <span class="blur-word-subtle" style="--delay: 1175ms;">12&nbsp;мс.</span>
+          <span class="blur-word-subtle" style="--delay: 1210ms;">Защитите</span>
+          <span class="blur-word-subtle" style="--delay: 1245ms;">свой</span>
+          <span class="blur-word-subtle" style="--delay: 1280ms;">софт</span>
+          <span class="blur-word-subtle" style="--delay: 1315ms;">от</span>
+          <span class="blur-word-subtle" style="--delay: 1350ms;">взлома</span>
+          <span class="blur-word-subtle" style="--delay: 1385ms;">и</span>
+          <span class="blur-word-subtle" style="--delay: 1420ms;">пиратства.</span>
+        </p>
+
+        <!-- Кнопки действия в Hero с BlurFade анимацией -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+          <a href="#pricing" class="btn-apple-glow hero-btn-blur w-full sm:w-auto px-7 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-3 cursor-pointer" style="--delay: 1500ms;">
+            <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Выбрать тариф</span>
+          </a>
+          <a href="#features" class="btn-apple-glass hero-btn-blur w-full sm:w-auto px-7 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-3 cursor-pointer" style="--delay: 1600ms;">
+            <svg width="16" height="16" class="w-4 h-4 text-brand-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Возможности защиты</span>
+          </a>
+        </div>
+
+        <!-- Метрики доверия (Trust Metric Strip) с BlurFade анимацией -->
+        <div class="metric-strip grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-xl">
+          <div class="hero-metric-card p-3 text-center" style="--delay: 1700ms;">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white tabular-nums">99.99%</div>
+            <div class="text-xs text-secondary mt-1">Доступность Edge Cloud</div>
+          </div>
+          <div class="hero-metric-card p-3 text-center" style="--delay: 1800ms;">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-accent-security tabular-nums">&lt; 12 ms</div>
+            <div class="text-xs text-secondary mt-1">Средняя скорость валидации</div>
+          </div>
+          <div class="hero-metric-card p-3 text-center" style="--delay: 1900ms;">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-brand-blue tabular-nums">4.8M+</div>
+            <div class="text-xs text-secondary mt-1">Отраженных атак реверса</div>
+          </div>
+          <div class="hero-metric-card p-3 text-center" style="--delay: 2000ms;">
+            <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-accent-purple tabular-nums">RSA-4096</div>
+            <div class="text-xs text-secondary mt-1">Zero-Trust Шифрование</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ: BENTO GRID ТЕХНОЛОГИЙ ЗАЩИТЫ (Apple Bento Grid) -->
+    <section id="features" class="container mx-auto px-4 sm:px-6 lg:px-8 mt-24 sm:mt-32 max-w-6xl">
+      <div class="text-center mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-3">
+          Технологическая основа
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+          Инженерия защиты, доведенная до идеала.
+        </h2>
+        <p class="text-secondary text-base sm:text-lg max-w-2xl mx-auto">
+          Каждый компонент UnoAuth спроектирован так, чтобы сломать экономику взлома: 
+          время, затраченное на анализ вашего софта, превысит любую выгоду.
+        </p>
+      </div>
+
+      <!-- Bento Grid Раскладка -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Карточка 1: HWID Fingerprinting Pro (Большая карточка 8 колонок) -->
+        <div class="bento-card md:col-span-8 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-brand-blue mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+                <line x1="9" y1="1" x2="9" y2="4"/>
+                <line x1="15" y1="1" x2="15" y2="4"/>
+                <line x1="9" y1="20" x2="9" y2="23"/>
+                <line x1="15" y1="20" x2="15" y2="23"/>
+                <line x1="20" y1="9" x2="23" y2="9"/>
+                <line x1="20" y1="14" x2="23" y2="14"/>
+                <line x1="1" y1="9" x2="4" y2="9"/>
+                <line x1="1" y1="14" x2="4" y2="14"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold tracking-wider text-brand-blue uppercase">Zero-Spoof Architecture</span>
+            <h3 class="text-2xl font-bold text-white mt-2 mb-3">
+              Многофакторная привязка железа (HWID)
+            </h3>
+            <p class="text-secondary text-sm leading-relaxed max-w-lg">
+              Мы не верим одному MAC-адресу или серийнику диска. UnoAuth собирает композитный аппаратный хэш из микрокода процессора, физических серийных номеров NVMe, UUID материнской платы и аппаратного модуля TPM 2.0.
+            </p>
+          </div>
+
+          <!-- Интерактивная плашка отпечатка -->
+          <div class="mt-8 p-4 rounded-xl bg-black/50 border border-white/[0.08] font-mono text-xs">
+            <div class="flex items-center justify-between text-secondary pb-2 border-b border-white/[0.06] mb-2">
+              <span>HARDWARE_TRUST_ENCLAVE</span>
+              <span class="text-accent-security">MULTI-VECTOR OK</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="text-white/80">CPU Microcode: <span class="text-brand-blue">OxA8B17F02</span></div>
+              <div class="text-white/80">TPM 2.0 PCR: <span class="text-brand-blue">VALIDATED</span></div>
+              <div class="text-white/80">Hypervisor VM Check: <span class="text-accent-security">BARE-METAL</span></div>
+              <div class="text-white/80">SMBIOS Table Integrity: <span class="text-accent-security">MATCHED</span></div>
+            </div>
+          </div>
+          <!-- Фоновый градиент карточки -->
+          <div class="bento-glow bg-brand-blue/10"></div>
+        </div>
+
+        <!-- Карточка 2: Dynamic Anti-Debug (4 колонки) -->
+        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-accent-crimson/15 border border-accent-crimson/30 flex items-center justify-center text-accent-crimson mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold tracking-wider text-accent-crimson uppercase">Anti-Tamper Core</span>
+            <h3 class="text-xl font-bold text-white mt-2 mb-3">
+              Анти-отладка и Anti-Dump
+            </h3>
+            <p class="text-secondary text-sm leading-relaxed">
+              Мгновенное обнаружение точек останова (Hardware & Software Breakpoints), ScyllaHide, скрытых хуков и перехватчиков IAT.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
+            <span>Direct Syscalls</span>
+            <span class="text-emerald-400">Ring-3 Evasion Blocked</span>
+          </div>
+          <div class="bento-glow bg-accent-crimson/10"></div>
+        </div>
+
+        <!-- Карточка 3: Global Edge Cloud (4 колонки) -->
+        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-accent-security/15 border border-accent-security/30 flex items-center justify-center text-accent-security mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold tracking-wider text-accent-security uppercase">Ultra-Low Latency</span>
+            <h3 class="text-xl font-bold text-white mt-2 mb-3">
+              Глобальный Edge на Rust
+            </h3>
+            <p class="text-secondary text-sm leading-relaxed">
+              Серверы валидации развернуты в 18 точках мира. Ваши пользователи даже не заметят проверки: авторизация занимает менее 15 мс.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
+            <span>Global Anycast</span>
+            <span class="text-accent-security">&lt; 15 ms ping</span>
+          </div>
+          <div class="bento-glow bg-accent-security/10"></div>
+        </div>
+
+        <!-- Карточка 4: Code-on-Demand (Payload Streaming) (4 колонки) -->
+        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-accent-purple/15 border border-accent-purple/30 flex items-center justify-center text-accent-purple mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold tracking-wider text-accent-purple uppercase">Zero Local Footprint</span>
+            <h3 class="text-xl font-bold text-white mt-2 mb-3">
+              Code-on-Demand
+            </h3>
+            <p class="text-secondary text-sm leading-relaxed">
+              Не оставляйте ключевой функционал в бинарнике. Критические функции загружаются из защищенного облака в зашифрованную память только после успешного входа.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
+            <span>Payload Stream</span>
+            <span class="text-accent-purple">In-Memory Decrypt</span>
+          </div>
+          <div class="bento-glow bg-accent-purple/10"></div>
+        </div>
+
+        <!-- Карточка 5: Subscription & Key Matrix (4 колонки) -->
+        <div class="bento-card md:col-span-4 p-8 rounded-3xl relative overflow-hidden flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-white/[0.08] border border-white/20 flex items-center justify-center text-white mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+              </svg>
+            </div>
+            <span class="text-xs font-bold tracking-wider text-white uppercase">License Management</span>
+            <h3 class="text-xl font-bold text-white mt-2 mb-3">
+              Матрица лицензий
+            </h3>
+            <p class="text-secondary text-sm leading-relaxed">
+              Lifetime-ключи, подписки на дни/месяцы, автоматический кулдаун на сброс HWID, бан подозрительных сессий и интеграция с любым биллингом через Webhooks.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-secondary font-mono">
+            <span>Automated Resets</span>
+            <span class="text-white">Webhooks Ready</span>
+          </div>
+          <div class="bento-glow bg-white/10"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ: ТАРИФЫ (APPLE-STYLE PRICING) с фоновым видео play2.mp4 -->
+    <section id="pricing" class="pricing-section relative w-full mt-32 py-16 sm:py-24 overflow-hidden">
+      <!-- Фоновое видео контейнер в границах секции тарифов -->
+      <div class="pricing-video-container pointer-events-none select-none" aria-hidden="true">
+        <video 
+          id="pricing-bg-video"
+          class="pricing-video-element"
+          autoplay 
+          loop 
+          muted 
+          playsinline 
+          webkit-playsinline
+          preload="auto"
+        >
+          <source src="media/play2.mp4" type="video/mp4">
+          <source src="play2.mp4" type="video/mp4">
+        </video>
+        <!-- Премиальный оверлей и плавные переходы сверху и снизу -->
+        <div class="pricing-video-overlay"></div>
+        <div class="pricing-video-fade-top"></div>
+        <div class="pricing-video-fade-bottom"></div>
+      </div>
+
+      <div class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+        <div class="text-center mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-security/10 border border-accent-security/20 text-accent-security text-xs font-semibold uppercase tracking-wider mb-3">
+          Прозрачные условия
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+          Тарифы, масштабируемые вместе с вами.
+        </h2>
+        <p class="text-secondary text-base sm:text-lg max-w-2xl mx-auto mb-8">
+          Никаких скрытых комиссий. Оплата за реальные активные проверки и инфраструктуру защиты.
+        </p>
+
+        <!-- Переключатель периодов: Месяц / Год -->
+        <div id="billing-switcher-container" class="relative inline-flex items-center p-1 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-xl select-none">
+          <!-- Скользящая плашка (Apple Sliding Pill) -->
+          <div id="billing-switcher-pill"></div>
+
+          <button id="billing-monthly" type="button" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold text-white transition-colors duration-200 cursor-pointer" aria-pressed="true">
+            Помесячно
+          </button>
+          <button id="billing-yearly" type="button" class="relative z-10 px-5 py-2 rounded-full text-xs font-semibold text-secondary hover:text-white transition-colors duration-200 flex items-center gap-1.5 cursor-pointer" aria-pressed="false">
+            <span>Ежегодно</span>
+            <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-brand-blue/20 text-brand-blue border border-brand-blue/30 tracking-tight">
+              Скидка 20%
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Карточки тарифов -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        
+        <!-- Тариф 1: Starter -->
+        <div class="pricing-card p-8 rounded-3xl border border-white/10 bg-[#0a0a0f]/60 backdrop-blur-xl flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-secondary mb-2">Для инди-разработчиков</div>
+            <h3 class="text-2xl font-bold text-white mb-1">Starter Core</h3>
+            <p class="text-xs text-secondary mb-6">Базовая защита от базового взлома и пиратства</p>
+            
+            <div class="flex items-baseline gap-1 mb-6">
+              <span class="price-val text-4xl font-extrabold text-white font-mono tabular-nums" data-monthly="990" data-yearly="790">990</span>
+              <span class="text-secondary text-sm">₽ / месяц</span>
+            </div>
+
+            <ul class="space-y-3 text-xs text-secondary mb-8">
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>До 500 активных пользователей</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Стандартная привязка HWID (SMBIOS + CPU)</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Анти-отладка (x64dbg / Cheat Engine)</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-security flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Веб-панель управления ключами</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-secondary">
+                <svg class="w-4 h-4 text-secondary/40 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <span class="line-through">Code-on-Demand Payload</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" class="btn-apple-glass btn-choose-plan w-full py-3 rounded-xl font-semibold text-xs text-white cursor-pointer" data-plan="starter" data-name="Starter Core" data-price-30="790" data-price-90="2130" data-price-life="4990">
+            Купить Starter Core — от 990 ₽
+          </button>
+        </div>
+
+        <!-- Тариф 2: Developer Pro (Популярный выбор, выделенный) -->
+        <div class="pricing-card popular relative p-8 rounded-3xl border border-brand-blue/40 bg-gradient-to-b from-[#111624] to-[#0a0a0f] backdrop-blur-2xl flex flex-col justify-between shadow-glow-md">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand-blue text-white text-[10px] font-bold uppercase tracking-wider shadow-md">
+            Рекомендуемый выбор
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue mb-2">Для коммерческого софта</div>
+            <h3 class="text-2xl font-bold text-white mb-1">Developer Pro</h3>
+            <p class="text-xs text-secondary mb-6">Полный арсенал защиты и неограниченный масштаб</p>
+            
+            <div class="flex items-baseline gap-1 mb-6">
+              <span class="price-val text-4xl font-extrabold text-white font-mono tabular-nums" data-monthly="2490" data-yearly="1990">2490</span>
+              <span class="text-secondary text-sm">₽ / месяц</span>
+            </div>
+
+            <ul class="space-y-3 text-xs text-secondary mb-8">
+              <li class="flex items-center gap-2.5 text-white font-medium">
+                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Неограниченное число лицензий</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white font-medium">
+                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>TPM 2.0 + Microcode Fingerprinting Pro</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white font-medium">
+                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Code-on-Demand (шифрование критических функций)</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white font-medium">
+                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Защита от виртуальных машин и гипервизоров</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white font-medium">
+                <svg class="w-4 h-4 text-brand-blue flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Webhooks для биллинга (Stripe, Crypto, СБП)</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" class="btn-apple-primary btn-choose-plan w-full py-3 rounded-xl font-semibold text-xs text-white cursor-pointer" data-plan="pro" data-name="Developer Pro" data-price-30="1990" data-price-90="4990" data-price-life="11990">
+            Купить Developer Pro — от 2 490 ₽
+          </button>
+        </div>
+
+        <!-- Тариф 3: Enterprise -->
+        <div class="pricing-card p-8 rounded-3xl border border-white/10 bg-[#0a0a0f]/60 backdrop-blur-xl flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-accent-purple mb-2">Корпорациям и Студиям</div>
+            <h3 class="text-2xl font-bold text-white mb-1">Enterprise Studio</h3>
+            <p class="text-xs text-secondary mb-6">Выделенная инфраструктура и кастомные протекторы</p>
+            
+            <div class="flex items-baseline gap-1 mb-6">
+              <span class="price-val text-4xl font-extrabold text-white font-mono tabular-nums" data-monthly="7990" data-yearly="6390">7990</span>
+              <span class="text-secondary text-sm">₽ / месяц</span>
+            </div>
+
+            <ul class="space-y-3 text-xs text-secondary mb-8">
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Выделенный Anycast Edge кластер</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Индивидуальный алгоритм обфускации байткода</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>SLA доступности 99.999% с юридической гарантией</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-white/90">
+                <svg class="w-4 h-4 text-accent-purple flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Персональный реверс-инженер для пентеста</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" class="btn-apple-glass btn-choose-plan w-full py-3 rounded-xl font-semibold text-xs text-white cursor-pointer" data-plan="enterprise" data-name="Enterprise Studio" data-price-30="6390" data-price-90="16990" data-price-life="39990">
+            Купить Enterprise Studio — от 7 990 ₽
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+    <!-- СЕКЦИЯ: ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ (FAQ ACCORDION) -->
+    <section id="faq" class="container mx-auto px-4 sm:px-6 lg:px-8 mt-32 max-w-4xl">
+      <div class="text-center mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-3">
+          Ответы на вопросы
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
+          Все, что разработчики спрашивают о UnoAuth
+        </h2>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Вопрос 1 -->
+        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
+          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
+            <span>Спасет ли UnoAuth от анализа в IDA Pro и Ghidra?</span>
+            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
+            Да. UnoAuth использует трехуровневую защиту: во-первых, бинарный код обфусцируется полиморфными мутациями инструкций. Во-вторых, с помощью функции Code-on-Demand самые важные функции вашей программы вообще отсутствуют в скомпилированном файле и догружаются с облака только при наличии валидного криптографического токена.
+          </div>
+        </div>
+
+        <!-- Вопрос 2 -->
+        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
+          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
+            <span>Как работает защита от спуферов железа (HWID Spoofer)?</span>
+            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
+            Большинство простых систем защиты считывают только серийный номер диска или MAC-адрес сетевой карты, которые легко подменить за секунду. UnoAuth задействует прямое обращение к микрокоду процессора через Ring-0/Direct Syscalls, считывает TPM 2.0 PCR-регистры, контрольные суммы BIOS и кэши процессора, делая спуфинг практически невозможным без физической замены ПК.
+          </div>
+        </div>
+
+        <!-- Вопрос 3 -->
+        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
+          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
+            <span>Что произойдет, если у пользователя временно пропадет интернет?</span>
+            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
+            Вы можете настроить в панели управления политику Grace Period (льготный период). UnoAuth выпускает зашифрованный эфемерный оффлайн-токен с ограниченным сроком жизни (например, 24 часа), подписанный асимметричным ключом RSA-4096. Софт продолжает работать без сбоев.
+          </div>
+        </div>
+
+        <!-- Вопрос 4 -->
+        <div class="faq-item rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden transition-all">
+          <button class="faq-toggle w-full p-5 text-left flex items-center justify-between text-sm font-semibold text-white hover:text-brand-blue transition-colors">
+            <span>Будут ли антивирусы ругаться ложными срабатываниями (False Positive)?</span>
+            <svg class="faq-icon w-4 h-4 text-secondary transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-5 text-xs sm:text-sm text-secondary leading-relaxed hidden">
+            Наш SDK протестирован с Windows Defender, Kaspersky, Malwarebytes и CrowdStrike. Мы используем чистые белые системные вызовы без вредоносных паттернов инжектов, что минимизирует риск ложных детектов до нуля.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ: ВАЖНЫЕ ЛЮДИ (IMPORTANT PEOPLE) -->
+    <section id="important-people" class="container mx-auto px-4 sm:px-6 lg:px-8 mt-28 max-w-5xl">
+      <div class="text-center mb-14">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-pulse"></span>
+          Ключевые персоны
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+          Важные люди экосистемы UnoAuth
+        </h2>
+        <p class="text-secondary text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Архитекторы безопасности, ключевые разработчики и партнёры платформы. Нажмите на профиль, чтобы узнать подробнее.
+        </p>
+      </div>
+
+      <!-- Сетка карточек важных людей -->
+      <div id="important-people-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="p-8 text-center text-secondary text-xs col-span-full flex items-center justify-center gap-2">
+          <span class="w-4 h-4 border-2 border-brand-blue border-t-transparent rounded-full animate-spin"></span>
+          <span>Загрузка профилей...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ: ИТОГОВЫЙ ПРИЗЫВ К ДЕЙСТВИЮ (GRAND APPLE CTA) -->
+    <section class="container mx-auto px-4 sm:px-6 lg:px-8 mt-32 max-w-5xl">
+      <div class="cta-banner relative rounded-3xl p-10 sm:p-16 overflow-hidden text-center border border-white/10 bg-gradient-to-b from-[#11131c] via-[#090a10] to-[#040407] shadow-2xl">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+            Защитите свой труд уже сегодня.
+          </h2>
+          <p class="text-secondary text-sm sm:text-base mb-8 leading-relaxed">
+            Подключите UnoAuth к своей программе за 5 минут. Начните с бесплатного пробного периода без привязки банковской карты.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="#pricing" class="btn-apple-glow w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm">
+              Создать аккаунт разработчика
+            </a>
+            <a href="#faq" class="btn-apple-glass w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm">
+              Частые вопросы
+            </a>
+          </div>
+        </div>
+        <div class="cta-bg-glow" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ФУТЕР (APPLE CLEAN FOOTER) -->
+  <footer id="main-footer" class="border-t border-white/[0.08] bg-[#050508] py-14" role="contentinfo">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-10 border-b border-white/[0.06]">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-lg bg-brand-blue flex items-center justify-center text-white font-bold text-xs">
+            U
+          </div>
+          <span class="font-bold text-base text-white">UnoAuth Security</span>
+          <span class="text-xs text-secondary pl-3 border-l border-white/10">The Cryptographic Shield for Software</span>
+        </div>
+
+        <!-- Живой индикатор статуса систем -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono">
+          <span class="w-2 h-2 rounded-full bg-accent-security animate-pulse"></span>
+          <span class="text-white/80">Все системы функционируют в штатном режиме (99.99%)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-10 text-xs">
+        <div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Продукт</div>
+          <ul class="space-y-2 text-secondary">
+            <li><a href="#features" class="hover:text-white transition-colors">Аппаратный HWID</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Защита памяти</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Code-on-Demand</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Матрица лицензий</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Платформы</div>
+          <ul class="space-y-2 text-secondary">
+            <li><a href="#features" class="hover:text-white transition-colors">C++ Native</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">C# (.NET Core)</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Rust Crates</a></li>
+            <li><a href="#features" class="hover:text-white transition-colors">Python & Go</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Безопасность</div>
+          <ul class="space-y-2 text-secondary">
+            <li><a href="#features" class="hover:text-white transition-colors">Анти-отладка ядра</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">Архитектура шифрования</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">TPM 2.0 Enclave</a></li>
+            <li><a href="#pricing" class="hover:text-white transition-colors">Тарифные планы</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="font-semibold text-white uppercase tracking-wider mb-3">Компания & Сообщество</div>
+          <ul class="space-y-2 text-secondary">
+            <li><a href="https://t.me/UnoAUTHOffisial_bot" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Бот (@UnoAUTHOffisial_bot)</a></li>
+            <li><a href="https://t.me/unoauth_support" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram Поддержка (24/7)</a></li>
+            <li><a href="terms.html" class="hover:text-white transition-colors">Условия обслуживания</a></li>
+            <li><a href="privacy.html" class="hover:text-white transition-colors">Политика конфиденциальности</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between pt-8 border-t border-white/[0.06] text-xs text-secondary gap-4">
+        <div>
+          © 2026 UnoAuth Technologies Inc. Все права защищены.
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="status.html" class="hover:text-white transition-colors">Статус серверов</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ И РЕГИСТРАЦИИ (Apple Frosted Sheet) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-card relative w-full max-w-md p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14]/95 shadow-2xl max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <!-- Кнопка закрытия окна -->
+      <button id="auth-close-btn" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Закрыть окно">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <!-- Заголовок -->
+      <div class="text-center mb-6">
+        <h3 id="auth-modal-title" class="text-2xl font-bold text-white tracking-tight">
+          UnoAuth Studio
+        </h3>
+        <p id="auth-modal-subtitle" class="text-xs text-secondary mt-1">
+          Панель управления защитой и лицензиями софта
+        </p>
+      </div>
+
+      <!-- Вкладки: Вход / Регистрация -->
+      <div class="flex items-center p-1 rounded-xl bg-white/[0.04] border border-white/[0.08] mb-6">
+        <button id="auth-tab-login" class="flex-1 py-2 text-xs font-semibold rounded-lg text-white bg-white/10 transition-all cursor-pointer">
+          Вход в аккаунт
+        </button>
+        <button id="auth-tab-register" class="flex-1 py-2 text-xs font-semibold rounded-lg text-secondary hover:text-white transition-all cursor-pointer">
+          Регистрация
+        </button>
+      </div>
+
+      <!-- Сообщение об ошибке/уведомление -->
+      <div id="auth-alert" class="hidden p-3 rounded-xl bg-accent-crimson/15 border border-accent-crimson/30 text-accent-crimson text-xs mb-4">
+        Сообщение об ошибке
+      </div>
+
+      <!-- ФОРМА ВХОДА -->
+      <form id="form-login" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-medium text-secondary mb-1.5">Логин разработчика</label>
+          <input type="text" id="login-username" name="username" required placeholder="developer_login" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors">
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="login-password" class="block text-xs font-medium text-secondary">Пароль</label>
+            <a href="https://t.me/unoauth_support" target="_blank" rel="noopener" class="text-[11px] text-brand-blue hover:underline">Забыли пароль?</a>
+          </div>
+          <div class="relative">
+            <input type="password" id="login-password" name="password" required placeholder="••••••••••••" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors pr-10">
+            <button type="button" class="btn-toggle-pwd absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-white text-xs cursor-pointer" aria-label="Показать пароль">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Чекбокс "Запомнить меня" -->
+        <div class="flex items-center justify-between pt-0.5">
+          <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-secondary hover:text-white transition-colors group">
+            <input type="checkbox" id="login-remember" class="w-4 h-4 rounded border-white/20 bg-white/[0.06] text-brand-blue focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand-blue" checked>
+            <span class="group-hover:text-white transition-colors">Запомнить меня</span>
+          </label>
+        </div>
+
+        <!-- Проверка безопасности -->
+        <div id="login-meme-captcha" class="unoshield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
+          <!-- Хедер виджета -->
+          <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
+            <div class="flex flex-col">
+              <span class="text-[10px] uppercase tracking-wider text-white/50 font-medium">Подтверждение</span>
+              <span id="login-captcha-prompt" class="text-xs text-white/90 font-medium mt-0.5">
+                Загрузка...
+              </span>
+            </div>
+            <button type="button" id="btn-reload-login-captcha" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white transition-colors cursor-pointer" title="Обновить">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 21h5v-5"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Выбор изображения -->
+          <div>
+            <div id="login-captcha-grid" class="grid grid-cols-4 gap-2">
+              <!-- 4 карточки -->
+            </div>
+          </div>
+
+          <!-- Ползунки -->
+          <div class="pt-2 border-t border-white/[0.06] space-y-2">
+            <div class="text-[11px] text-white/60 font-medium">
+              Передвиньте ползунки вправо
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="unoshield-slider-row" id="login-slider-row-0">
+                <span class="unoshield-slider-label">Тест 1</span>
+                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="login-slider-0" data-idx="0">
+                <span class="unoshield-slider-val" id="login-slider-val-0">0%</span>
+              </div>
+
+              <div class="unoshield-slider-row" id="login-slider-row-1">
+                <span class="unoshield-slider-label">Тест 2</span>
+                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="login-slider-1" data-idx="1">
+                <span class="unoshield-slider-val" id="login-slider-val-1">0%</span>
+              </div>
+
+              <div class="unoshield-slider-row" id="login-slider-row-2">
+                <span class="unoshield-slider-label">Тест 3</span>
+                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="login-slider-2" data-idx="2">
+                <span class="unoshield-slider-val" id="login-slider-val-2">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" id="login-captcha-id" name="captchaId" value="">
+          <input type="hidden" id="login-captcha-answer" name="captchaAnswer" value="">
+        </div>
+
+        <button type="submit" class="btn-apple-glow w-full py-3 rounded-xl font-semibold text-sm mt-2 cursor-pointer">
+          Войти в панель управления
+        </button>
+      </form>
+
+      <!-- ФОРМА РЕГИСТРАЦИИ -->
+      <form id="form-register" class="space-y-4 hidden">
+        <div>
+          <label for="reg-name" class="block text-xs font-medium text-secondary mb-1.5">Имя или Название Студии</label>
+          <input type="text" id="reg-name" name="name" required placeholder="CyberDev Studio" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors">
+        </div>
+
+        <div>
+          <label for="reg-username" class="block text-xs font-medium text-secondary mb-1.5">Логин разработчика</label>
+          <input type="text" id="reg-username" name="username" required placeholder="alex_studio" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors">
+        </div>
+
+        <div>
+          <label for="reg-password" class="block text-xs font-medium text-secondary mb-1.5">Пароль защиты (мин. 8 символов)</label>
+          <div class="relative">
+            <input type="password" id="reg-password" name="password" required minlength="8" placeholder="••••••••••••" class="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:border-brand-blue focus:outline-none transition-colors pr-10">
+            <button type="button" class="btn-toggle-pwd absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-white text-xs cursor-pointer" aria-label="Показать пароль">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Проверка безопасности -->
+        <div id="reg-meme-captcha" class="unoshield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
+          <!-- Хедер виджета -->
+          <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
+            <div class="flex flex-col">
+              <span class="text-[10px] uppercase tracking-wider text-white/50 font-medium">Подтверждение</span>
+              <span id="reg-captcha-prompt" class="text-xs text-white/90 font-medium mt-0.5">
+                Загрузка...
+              </span>
+            </div>
+            <button type="button" id="btn-reload-reg-captcha" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white transition-colors cursor-pointer" title="Обновить">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 21h5v-5"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Выбор изображения -->
+          <div>
+            <div id="reg-captcha-grid" class="grid grid-cols-4 gap-2">
+              <!-- 4 карточки -->
+            </div>
+          </div>
+
+          <!-- Ползунки -->
+          <div class="pt-2 border-t border-white/[0.06] space-y-2">
+            <div class="text-[11px] text-white/60 font-medium">
+              Передвиньте ползунки вправо
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="unoshield-slider-row" id="reg-slider-row-0">
+                <span class="unoshield-slider-label">Тест 1</span>
+                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="reg-slider-0" data-idx="0">
+                <span class="unoshield-slider-val" id="reg-slider-val-0">0%</span>
+              </div>
+
+              <div class="unoshield-slider-row" id="reg-slider-row-1">
+                <span class="unoshield-slider-label">Тест 2</span>
+                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="reg-slider-1" data-idx="1">
+                <span class="unoshield-slider-val" id="reg-slider-val-1">0%</span>
+              </div>
+
+              <div class="unoshield-slider-row" id="reg-slider-row-2">
+                <span class="unoshield-slider-label">Тест 3</span>
+                <input type="range" min="0" max="100" value="0" class="unoshield-range" id="reg-slider-2" data-idx="2">
+                <span class="unoshield-slider-val" id="reg-slider-val-2">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" id="reg-captcha-id" name="captchaId" value="">
+          <input type="hidden" id="reg-captcha-answer" name="captchaAnswer" value="">
+        </div>
+
+        <button type="submit" class="btn-apple-glow w-full py-3 rounded-xl font-semibold text-sm mt-2 cursor-pointer">
+          Создать аккаунт разработчика
+        </button>
+      </form>
+
+      <!-- 2FA КОНТЕЙНЕР -->
+      <div id="login-2fa-container" class="hidden text-center py-4 space-y-4">
+        <!-- View 1: Ожидание в Telegram боте -->
+        <div id="login-2fa-tg-view" class="space-y-4">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/20 border border-brand-blue/30 flex items-center justify-center text-brand-blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/>
+            </svg>
+          </div>
+          <h4 class="text-base font-bold text-white">Подтверждение в Telegram</h4>
+          <p class="text-xs text-secondary max-w-xs mx-auto leading-relaxed">
+            Запрос отправлен в привязанный Telegram. Откройте чат с ботом и нажмите <b>«Подтвердить вход»</b> либо введите 6-значный проверочный код.
+          </p>
+          <div class="flex items-center justify-center gap-2 text-xs font-mono text-brand-blue">
+            <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>
+            <span id="login-2fa-timer">Ожидание подтверждения (180с)...</span>
+          </div>
+
+          <div class="pt-1 flex flex-col gap-2 max-w-xs mx-auto">
+            <button type="button" id="btn-switch-to-code" class="w-full py-2.5 rounded-xl border border-brand-blue/30 bg-brand-blue/10 hover:bg-brand-blue/20 text-brand-blue text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="M7 15h0"></path>
+                <path d="M12 15h0"></path>
+                <path d="M17 15h0"></path>
+              </svg>
+              Ввести 6-значный код
+            </button>
+          </div>
+        </div>
+
+        <!-- View 2: Ввод 6-значного кода CodeSlots -->
+        <div id="login-2fa-code-view" class="hidden space-y-4">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-white">Код подтверждения</h4>
+            <p class="text-xs text-secondary max-w-xs mx-auto leading-relaxed mt-1">
+              Бот отправил 6-значный код в ваш Telegram. Введите его для входа:
+            </p>
+          </div>
+
+          <!-- CodeSlots Markup -->
+          <div class="py-2 flex justify-center">
+            <div class="code-slots-wrapper" id="login-code-slots">
+              <input 
+                type="text" 
+                class="code-slots-input" 
+                id="code-slots-hidden-input" 
+                inputmode="numeric" 
+                pattern="[0-9]*" 
+                maxlength="6" 
+                autocomplete="one-time-code" 
+                aria-label="6-значный код подтверждения"
+              />
+              <div class="code-slots-row" id="code-slots-row">
+                <div class="code-slot-item is-active" data-index="0">
+                  <div class="code-slot-fill"></div>
+                  <span class="code-slot-digit"></span>
+                </div>
+                <div class="code-slot-item" data-index="1">
+                  <div class="code-slot-fill"></div>
+                  <span class="code-slot-digit"></span>
+                </div>
+                <div class="code-slot-item" data-index="2">
+                  <div class="code-slot-fill"></div>
+                  <span class="code-slot-digit"></span>
+                </div>
+                <div class="code-slot-item" data-index="3">
+                  <div class="code-slot-fill"></div>
+                  <span class="code-slot-digit"></span>
+                </div>
+                <div class="code-slot-item" data-index="4">
+                  <div class="code-slot-fill"></div>
+                  <span class="code-slot-digit"></span>
+                </div>
+                <div class="code-slot-item" data-index="5">
+                  <div class="code-slot-fill"></div>
+                  <span class="code-slot-digit"></span>
+                </div>
+
+                <!-- Gliding Caret -->
+                <div class="code-slots-caret is-visible" id="code-slots-caret">
+                  <span class="code-slots-caret-line"></span>
+                </div>
+
+                <!-- Success Wash Overlay -->
+                <div class="code-slots-wash" id="code-slots-wash">
+                  <div class="code-slots-check">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="code-slots-error" class="text-xs text-red-400 font-medium min-h-[18px]"></div>
+
+          <div class="pt-1 flex flex-col gap-2 max-w-xs mx-auto">
+            <button type="button" id="btn-switch-to-tg" class="w-full py-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-secondary hover:text-white text-xs font-medium transition-colors cursor-pointer">
+              Ждать нажатия кнопки в боте
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-cancel-2fa" class="w-full py-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-secondary hover:text-white text-xs font-medium transition-colors cursor-pointer">
+          Отменить вход
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="payment-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md hidden" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-[960px] rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-[#0c0e18] text-white flex flex-col animate-in fade-in zoom-in-95 duration-200">
+
+      <!-- Хедер модального окна в стиле UnoAuth -->
+      <div class="px-6 py-4 border-b border-white/[0.08] bg-[#111322] flex items-center justify-between select-none">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-brand-blue text-sm shadow-glow-sm">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight">Оформление подписки UnoAuth</h3>
+            <p class="text-[11px] text-secondary">Безопасная оплата через шлюз Platega.io</p>
+          </div>
+        </div>
+        <button id="btn-close-payment-modal" class="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-secondary hover:text-white flex items-center justify-center text-xs transition-colors border border-white/10 cursor-pointer" title="Закрыть" aria-label="Закрыть">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col md:flex-row flex-1 overflow-y-auto md:overflow-hidden max-h-[85vh]">
+
+        <!-- Левая колонка: выбор способов оплаты -->
+        <div class="w-full md:w-[54%] p-5 sm:p-6 bg-[#080911]/90 border-b md:border-b-0 md:border-r border-white/[0.08] overflow-y-auto custom-scrollbar flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-secondary">Способ оплаты</span>
+              <span class="text-[11px] text-white/40 font-mono">Шлюз Platega</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="payment-methods-grid">
+              <div class="col-span-2 sm:col-span-3 text-center py-12 sm:py-16 text-secondary text-xs flex flex-col items-center justify-center gap-3">
+                <span class="w-6 h-6 border-2 border-brand-blue border-t-transparent rounded-full animate-spin"></span>
+                <span class="text-xs text-secondary font-medium">Загрузка доступных способов оплаты...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/[0.06] flex items-center gap-2 text-[11px] text-secondary">
+            <svg class="w-4 h-4 text-accent-security shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Платежи защищены 256-битным шифрованием</span>
+          </div>
+        </div>
+
+        <!-- Правая колонка: параметры заказа -->
+        <div class="w-full md:w-[46%] p-5 sm:p-7 flex flex-col justify-between bg-[#0d0f19] overflow-y-auto custom-scrollbar">
+
+          <div id="pay-view-form">
+            <h3 class="text-lg sm:text-xl font-black text-white text-center mb-5 tracking-tight" id="pay-modal-title">
+              Покупка «Developer Pro на 30 дней»
+            </h3>
+
+            <!-- Выбор периода -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#141624] border border-white/10 mb-5 select-none" role="tablist">
+              <button type="button" class="pay-period-btn active text-center cursor-pointer" data-days="30" data-label="на 30 дней">
+                30 дней
+              </button>
+              <button type="button" class="pay-period-btn text-center cursor-pointer" data-days="90" data-label="на 90 дней">
+                90 дней
+              </button>
+              <button type="button" class="pay-period-btn text-center cursor-pointer" data-days="3650" data-label="Навсегда">
+                Навсегда
+              </button>
+            </div>
+
+            <!-- Привязка к аккаунту -->
+            <div class="mb-4">
+              <div id="pay-user-box" class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs">
+                <span class="text-secondary">Привязка к аккаунту:</span>
+                <span id="pay-user-display" class="font-bold text-brand-blue font-mono">—</span>
+              </div>
+              <div id="pay-guest-input-box" class="hidden mt-2">
+                <input 
+                  type="text" 
+                  id="pay-username-input" 
+                  placeholder="Логин в UnoAuth для автоматической активации" 
+                  class="w-full px-4 py-2 rounded-xl bg-[#131520] border border-white/10 text-xs text-white placeholder-secondary/50 focus:outline-none focus:border-brand-blue font-sans"
+                />
+              </div>
+            </div>
+
+            <!-- Стоимость -->
+            <div class="text-lg font-bold text-white mb-4 flex items-baseline gap-2.5">
+              <span class="text-secondary font-normal">К оплате:</span>
+              <span id="pay-modal-price" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums">1 990</span>
+              <span class="text-base text-white font-bold">₽</span>
+              <span id="pay-discount-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">-15%</span>
+            </div>
+
+            <!-- Промокод -->
+            <div class="mb-4">
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="pay-promo-input" 
+                  placeholder="Введите промокод (не обязательно)" 
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#131520] border border-white/10 text-xs sm:text-sm text-white placeholder-secondary/50 focus:outline-none focus:border-brand-blue transition-all font-sans"
+                />
+                <button type="button" id="btn-apply-promo" class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer">
+                  Применить
+                </button>
+              </div>
+              <div id="pay-promo-msg" class="hidden text-[11px] mt-1.5 font-medium"></div>
+            </div>
+
+            <div id="pay-error-banner" class="hidden mb-3 p-3 rounded-xl bg-accent-crimson/15 border border-accent-crimson/30 text-accent-crimson text-xs font-bold text-center font-mono"></div>
+
+            <!-- SlideCommit: Слайдер подтверждения оплаты (Slide to pay) -->
+            <div id="slide-commit" class="slide-commit-container w-full mb-3" style="--track-color: #151726; --handle-color: #ffffff; --success-color: #22c55e; --danger-color: #e5484d;">
+              <div 
+                id="slide-commit-track" 
+                class="slide-commit-track relative w-full h-[56px] rounded-[28px] overflow-hidden flex items-center select-none cursor-pointer"
+                role="slider"
+                tabindex="0"
+                aria-label="Проведите для оплаты"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <!-- Заливка прогресса (Fill Track) -->
+                <div id="slide-commit-fill" class="slide-commit-fill absolute left-0 top-0 bottom-0 pointer-events-none rounded-[28px]"></div>
+
+                <!-- Лейбл слайдера с анимацией мерцания (Shimmer) -->
+                <div id="slide-commit-label" class="slide-commit-label absolute inset-0 flex items-center justify-center pointer-events-none text-xs sm:text-sm font-semibold tracking-wide text-white/90 pl-14 pr-4">
+                  <span class="slide-shimmer-text flex items-center gap-2">
+                    <span id="slide-label-text">Проведите для оплаты</span>
+                    <span id="slide-commit-amount" class="text-white/70 font-mono font-medium">1 990 ₽</span>
+                    <span class="slide-shimmer-arrow">»</span>
+                  </span>
+                </div>
+
+                <!-- Ползунок слайдера (Handle) -->
+                <div id="slide-commit-handle" class="slide-commit-handle absolute left-1 top-1 bottom-1 w-[48px] h-[48px] rounded-full flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing z-10">
+                  <svg id="slide-icon-lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2.5" class="transition-opacity">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <svg id="slide-icon-spinner" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2.5" class="hidden animate-spin">
+                    <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                    <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+                  </svg>
+                  <svg id="slide-icon-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" class="hidden">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <svg id="slide-icon-fail" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" class="hidden">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Скрытая кнопка для доступности и обратной совместимости -->
+            <button type="button" id="btn-pay-proceed" class="hidden" aria-hidden="true">
+              <span id="btn-pay-proceed-label">Купить / Оплатить через Platega</span>
+            </button>
+            <p class="text-[11px] text-secondary text-center mb-3 leading-snug">
+              Нажимая кнопку, вы соглашаетесь с <a href="terms.html" target="_blank" class="text-brand-blue hover:underline">Пользовательским соглашением</a> и <a href="privacy.html" target="_blank" class="text-brand-blue hover:underline">Политикой конфиденциальности</a>.
+            </p>
+
+            <button type="button" id="btn-pay-funpay" class="hidden w-full py-3 rounded-xl font-bold text-xs sm:text-sm bg-[#e4e7eb] hover:bg-white text-black active:scale-[0.99] flex items-center justify-center gap-2 mb-4 transition-all shadow cursor-pointer">
+              <span>Оплатить через</span>
+              <span class="font-black tracking-wider bg-black text-white px-1.5 py-0.5 rounded text-[10px]">FUNPAY</span>
+            </button>
+
+            <!-- Инфо-блок -->
+            <div class="mt-2 p-3 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+              <div class="flex items-center gap-1.5 text-xs font-semibold text-white/90 mb-1">
+                <i class="bi bi-lightning-charge-fill text-accent-security"></i>
+                <span>Мгновенная активация</span>
+              </div>
+              <p class="text-[11px] text-secondary leading-relaxed font-sans">
+                После успешной оплаты в шлюзе Platega.io доступ к тарифам и функционалу UnoShield предоставляется автоматически.
+              </p>
+            </div>
+          </div>
+
+          <div id="pay-view-stub" class="hidden space-y-4 text-center py-2">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-2xl text-brand-blue shadow-glow-sm">
+              <i class="bi bi-credit-card-2-front"></i>
+            </div>
+            <div>
+              <h4 class="text-base font-bold text-white mb-1.5">Прямой перевод или поддержка</h4>
+              <p class="text-xs text-secondary leading-relaxed max-w-xs mx-auto">
+                Если вы хотите оплатить заказ напрямую по банковским реквизитам, СБП или криптовалютой без перехода в шлюз, выберите вариант ниже:
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-left text-xs font-mono space-y-2">
+              <div class="flex justify-between text-secondary">
+                <span>Выбранный тариф:</span>
+                <span class="text-white font-bold" id="stub-plan-name">Developer Pro (30 дней)</span>
+              </div>
+              <div class="flex justify-between text-secondary">
+                <span>К оплате:</span>
+                <span class="text-brand-blue font-bold" id="stub-plan-price">1 990 ₽</span>
+              </div>
+              <div class="flex justify-between text-secondary">
+                <span>Способ оплаты:</span>
+                <span class="text-white font-bold" id="stub-method-name">Platega (Банковские карты / СБП)</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-accent-amber/10 border border-accent-amber/20 text-[11px] text-accent-amber text-center">
+              Для прямого оформления или ручной активации лицензии обратитесь в службу поддержки:
+              <div class="mt-2 font-bold text-white flex flex-wrap items-center justify-center gap-3 font-mono">
+                <a href="https://t.me/unoauth_support" target="_blank" class="hover:underline text-brand-blue inline-flex items-center gap-1.5"><i class="bi bi-telegram"></i> @unoauth_support</a>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col gap-2">
+              <button type="button" id="btn-stub-invoice" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/15 transition-colors cursor-pointer">
+                Показать реквизиты для прямого перевода (СБП / Crypto)
+              </button>
+              <button type="button" id="btn-stub-back" class="w-full py-2 rounded-xl text-xs text-secondary hover:text-white transition-colors cursor-pointer">
+                ← Назад к выбору тарифа
+              </button>
+            </div>
+          </div>
+
+          <div id="pay-view-invoice" class="hidden space-y-3.5">
+            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-brand-blue/30 text-center">
+              <div class="text-[11px] text-secondary font-mono">Счет на оплату</div>
+              <div class="text-sm font-bold text-white" id="inv-order-id">#ORD-84920</div>
+              <div class="text-2xl font-extrabold text-brand-blue font-mono mt-1" id="inv-amount">1 990 ₽</div>
+              <div class="text-xs text-secondary mt-0.5" id="inv-method-name">СБП (Система быстрых платежей)</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-black/50 border border-white/10 space-y-2 font-mono text-xs">
+              <div class="flex items-center justify-between text-secondary">
+                <span>Получатель:</span>
+                <span class="text-white font-sans">UnoAuth Enterprise</span>
+              </div>
+              <div class="flex items-center justify-between text-secondary">
+                <span>Реквизиты:</span>
+                <span class="text-brand-blue font-bold select-all" id="inv-requisite">+7 (999) 000-20-26</span>
+              </div>
+              <div class="flex items-center justify-between text-secondary">
+                <span>Осталось времени:</span>
+                <span class="text-accent-amber font-bold" id="inv-timer">14:59</span>
+              </div>
+            </div>
+
+            <button type="button" id="btn-inv-confirm" class="btn-apple-glow w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2">
+              <span class="inline-flex items-center gap-1.5"><i class="bi bi-check-circle-fill text-accent-security"></i> Я оплатил</span>
+            </button>
+
+            <button type="button" id="btn-inv-back" class="w-full py-2 rounded-xl text-xs text-secondary hover:text-white bg-white/[0.05] transition-colors">
+              ⬅ Выбрать другой способ
+            </button>
+          </div>
+
+          <!-- Кнопка закрытия/отмены внизу -->
+          <div class="flex items-center justify-center pt-3 border-t border-white/[0.06] mt-4">
+            <button type="button" id="btn-pay-cancel" class="text-xs text-secondary hover:text-white transition-colors cursor-pointer py-1 px-3">
+              Отменить и закрыть
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Модальное окно: Профиль важного человека -->
+  <div id="modal-person-profile" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl hidden" role="dialog" aria-modal="true" style="display: none;">
+    <div class="relative w-full max-w-lg p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Фоновое свечение в шапке карточки -->
+      <div class="absolute -top-24 -left-24 w-60 h-60 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Кнопка закрытия -->
+      <button id="btn-close-person-modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer z-10" aria-label="Закрыть"><i class="bi bi-x-lg text-xs"></i></button>
+
+      <!-- Шапка профиля -->
+      <div class="flex items-center gap-4 mb-6 relative z-10">
+        <div id="person-modal-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex-shrink-0 overflow-hidden ring-2 ring-brand-blue/30 shadow-xl bg-black/40">
+          <!-- Аватарка -->
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="person-modal-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">Имя участника</h3>
+            <svg class="w-5 h-5 text-sky-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" title="Верифицированный профиль экосистемы">
+              <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
+              <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div id="person-modal-role" class="inline-block mt-1.5 px-2.5 py-1 rounded-lg bg-brand-blue/15 border border-brand-blue/30 text-brand-blue text-xs font-semibold">
+            Роль
+          </div>
+        </div>
+      </div>
+
+      <!-- Краткое описание -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 relative z-10 mb-6">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-secondary mb-2">Краткое описание</label>
+        <div id="person-modal-desc" class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-xs sm:text-sm text-white/90 leading-relaxed font-sans whitespace-pre-line shadow-inner">
+          Описание...
+        </div>
+      </div>
+
+      <!-- Нижняя панель действий -->
+      <div class="flex items-center justify-between gap-3 pt-4 border-t border-white/[0.08] relative z-10 flex-wrap">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <a id="person-modal-profile-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-apple-glow px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 text-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            <span>Открыть профиль</span>
+          </a>
+
+          <a id="person-modal-tg-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 text-white bg-[#229ED9]/20 hover:bg-[#229ED9]/30 border border-[#229ED9]/40 transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.15 3.35-1.35 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/>
+            </svg>
+            <span>Написать в Telegram</span>
+          </a>
+        </div>
+
+        <button type="button" id="btn-close-person-modal-footer" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-secondary hover:text-white bg-white/[0.05] hover:bg-white/10 transition-colors ml-auto cursor-pointer">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Интерактивный JS скрипт лендинга -->
+  <script src="halloween.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

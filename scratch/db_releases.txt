@@ -1,0 +1,9 @@
+163: CREATE TABLE IF NOT EXISTS releases (
+594: // retrying/failed (+cancelled for admin actions). Older releases wrote
+1695: const releases = db.prepare('SELECT * FROM releases WHERE app_id = ? ORDER BY created_at DESC').all(appId);
+1721: releases,
+1729: releasesCount: releases.length,
+2773: getReleases(userId = null, userRole = null) {
+2778: FROM releases r
+2787: FROM releases r
+2795: FROM releases r

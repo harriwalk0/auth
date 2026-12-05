@@ -1,0 +1,17 @@
+node_modules/
+.env
+data/*.db-wal
+data/*.db-shm
+data/*.db
+data/*.sqlite*
+data/backups/
+data/uploads/*
+!data/uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+[Bb]in/
+[Oo]bj/
+publish/

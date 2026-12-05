@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Статус серверов — UnoAuth Technologies</title>
+  <meta name="description" content="Мониторинг работоспособности серверов, шлюзов авторизации и подсистем защиты UnoAuth в реальном времени.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'brand-blue': '#2997ff',
+            'accent-security': '#30d158',
+            'accent-crimson': '#ff453a',
+            'secondary': '#86868b'
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Menlo', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#000000] text-[#f5f5f7] antialiased min-h-screen flex flex-col justify-between selection:bg-[#2997ff] selection:text-white">
+
+  <!-- Фоновые декорации -->
+  <div class="fixed inset-0 z-0 bg-grid-pattern opacity-20 pointer-events-none" aria-hidden="true"></div>
+
+  <!-- Хедер -->
+  <header class="relative z-10 w-full border-b border-white/[0.08] bg-[#060609]/80 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="flex items-center gap-2 group text-white hover:text-brand-blue transition-colors">
+          <span class="font-bold text-lg tracking-tight">Uno<span class="text-brand-blue">Auth</span></span>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-white/60 border border-white/10">Status</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="text-xs text-secondary hover:text-white transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-white/[0.05]">
+          <span>← На главную</span>
+        </a>
+        <a href="dashboard.html" class="btn-apple-primary text-xs font-semibold px-4 py-1.5 rounded-full">
+          Личный кабинет
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 w-full flex-1 space-y-8">
+    
+    <!-- Главный баннер общего статуса -->
+    <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#0c1a10] to-[#080d0a] border border-emerald-500/30 shadow-[0_0_50px_rgba(48,209,88,0.1)]">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+            <svg class="w-6 h-6 stroke-current stroke-2" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight" id="status-headline">
+              Все системы работают в штатном режиме
+            </h1>
+            <p class="text-xs sm:text-sm text-secondary mt-1">
+              Глобальная сеть валидации лицензий и защиты софта полностью работоспособна.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs font-mono text-white/80">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="status-live-clock">Обновлено только что</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/[0.08] text-xs">
+        <div>
+          <div class="text-secondary mb-1">Доступность (90 дн.)</div>
+          <div class="text-lg sm:text-xl font-bold font-mono text-emerald-400" id="metric-uptime">99.99%</div>
+        </div>
+        <div>
+          <div class="text-secondary mb-1">Средняя задержка</div>
+          <div class="text-lg sm:text-xl font-bold font-mono text-white" id="metric-latency">3.8 ms</div>
+        </div>
+        <div>
+          <div class="text-secondary mb-1">Активных лицензий</div>
+          <div class="text-lg sm:text-xl font-bold font-mono text-white" id="metric-licenses">—</div>
+        </div>
+        <div>
+          <div class="text-secondary mb-1">Отражено угроз</div>
+          <div class="text-lg sm:text-xl font-bold font-mono text-brand-blue" id="metric-threats">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Список подсистем -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-secondary">Работоспособность подсистем</h2>
+        <span class="text-xs text-secondary font-mono">100% Operational</span>
+      </div>
+
+      <div class="rounded-2xl border border-white/[0.08] bg-[#0c0d14] divide-y divide-white/[0.06] overflow-hidden">
+        
+        <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+          <div>
+            <div class="text-sm font-semibold text-white">API & Authentication Gateway</div>
+            <div class="text-xs text-secondary mt-0.5">Вход в систему, регистрация разработчиков и веб-сессии</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-medium text-emerald-400">Оперативно</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+          <div>
+            <div class="text-sm font-semibold text-white">Anycast Edge Protection & Anti-DDoS</div>
+            <div class="text-xs text-secondary mt-0.5">Европейский и Азиатский узлы с фильтрацией SYN/UDP флуда</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-medium text-emerald-400">Оперативно</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+          <div>
+            <div class="text-sm font-semibold text-white">Криптографический сервер лицензий (RSA-4096)</div>
+            <div class="text-xs text-secondary mt-0.5">Выпуск ключей, онлайн-верификация HWID и проверка срока действия</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-medium text-emerald-400">Оперативно</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+          <div>
+            <div class="text-sm font-semibold text-white">База данных & Репликация (SQLite Native WAL)</div>
+            <div class="text-xs text-secondary mt-0.5">Хранилище сессий, защищаемых приложений и журнал аудита</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-medium text-emerald-400">Оперативно</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+          <div>
+            <div class="text-sm font-semibold text-white">Telegram 2FA & Notification Bot</div>
+            <div class="text-xs text-secondary mt-0.5">Двухфакторное подтверждение входов и аварийные уведомления</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-medium text-emerald-400">Оперативно</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:px-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+          <div>
+            <div class="text-sm font-semibold text-white">Live Audit & Security Interceptor</div>
+            <div class="text-xs text-secondary mt-0.5">Детектор x64dbg/Cheat Engine, дампа памяти и подмены SMBIOS</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-medium text-emerald-400">Оперативно</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Сырой API статус для разработчиков -->
+    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+      <div>
+        <div class="font-semibold text-white">Автоматизированный мониторинг (JSON API)</div>
+        <div class="text-secondary mt-0.5">Для систем внешнего мониторинга (Uptime Kuma, Zabbix, Datadog) используйте эндпоинт телеметрии.</div>
+      </div>
+      <a href="/api/public/telemetry?format=json" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-brand-blue font-mono font-medium transition-colors shrink-0">
+        GET /api/public/telemetry →
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Футер -->
+  <footer class="relative z-10 border-t border-white/[0.08] py-6 text-center text-xs text-secondary bg-[#060609]/60">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>© 2026 UnoAuth Technologies Inc. Все системы защищены.</div>
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="hover:text-white transition-colors">Главная</a>
+        <a href="terms.html" class="hover:text-white transition-colors">Условия</a>
+        <a href="privacy.html" class="hover:text-white transition-colors">Конфиденциальность</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    async function fetchTelemetry() {
+      try {
+        const res = await fetch('/api/public/telemetry?format=json');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        if (data.uptimePercent) {
+          document.getElementById('metric-uptime').textContent = data.uptimePercent + '%';
+        }
+        if (data.avgLatencyMs) {
+          document.getElementById('metric-latency').textContent = data.avgLatencyMs + ' ms';
+        }
+        if (data.databaseMetrics) {
+          document.getElementById('metric-licenses').textContent = data.databaseMetrics.activeLicensesInDb ?? '—';
+          document.getElementById('metric-threats').textContent = data.databaseMetrics.realEventsCount ?? '—';
+        }
+        document.getElementById('status-live-clock').textContent = 'Обновлено ' + new Date().toLocaleTimeString('ru-RU');
+      } catch (e) {
+        console.warn('Telemetry load failed:', e);
+      }
+    }
+    fetchTelemetry();
+    setInterval(fetchTelemetry, 15000);
+  </script>
+</body>
+</html>

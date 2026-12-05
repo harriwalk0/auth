@@ -1,0 +1,28 @@
+{
+  "name": "unoauth-landing",
+  "version": "2.4.0",
+  "description": "UnoAuth — Software Protection, Licensing & Security Platform",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/subscriptions_and_manage_apps.test.js tests/shield_security_radar_killswitch.test.js tests/releases_entitlements_sdk.test.js tests/webhook.test.js tests/sessions_management.test.js tests/security_audit.test.js tests/friends_and_profile.test.js tests/admin_verify_accounts.test.js tests/shop_bots.test.js tests/features_expansion.test.js tests/crash_sharing_hwid.test.js",
+    "test:cli": "node TEST/cli_system_test.js",
+    "build": "npx vite build",
+    "preview": "node server.js",
+    "backup": "node scripts/backup.js"
+  },
+  "bin": {
+    "unoauth": "./bin/unoauth.js"
+  },
+  "keywords": [
+    "software-protection",
+    "licensing",
+    "anti-tamper",
+    "hwid-lock"
+  ],
+  "author": "UnoAuth Core Security Team",
+  "license": "MIT"
+}

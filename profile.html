@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title id="page-title">Профиль разработчика — UnoAuth</title>
+  <meta name="description" content="Публичный профиль разработчика в экосистеме защиты ПО UnoAuth.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  
+  <!-- Tailwind CSS & Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#0066FF',
+              hover: '#0052CC',
+              dark: '#030712'
+            },
+            accent: {
+              security: '#30d158',
+              crimson: '#ff453a',
+              amber: '#ffd60a',
+              purple: '#bf5af2'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #060609;
+      color: #f3f4f6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    #profile-page-bg {
+      background-color: #060609;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .profile-banner-bg {
+      background: linear-gradient(135deg, rgba(0, 102, 255, 0.25) 0%, rgba(191, 90, 242, 0.2) 50%, rgba(6, 6, 9, 0.95) 100%);
+      background-size: cover;
+      background-position: center;
+    }
+    /* Liquid Glass (Authentic Apple iOS 18 / visionOS Ice Glass) */
+    .liquid-glass-active,
+    .liquid-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.10) 100%) !important;
+      backdrop-filter: blur(32px) saturate(210%) brightness(108%) !important;
+      -webkit-backdrop-filter: blur(32px) saturate(210%) brightness(108%) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.40) !important;
+      box-shadow: 
+        inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1px 2px 0 rgba(255, 255, 255, 0.25),
+        inset 0 0 25px 0 rgba(255, 255, 255, 0.10),
+        0 24px 60px -12px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+      transition: all 0.3s ease;
+    }
+    .liquid-glass-active:hover,
+    .liquid-glass:hover {
+      border-color: rgba(255, 255, 255, 0.55) !important;
+      box-shadow: 
+        inset 0 2px 2px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 2px 0 rgba(255, 255, 255, 0.35),
+        inset 0 0 35px 0 rgba(255, 255, 255, 0.15),
+        0 30px 70px -10px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+    }
+    .liquid-glass-card-active,
+    .liquid-glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%) !important;
+      backdrop-filter: blur(24px) saturate(200%) brightness(110%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(110%) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+      box-shadow: 
+        inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.70),
+        inset 0 0 15px 0 rgba(255, 255, 255, 0.08),
+        0 10px 25px -4px rgba(0, 0, 0, 0.25) !important;
+      transition: all 0.25s ease;
+    }
+    .liquid-glass-card-active:hover,
+    .liquid-glass-card:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.60) !important;
+      box-shadow: 
+        inset 0 2px 2px 0 rgba(255, 255, 255, 0.90),
+        inset 0 0 20px 0 rgba(255, 255, 255, 0.12),
+        0 14px 30px -4px rgba(0, 0, 0, 0.35) !important;
+      transform: translateY(-1.5px);
+    }
+    .liquid-glass-pill-active,
+    .liquid-glass-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+      backdrop-filter: blur(24px) saturate(200%) brightness(110%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(110%) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.40) !important;
+      box-shadow: 
+        inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.70),
+        0 8px 20px -3px rgba(0, 0, 0, 0.25) !important;
+      transition: all 0.25s ease;
+    }
+    /* Solid Dark Panels (When Liquid Glass is OFF - crisp matte dark UI) */
+    .solid-dark-card {
+      background: #0d0e15 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7) !important;
+      transition: all 0.3s ease;
+    }
+    .solid-dark-card:hover {
+      border-color: rgba(255, 255, 255, 0.15) !important;
+      box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.85) !important;
+    }
+    .solid-dark-subcard {
+      background: #141522 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.06) !important;
+      box-shadow: none !important;
+      transition: all 0.25s ease;
+    }
+    .solid-dark-subcard:hover {
+      background: #1a1b2b !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      transform: translateY(-1px);
+    }
+    .solid-dark-pill {
+      background: #141522 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: none !important;
+      transition: all 0.25s ease;
+    }
+    .glass-card {
+      background: rgba(14, 14, 22, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-header {
+      background: rgba(6, 6, 9, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @keyframes eq-pulse {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+    .eq-bar-1 { animation: eq-pulse 0.8s ease-in-out infinite; }
+    .eq-bar-2 { animation: eq-pulse 1.1s ease-in-out infinite 0.2s; }
+    .eq-bar-3 { animation: eq-pulse 0.7s ease-in-out infinite 0.4s; }
+    .eq-bar-4 { animation: eq-pulse 1.3s ease-in-out infinite 0.1s; }
+    .eq-paused { animation-play-state: paused !important; height: 4px !important; }
+    /* ElasticSlider Animations & Styles */
+    @keyframes elasticPopupIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.92);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes elasticPopupOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.93);
+      }
+    }
+    .elastic-popup-open {
+      animation: elasticPopupIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .elastic-popup-close {
+      animation: elasticPopupOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    #elastic-slider-track-outer {
+      transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1), margin 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #elastic-slider-left-icon, #elastic-slider-right-icon {
+      transition: transform 0.1s ease-out, color 0.15s ease;
+    }
+  </style>
+</head>
+<body class="selection:bg-brand-blue selection:text-white flex flex-col justify-between min-h-screen relative">
+
+  <!-- Fullscreen Custom Page Background & Frosted Ambient Overlay -->
+  <div id="profile-page-bg" class="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat transition-all duration-700"></div>
+  <div id="profile-page-overlay" class="fixed inset-0 pointer-events-none z-0 bg-black/50 transition-opacity duration-700"></div>
+
+  <!-- Навигация -->
+  <header class="sticky top-0 z-40 glass-header px-4 sm:px-8 py-3.5 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="flex items-center gap-2 group">
+        <span class="font-extrabold text-base tracking-tight text-white group-hover:text-brand-blue transition-colors">UnoAuth</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-pulse"></span>
+      </a>
+      <span class="text-white/20 text-xs hidden sm:inline">•</span>
+      <span class="text-xs text-white/50 hidden sm:inline">Профиль разработчика</span>
+    </div>
+
+    <div class="flex items-center gap-2.5" id="nav-auth-section">
+      <!-- Заполняется динамически (кнопка входа или ссылка в дашборд) -->
+      <a href="dashboard.html" class="hidden px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors" id="btn-goto-dashboard">
+        В дашборд →
+      </a>
+      <a href="index.html" class="px-3.5 py-1.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-xs font-semibold text-white transition-colors shadow-lg shadow-brand-blue/20" id="btn-login-header">
+        Войти
+      </a>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="relative z-10 flex-1 container mx-auto px-4 sm:px-6 py-6 sm:py-10 max-w-4xl">
+
+    <!-- Загрузка / скелетон -->
+    <div id="profile-loading" class="glass-card rounded-3xl p-12 text-center text-secondary text-xs">
+      <div class="inline-flex items-center gap-3">
+        <span class="w-3 h-3 rounded-full bg-brand-blue animate-ping"></span>
+        <span class="text-sm font-medium text-white/80">Загрузка профиля...</span>
+      </div>
+    </div>
+
+    <!-- Ошибка: пользователь не найден -->
+    <div id="profile-error" class="hidden glass-card rounded-3xl p-12 text-center max-w-md mx-auto my-12">
+      <div class="w-14 h-14 rounded-2xl bg-accent-crimson/15 border border-accent-crimson/30 text-accent-crimson mx-auto flex items-center justify-center mb-4">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h2 class="text-lg font-bold text-white mb-1">Пользователь не найден</h2>
+      <p class="text-xs text-secondary mb-6">Возможно, ссылка устарела или указанный никнейм не зарегистрирован в системе UnoAuth.</p>
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors">
+        На главную
+      </a>
+    </div>
+
+    <!-- Карточка профиля -->
+    <div id="profile-container" class="hidden space-y-6">
+
+      <!-- Баннер и аватар -->
+      <div class="relative rounded-3xl overflow-hidden transition-all duration-300" id="main-profile-card">
+        
+        <!-- Верхний баннер -->
+        <div id="profile-banner" class="profile-banner-bg w-full h-44 sm:h-64 relative border-b border-white/[0.08]">
+          <div id="profile-banner-overlay" class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/20 pointer-events-none transition-all duration-300"></div>
+          
+          <!-- Быстрая кнопка поделиться на баннере -->
+          <button id="btn-share-banner" class="absolute top-4 right-4 px-3.5 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/15 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-lg cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+            <span>Поделиться</span>
+          </button>
+        </div>
+
+        <!-- Тело профиля с перекрытием аватара -->
+        <div class="p-6 sm:p-8 pt-0 relative">
+          
+          <!-- Аватар и кнопки действий -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-16 sm:-mt-20 mb-6">
+            
+            <!-- Аватарка -->
+            <div class="relative inline-block flex-shrink-0">
+              <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-3xl border-4 border-[#0e0e16]/80 bg-[#060609] overflow-hidden shadow-2xl relative group" id="avatar-container">
+                <div id="avatar-initials" class="w-full h-full flex items-center justify-center text-2xl sm:text-4xl font-extrabold text-brand-blue bg-brand-blue/15 font-mono">
+                  UA
+                </div>
+                <img id="avatar-img" src="" alt="Avatar" class="w-full h-full object-cover hidden">
+              </div>
+              <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-accent-security border-2 border-[#0e0e16] shadow-md" title="В сети"></span>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="flex items-center gap-2.5 flex-wrap" id="profile-actions-bar">
+              <button id="btn-copy-link" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer" title="Скопировать ссылку">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span id="copy-btn-text">Копировать ссылку</span>
+              </button>
+
+              <button id="btn-friend-action" class="btn-apple-glow px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <line x1="19" y1="8" x2="19" y2="14"/>
+                  <line x1="22" y1="11" x2="16" y2="11"/>
+                </svg>
+                <span id="friend-btn-text">Добавить в друзья</span>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Имя и бейджи -->
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="inline-flex items-center gap-2 min-w-0">
+                  <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate" id="profile-name">
+                    Загрузка...
+                  </h1>
+                  <span id="profile-verified-badge" class="hidden flex-shrink-0 items-center" style="display: none;" title="Верифицированный профиль UnoAuth">
+                    <svg class="w-6 h-6 flex-shrink-0 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" viewBox="0 0 24 24" fill="none">
+      <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#38BDF8"/>
+      <path d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.33 4.99-4.99 1.41 1.41-6.4 6.41z" fill="#FFFFFF"/>
+    </svg>
+                  </span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-brand-blue/15 border border-brand-blue/30 text-brand-blue" id="profile-plan-badge">
+                  Developer Pro
+                </span>
+              </div>
+              <div class="text-xs text-secondary font-mono mt-1" id="profile-username">
+                @username
+              </div>
+            </div>
+
+            <!-- Статус -->
+            <div id="profile-status-wrapper" class="hidden">
+              <div id="profile-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-white/90 transition-all">
+                <span class="text-brand-blue font-bold"><i class="bi bi-chat-quote-fill"></i></span>
+                <span id="profile-status-text" class="italic">Статус</span>
+              </div>
+            </div>
+
+            <!-- Био / О себе -->
+            <div class="pt-2">
+              <p class="text-xs sm:text-sm text-secondary leading-relaxed max-w-2xl whitespace-pre-line" id="profile-bio">
+                Описание профиля отсутствует.
+              </p>
+            </div>
+
+            <!-- Саундтрек профиля (инлайн бейдж с идеально выровненной кнопкой) -->
+            <div id="profile-music-inline" class="hidden pt-3">
+              <div id="profile-music-inline-pill" class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl transition-all max-w-full">
+                <button type="button" id="btn-inline-play-pause" class="w-7 h-7 rounded-full bg-brand-blue/20 hover:bg-brand-blue/30 border border-brand-blue/40 text-brand-blue flex items-center justify-center transition-all flex-shrink-0 cursor-pointer p-0 m-0 leading-none shadow-sm" title="Слушать">
+                  <svg id="inline-icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="m-auto translate-x-[0.5px]">
+                    <polygon points="6 4 18 12 6 20"/>
+                  </svg>
+                  <svg id="inline-icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="hidden m-auto" style="display: none;">
+                    <rect x="5.5" y="4" width="4" height="16" rx="1.5"/>
+                    <rect x="14.5" y="4" width="4" height="16" rx="1.5"/>
+                  </svg>
+                </button>
+                <div class="flex items-center gap-2 truncate">
+                  <div class="inline-flex items-center gap-0.5 h-3 flex-shrink-0">
+                    <span class="w-1 bg-brand-blue rounded-full eq-bar-1 eq-paused"></span>
+                    <span class="w-1 bg-brand-blue rounded-full eq-bar-2 eq-paused"></span>
+                    <span class="w-1 bg-brand-blue rounded-full eq-bar-3 eq-paused"></span>
+                    <span class="w-1 bg-brand-blue rounded-full eq-bar-4 eq-paused"></span>
+                  </div>
+                  <span class="text-xs font-semibold text-white truncate" id="profile-music-inline-title">Саундтрек профиля</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Разделитель и метаданные (Жидкое стекло на карточках) -->
+          <div class="mt-8 pt-6 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+            <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
+              <span class="text-secondary text-[11px] block mb-1">Организация</span>
+              <span class="font-semibold text-white truncate block" id="meta-company">—</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
+              <span class="text-secondary text-[11px] block mb-1">Друзей</span>
+              <span class="font-semibold text-white font-mono block" id="meta-friends-count">0</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
+              <span class="text-secondary text-[11px] block mb-1">На платформе</span>
+              <span class="font-semibold text-white block" id="meta-joined">—</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl profile-stat-box transition-all">
+              <span class="text-secondary text-[11px] block mb-1">Статус экосистемы</span>
+              <span class="font-semibold text-accent-security flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-accent-security animate-pulse"></span>
+                Active Member
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Баннер экосистемы UnoAuth -->
+      <div id="ecosystem-banner-card" class="p-6 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all duration-300">
+        <div>
+          <h3 class="text-sm font-bold text-white mb-1">Защитите свои программные продукты с UnoAuth</h3>
+          <p class="text-xs text-secondary max-w-xl">Аппаратная привязка HWID, защита от реверса x64dbg/IDA Pro, облачное лицензирование и моментальные вебхуки.</p>
+        </div>
+        <a href="index.html#pricing" class="btn-apple-glow px-4 py-2.5 rounded-xl text-xs font-semibold flex-shrink-0">
+          Узнать подробнее
+        </a>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Футер -->
+  <footer class="relative z-10 border-t border-white/[0.06] py-6 text-center text-xs text-secondary">
+    <div class="container mx-auto px-4">
+      <p>© 2026 UnoAuth Platform. Защита программного обеспечения и управление лицензиями.</p>
+    </div>
+  </footer>
+
+  <!-- Floating Profile Audio Widget -->
+  <div id="profile-music-widget" class="fixed bottom-6 left-6 z-40 hidden max-w-xs sm:max-w-sm">
+
+    <!-- ElasticSlider Volume Control Popup (ReactBits port) -->
+    <div id="profile-volume-popup" class="hidden absolute bottom-[calc(100%+12px)] left-0 w-72 sm:w-80 p-4 rounded-2xl select-none z-50 solid-dark-pill shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-blue">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span class="text-[11px] font-semibold tracking-wide text-white/90">Громкость</span>
+        </div>
+        <div class="flex items-center gap-1.5 font-mono text-[11px]">
+          <span id="elastic-slider-value-text" class="px-2 py-0.5 rounded-md bg-white/[0.08] text-brand-blue font-bold tracking-wider">750</span>
+          <span id="elastic-slider-percent-text" class="text-[10px] text-white/40">50%</span>
+        </div>
+      </div>
+
+      <!-- ElasticSlider Component Root -->
+      <div id="elastic-slider-container" class="flex flex-col items-center justify-center gap-1 w-full">
+        <div id="elastic-slider-root" class="flex w-full touch-none select-none items-center justify-center gap-2.5 transition-all duration-150">
+          <!-- Left Icon (Starting value / min volume) -->
+          <button type="button" id="elastic-slider-left-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer flex-shrink-0" title="Минимум (500 / без звука)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+
+          <!-- Interactive Elastic Track Area -->
+          <div id="elastic-slider-track-wrap" class="relative flex w-full flex-grow cursor-grab active:cursor-grabbing touch-none select-none items-center py-3">
+            <div id="elastic-slider-track-outer" class="flex flex-grow h-2 rounded-full overflow-hidden bg-white/[0.12] relative will-change-transform">
+              <div id="elastic-slider-fill" class="h-full rounded-full bg-gradient-to-r from-brand-blue via-blue-500 to-indigo-400 relative shadow-[0_0_12px_rgba(0,102,255,0.5)] will-change-[width]" style="width: 50%;">
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9),0_1px_3px_rgba(0,0,0,0.6)] pointer-events-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Icon (Max value / full volume) -->
+          <button type="button" id="elastic-slider-right-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer flex-shrink-0" title="Максимум (1000 / 100%)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="profile-music-widget-pill" class="rounded-2xl p-3 px-4 shadow-2xl flex items-center gap-3 transition-all">
+      <button type="button" id="btn-audio-play-pause" class="w-9 h-9 rounded-full bg-brand-blue/20 hover:bg-brand-blue/30 border border-brand-blue/40 text-brand-blue flex items-center justify-center transition-all flex-shrink-0 cursor-pointer shadow-lg shadow-brand-blue/20 p-0 m-0 leading-none" title="Воспроизвести / Пауза">
+        <svg id="audio-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="m-auto translate-x-[0.5px]">
+          <polygon points="6 4 18 12 6 20"/>
+        </svg>
+        <svg id="audio-icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="hidden m-auto" style="display: none;">
+          <rect x="5.5" y="4" width="4" height="16" rx="1.5"/>
+          <rect x="14.5" y="4" width="4" height="16" rx="1.5"/>
+        </svg>
+      </button>
+
+      <div class="min-w-0 flex-1 pr-2">
+        <div class="flex items-center gap-1.5">
+          <div class="inline-flex items-center gap-0.5 h-3 flex-shrink-0">
+            <span class="w-1 bg-brand-blue rounded-full eq-bar-1 eq-paused"></span>
+            <span class="w-1 bg-brand-blue rounded-full eq-bar-2 eq-paused"></span>
+            <span class="w-1 bg-brand-blue rounded-full eq-bar-3 eq-paused"></span>
+            <span class="w-1 bg-brand-blue rounded-full eq-bar-4 eq-paused"></span>
+          </div>
+          <span class="text-[10px] uppercase font-bold tracking-wider text-brand-blue">Музыка профиля</span>
+        </div>
+        <div class="text-xs font-semibold text-white truncate mt-0.5" id="audio-track-title">Трек профиля</div>
+      </div>
+
+      <button type="button" id="btn-audio-mute" class="p-2 rounded-lg text-secondary hover:text-white transition-colors cursor-pointer" title="Регулятор громкости">
+        <svg id="audio-icon-volume" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        <svg id="audio-icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+    <audio id="profile-audio" preload="auto" loop class="hidden"></audio>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Client JavaScript -->
+  <script src="glass-surface.js"></script>
+  <script>
+    (function() {
+      let currentUser = null;
+      let targetProfile = null;
+      const token = localStorage.getItem('unoauth_token') || sessionStorage.getItem('unoauth_token');
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold text-white pointer-events-auto flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
+        
+        if (type === 'success') {
+          toast.classList.add('bg-accent-security/90', 'border', 'border-accent-security');
+        } else if (type === 'error') {
+          toast.classList.add('bg-accent-crimson/90', 'border', 'border-accent-crimson');
+        } else {
+          toast.classList.add('bg-[#141420]/95', 'border', 'border-white/10');
+        }
+
+        toast.innerHTML = `<span>${message}</span>`;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Check current session
+      async function checkAuth() {
+        if (!token) return;
+        try {
+          const res = await fetch('/api/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.user) {
+              currentUser = data.user;
+              document.getElementById('btn-goto-dashboard')?.classList.remove('hidden');
+              document.getElementById('btn-login-header')?.classList.add('hidden');
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Get target user from URL query or path
+      function getTargetUsername() {
+        const params = new URLSearchParams(window.location.search);
+        let u = params.get('u') || params.get('user') || params.get('username') || params.get('id');
+        if (!u) {
+          const pathParts = window.location.pathname.split('/').filter(Boolean);
+          if (pathParts[0] === 'profile' || pathParts[0] === 'p') {
+            u = pathParts[1];
+          }
+        }
+        return u;
+      }
+
+      async function loadProfile() {
+        const username = getTargetUsername();
+        if (!username) {
+          showError();
+          return;
+        }
+
+        try {
+          const headers = {};
+          if (token) headers['Authorization'] = `Bearer ${token}`;
+
+          const res = await fetch(`/api/public/profile/${encodeURIComponent(username)}`, { headers });
+          if (!res.ok) {
+            showError();
+            return;
+          }
+
+          const data = await res.json();
+          if (!data || !data.user) {
+            showError();
+            return;
+          }
+
+          targetProfile = data.user;
+          renderProfile(targetProfile);
+        } catch (e) {
+          showError();
+        }
+      }
+
+      function showError() {
+        document.getElementById('profile-loading')?.classList.add('hidden');
+        document.getElementById('profile-container')?.classList.add('hidden');
+        document.getElementById('profile-error')?.classList.remove('hidden');
+      }
+
+      function renderProfile(user) {
+        document.getElementById('profile-loading')?.classList.add('hidden');
+        document.getElementById('profile-error')?.classList.add('hidden');
+        document.getElementById('profile-container')?.classList.remove('hidden');
+
+        document.title = `${user.name} (@${user.username}) — UnoAuth`;
+        document.getElementById('page-title').textContent = `${user.name} (@${user.username}) — UnoAuth`;
+
+        document.getElementById('profile-name').textContent = user.name || user.username;
+        document.getElementById('profile-username').textContent = `@${user.username}`;
+        document.getElementById('meta-company').textContent = user.company || 'Независимый разработчик';
+        document.getElementById('meta-friends-count').textContent = user.friends_count || 0;
+
+        if (user.created_at) {
+          const d = new Date(user.created_at);
+          document.getElementById('meta-joined').textContent = !isNaN(d.getTime()) 
+            ? d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
+            : '—';
+        }
+
+        // Plan Badge
+        const planBadge = document.getElementById('profile-plan-badge');
+        if (planBadge) {
+          planBadge.textContent = user.role === 'admin' ? 'Administrator' : (user.plan || 'Developer');
+          if (user.role === 'admin') {
+            planBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          }
+        }
+
+        // Verification Badge (Default: unverified / hidden)
+        const verifiedBadge = document.getElementById('profile-verified-badge');
+        if (verifiedBadge) {
+          if (user.is_verified === 1 || user.is_verified === true) {
+            verifiedBadge.classList.remove('hidden');
+            verifiedBadge.style.display = 'inline-flex';
+          } else {
+            verifiedBadge.classList.add('hidden');
+            verifiedBadge.style.display = 'none';
+          }
+        }
+
+        // Bio
+        const bioEl = document.getElementById('profile-bio');
+        if (bioEl) {
+          bioEl.textContent = user.bio && user.bio.trim() ? user.bio : 'Разработчик пока не добавил описание профиля.';
+        }
+
+        // Status
+        if (user.status_text && user.status_text.trim()) {
+          document.getElementById('profile-status-wrapper')?.classList.remove('hidden');
+          document.getElementById('profile-status-text').textContent = user.status_text;
+        }
+
+        // Avatar
+        const avatarImg = document.getElementById('avatar-img');
+        const avatarInitials = document.getElementById('avatar-initials');
+        if (user.avatar_url) {
+          avatarImg.src = user.avatar_url;
+          avatarImg.style.objectPosition = user.avatar_position || '50% 50%';
+          avatarImg.classList.remove('hidden');
+          avatarInitials.classList.add('hidden');
+        } else {
+          avatarImg.classList.add('hidden');
+          avatarInitials.classList.remove('hidden');
+          const parts = (user.name || user.username || 'Dev').trim().split(' ');
+          avatarInitials.textContent = (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)).toUpperCase();
+        }
+
+        // Banner
+        const bannerEl = document.getElementById('profile-banner');
+        if (bannerEl && user.banner_url) {
+          if (user.banner_url.startsWith('linear-gradient') || user.banner_url.startsWith('radial-gradient')) {
+            bannerEl.style.background = user.banner_url;
+          } else {
+            bannerEl.style.backgroundImage = `url('${user.banner_url}')`;
+          }
+        }
+
+        // Full Page Background
+        const isLiquidGlass = user.profile_liquid_glass !== 0;
+        const pageBgEl = document.getElementById('profile-page-bg');
+        const pageOverlayEl = document.getElementById('profile-page-overlay');
+        if (user.profile_bg_url && String(user.profile_bg_url).trim()) {
+          const bgVal = String(user.profile_bg_url).trim();
+          if (bgVal.startsWith('linear-gradient') || bgVal.startsWith('radial-gradient')) {
+            document.body.style.background = bgVal;
+            document.body.style.backgroundAttachment = 'fixed';
+            if (pageBgEl) {
+              pageBgEl.style.background = bgVal;
+              pageBgEl.style.backgroundAttachment = 'fixed';
+              pageBgEl.style.display = 'block';
+            }
+          } else {
+            document.body.style.background = `#060609 url('${bgVal}') center/cover no-repeat fixed`;
+            if (pageBgEl) {
+              pageBgEl.style.background = '';
+              pageBgEl.style.backgroundImage = `url('${bgVal}')`;
+              pageBgEl.style.backgroundSize = 'cover';
+              pageBgEl.style.backgroundPosition = 'center';
+              pageBgEl.style.backgroundAttachment = 'fixed';
+              pageBgEl.style.backgroundRepeat = 'no-repeat';
+              pageBgEl.style.display = 'block';
+            }
+          }
+          if (pageOverlayEl) {
+            pageOverlayEl.style.display = 'block';
+            pageOverlayEl.style.opacity = isLiquidGlass ? '0.25' : '0.55';
+          }
+        } else {
+          document.body.style.background = '#060609';
+          if (pageBgEl) {
+            pageBgEl.style.background = '#060609';
+            pageBgEl.style.backgroundImage = '';
+            pageBgEl.style.display = 'none';
+          }
+          if (pageOverlayEl) {
+            pageOverlayEl.style.display = 'none';
+          }
+        }
+
+        // Liquid Glass Mode Switcher (Authentic iOS 18 Ice Glass vs Solid Dark Matte)
+        const mainCard = document.getElementById('main-profile-card');
+        const ecosystemCard = document.getElementById('ecosystem-banner-card');
+        const statCards = document.querySelectorAll('.profile-stat-box');
+        const bannerOverlay = document.getElementById('profile-banner-overlay');
+        const musicInlinePill = document.getElementById('profile-music-inline-pill');
+        const musicWidgetPill = document.getElementById('profile-music-widget-pill');
+        const statusPill = document.getElementById('profile-status-pill');
+        const volumePopup = document.getElementById('profile-volume-popup');
+
+        if (isLiquidGlass) {
+          // Liquid Glass ON - Apple GlassSurface with Real Optical Dispersion
+          if (typeof window.applyGlassSurface === 'function') {
+            const glassOpts = {
+              displace: 0,
+              distortionScale: -150,
+              redOffset: -30,
+              greenOffset: 15,
+              blueOffset: 25,
+              brightness: 60,
+              opacity: 0.8,
+              mixBlendMode: 'screen',
+              backgroundOpacity: 0.05
+            };
+            if (mainCard) window.applyGlassSurface(mainCard, { ...glassOpts, borderRadius: 24 });
+            if (ecosystemCard) window.applyGlassSurface(ecosystemCard, { ...glassOpts, borderRadius: 24 });
+            statCards.forEach(c => window.applyGlassSurface(c, { ...glassOpts, borderRadius: 16, backgroundOpacity: 0.08 }));
+            if (musicInlinePill) window.applyGlassSurface(musicInlinePill, { ...glassOpts, borderRadius: 16 });
+            if (musicWidgetPill) window.applyGlassSurface(musicWidgetPill, { ...glassOpts, borderRadius: 20 });
+            if (volumePopup) window.applyGlassSurface(volumePopup, { ...glassOpts, borderRadius: 16 });
+            if (statusPill) window.applyGlassSurface(statusPill, { ...glassOpts, borderRadius: 12 });
+          } else {
+            mainCard?.classList.add('liquid-glass-active');
+            ecosystemCard?.classList.add('liquid-glass-active');
+            statCards.forEach(c => c.classList.add('liquid-glass-card-active'));
+            if (musicInlinePill) musicInlinePill.classList.add('liquid-glass-pill-active');
+            if (musicWidgetPill) musicWidgetPill.classList.add('liquid-glass-pill-active');
+            if (volumePopup) volumePopup.classList.add('liquid-glass-pill-active');
+            if (statusPill) statusPill.classList.add('liquid-glass-pill-active');
+          }
+
+          mainCard?.classList.remove('solid-dark-card');
+          ecosystemCard?.classList.remove('solid-dark-card');
+          statCards.forEach(c => c.classList.remove('solid-dark-subcard'));
+          if (bannerOverlay) {
+            bannerOverlay.className = 'absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/20 pointer-events-none transition-all duration-300';
+          }
+          if (musicInlinePill) musicInlinePill.classList.remove('solid-dark-pill');
+          if (musicWidgetPill) musicWidgetPill.classList.remove('solid-dark-pill');
+          if (volumePopup) volumePopup.classList.remove('solid-dark-pill');
+          if (statusPill) statusPill.classList.remove('solid-dark-pill');
+        } else {
+          // Liquid Glass OFF - Solid Dark Matte Panels
+          if (typeof window.removeGlassSurface === 'function') {
+            if (mainCard) window.removeGlassSurface(mainCard);
+            if (ecosystemCard) window.removeGlassSurface(ecosystemCard);
+            statCards.forEach(c => window.removeGlassSurface(c));
+            if (musicInlinePill) window.removeGlassSurface(musicInlinePill);
+            if (musicWidgetPill) window.removeGlassSurface(musicWidgetPill);
+            if (volumePopup) window.removeGlassSurface(volumePopup);
+            if (statusPill) window.removeGlassSurface(statusPill);
+          }
+          mainCard?.classList.remove('liquid-glass-active');
+          mainCard?.classList.add('solid-dark-card');
+
+          ecosystemCard?.classList.remove('liquid-glass-active');
+          ecosystemCard?.classList.add('solid-dark-card');
+
+          statCards.forEach(c => {
+            c.classList.remove('liquid-glass-card-active');
+            c.classList.add('solid-dark-subcard');
+          });
+
+          if (bannerOverlay) {
+            bannerOverlay.className = 'absolute inset-0 bg-gradient-to-t from-[#0d0e15] via-[#0d0e15]/40 to-black/30 pointer-events-none transition-all duration-300';
+          }
+          if (musicInlinePill) {
+            musicInlinePill.classList.remove('liquid-glass-pill-active');
+            musicInlinePill.classList.add('solid-dark-pill');
+          }
+          if (musicWidgetPill) {
+            musicWidgetPill.classList.remove('liquid-glass-pill-active');
+            musicWidgetPill.classList.add('solid-dark-pill');
+          }
+          if (volumePopup) {
+            volumePopup.classList.remove('liquid-glass-pill-active');
+            volumePopup.classList.add('solid-dark-pill');
+          }
+          if (statusPill) {
+            statusPill.classList.remove('liquid-glass-pill-active');
+            statusPill.classList.add('solid-dark-pill');
+          }
+        }
+
+        // Friend Action Button State
+        updateFriendButton(user.friendship_status);
+
+        // Setup Profile Music Soundtrack
+        setupProfileMusic(user);
+      }
+
+      function updateFriendButton(status) {
+        const btn = document.getElementById('btn-friend-action');
+        const text = document.getElementById('friend-btn-text');
+        if (!btn || !text) return;
+
+        // Reset classes
+        btn.className = 'px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all';
+
+        if (status === 'self') {
+          btn.classList.add('bg-white/[0.06]', 'hover:bg-white/10', 'border', 'border-white/10', 'text-white');
+          text.textContent = 'Редактировать профиль';
+          btn.onclick = () => { window.location.href = 'dashboard.html#settings'; };
+          return;
+        }
+
+        if (status === 'friends') {
+          btn.classList.add('bg-accent-security/15', 'border', 'border-accent-security/30', 'text-accent-security', 'hover:bg-accent-crimson/15', 'hover:text-accent-crimson', 'hover:border-accent-crimson/30');
+          text.innerHTML = '<i class="bi bi-check-lg mr-1"></i> В друзьях';
+          btn.title = 'Нажмите, чтобы удалить из друзей';
+          btn.onclick = handleRemoveFriend;
+          return;
+        }
+
+        if (status === 'pending_sent') {
+          btn.classList.add('bg-white/10', 'border', 'border-white/20', 'text-white/80', 'hover:bg-accent-crimson/20', 'hover:text-accent-crimson');
+          text.textContent = 'Запрос отправлен';
+          btn.title = 'Нажмите, чтобы отменить заявку';
+          btn.onclick = handleRemoveFriend;
+          return;
+        }
+
+        if (status === 'pending_received') {
+          btn.classList.add('bg-brand-blue', 'hover:bg-brand-hover', 'text-white', 'shadow-lg', 'shadow-brand-blue/25');
+          text.textContent = 'Принять заявку';
+          btn.onclick = handleAcceptFriend;
+          return;
+        }
+
+        // Default: 'none'
+        btn.classList.add('btn-apple-glow');
+        text.textContent = 'Добавить в друзья';
+        btn.onclick = handleAddFriend;
+      }
+
+      async function handleAddFriend() {
+        if (!token) {
+          showToast('Войдите в аккаунт, чтобы добавить разработчика в друзья', 'error');
+          setTimeout(() => {
+            window.location.href = `index.html#login?return=${encodeURIComponent(window.location.href)}`;
+          }, 1200);
+          return;
+        }
+
+        const btn = document.getElementById('btn-friend-action');
+        const text = document.getElementById('friend-btn-text');
+        text.textContent = 'Отправка...';
+        btn.disabled = true;
+
+        try {
+          const res = await fetch('/api/friends/request', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ target: targetProfile.username })
+          });
+
+          const data = await res.json();
+          if (res.ok) {
+            showToast(data.message || 'Запрос в друзья отправлен!', 'success');
+            targetProfile.friendship_status = data.status || 'pending_sent';
+            updateFriendButton(targetProfile.friendship_status);
+          } else {
+            showToast(data.error || 'Ошибка при отправке запроса', 'error');
+            updateFriendButton(targetProfile.friendship_status);
+          }
+        } catch (_) {
+          showToast('Сетевая ошибка', 'error');
+          updateFriendButton(targetProfile.friendship_status);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function handleAcceptFriend() {
+        if (!token) return;
+        const btn = document.getElementById('btn-friend-action');
+        const text = document.getElementById('friend-btn-text');
+        text.textContent = 'Принятие...';
+        btn.disabled = true;
+
+        try {
+          const res = await fetch('/api/friends/accept', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ requesterId: targetProfile.id })
+          });
+
+          const data = await res.json();
+          if (res.ok) {
+            showToast('Запрос в друзья принят!', 'success');
+            targetProfile.friendship_status = 'friends';
+            targetProfile.friends_count = (targetProfile.friends_count || 0) + 1;
+            document.getElementById('meta-friends-count').textContent = targetProfile.friends_count;
+            updateFriendButton('friends');
+          } else {
+            showToast(data.error || 'Ошибка', 'error');
+            updateFriendButton(targetProfile.friendship_status);
+          }
+        } catch (_) {
+          showToast('Ошибка сети', 'error');
+          updateFriendButton(targetProfile.friendship_status);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function handleRemoveFriend() {
+        if (!token) return;
+        const confirmMsg = targetProfile.friendship_status === 'friends'
+          ? `Удалить ${targetProfile.name} из списка друзей?`
+          : `Отменить отправленный запрос пользователю ${targetProfile.name}?`;
+        
+        if (!confirm(confirmMsg)) return;
+
+        try {
+          const res = await fetch('/api/friends/remove', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ friendId: targetProfile.id })
+          });
+
+          if (res.ok) {
+            showToast('Статус дружбы обновлен', 'info');
+            targetProfile.friendship_status = 'none';
+            if (targetProfile.friends_count > 0) {
+              targetProfile.friends_count--;
+              document.getElementById('meta-friends-count').textContent = targetProfile.friends_count;
+            }
+            updateFriendButton('none');
+          } else {
+            showToast('Не удалось обновить статус', 'error');
+          }
+        } catch (_) {
+          showToast('Ошибка сети', 'error');
+        }
+      }
+
+      // ElasticSlider Component (ReactBits Vanilla Port)
+      function initElasticSlider(options) {
+        const {
+          startingValue = 500,
+          defaultValue = 750,
+          maxValue = 1000,
+          isStepped = true,
+          stepSize = 10,
+          onChange
+        } = options;
+
+        const popup = document.getElementById('profile-volume-popup');
+        const muteBtn = document.getElementById('btn-audio-mute');
+        const trackWrap = document.getElementById('elastic-slider-track-wrap');
+        const trackOuter = document.getElementById('elastic-slider-track-outer');
+        const fillBar = document.getElementById('elastic-slider-fill');
+        const leftIconBtn = document.getElementById('elastic-slider-left-icon');
+        const rightIconBtn = document.getElementById('elastic-slider-right-icon');
+        const valueText = document.getElementById('elastic-slider-value-text');
+        const percentText = document.getElementById('elastic-slider-percent-text');
+        const rootContainer = document.getElementById('elastic-slider-root');
+
+        if (!trackWrap || !trackOuter || !fillBar) return null;
+
+        const MAX_OVERFLOW = 50;
+
+        function decay(val, max) {
+          if (max === 0) return 0;
+          const entry = val / max;
+          const sigmoid = 2 * (1 / (1 + Math.exp(-entry)) - 0.5);
+          return sigmoid * max;
+        }
+
+        let savedVal = defaultValue;
+        try {
+          const stored = localStorage.getItem('unoauth_profile_volume');
+          if (stored !== null) {
+            const parsed = Number(stored);
+            if (!isNaN(parsed) && parsed >= startingValue && parsed <= maxValue) {
+              savedVal = parsed;
+            }
+          }
+        } catch (_) {}
+
+        let currentValue = savedVal;
+        let overflow = 0;
+        let scale = 1;
+        let region = 'middle';
+        let isDragging = false;
+        let isHovered = false;
+        let lastClientX = 0;
+        let springRaf = null;
+
+        function getRangePercentage() {
+          const totalRange = maxValue - startingValue;
+          if (totalRange === 0) return 0;
+          return Math.max(0, Math.min(100, ((currentValue - startingValue) / totalRange) * 100));
+        }
+
+        function updateTransforms(clientX) {
+          const rect = trackWrap.getBoundingClientRect();
+          const width = rect.width || 200;
+          const left = rect.left;
+
+          // Track Stretch & Squash
+          const scaleX = 1 + (overflow / width);
+          const scaleY = Math.max(0.72, 1 - 0.22 * (overflow / MAX_OVERFLOW));
+          const origin = (clientX < (left + width / 2)) ? 'right center' : 'left center';
+          trackOuter.style.transformOrigin = origin;
+          trackOuter.style.transform = `scale(${scaleX}, ${scaleY})`;
+
+          // Left Icon elastic shift & scale
+          if (region === 'left' && overflow > 0) {
+            const shiftX = -overflow / scale;
+            const iconScale = 1 + Math.min(0.38, (overflow / MAX_OVERFLOW) * 0.38);
+            leftIconBtn.style.transform = `translateX(${shiftX}px) scale(${iconScale})`;
+            leftIconBtn.style.color = '#0066FF';
+          } else {
+            leftIconBtn.style.transform = '';
+            leftIconBtn.style.color = '';
+          }
+
+          // Right Icon elastic shift & scale
+          if (region === 'right' && overflow > 0) {
+            const shiftX = overflow / scale;
+            const iconScale = 1 + Math.min(0.38, (overflow / MAX_OVERFLOW) * 0.38);
+            rightIconBtn.style.transform = `translateX(${shiftX}px) scale(${iconScale})`;
+            rightIconBtn.style.color = '#0066FF';
+          } else {
+            rightIconBtn.style.transform = '';
+            rightIconBtn.style.color = '';
+          }
+
+          // Root scale
+          if (rootContainer) {
+            rootContainer.style.transform = `scale(${scale})`;
+            rootContainer.style.opacity = scale > 1 ? '1' : '0.92';
+          }
+        }
+
+        function render() {
+          const pct = getRangePercentage();
+          fillBar.style.width = `${pct}%`;
+
+          if (valueText) {
+            valueText.textContent = Math.round(currentValue);
+          }
+          if (percentText) {
+            percentText.textContent = `${Math.round(pct)}%`;
+          }
+
+          const ratio = (currentValue - startingValue) / (maxValue - startingValue);
+          if (typeof onChange === 'function') {
+            onChange(currentValue, ratio);
+          }
+
+          try {
+            localStorage.setItem('unoauth_profile_volume', currentValue.toString());
+          } catch (_) {}
+        }
+
+        function animateSpringBack() {
+          cancelAnimationFrame(springRaf);
+          let cur = overflow;
+          let vel = 0;
+          const stiffness = 0.24;
+          const damping = 0.66;
+
+          function step() {
+            const force = -stiffness * cur;
+            vel = (vel + force) * damping;
+            cur += vel;
+            overflow = cur;
+            updateTransforms(lastClientX);
+
+            if (Math.abs(cur) < 0.15 && Math.abs(vel) < 0.15) {
+              overflow = 0;
+              region = 'middle';
+              updateTransforms(lastClientX);
+              return;
+            }
+            springRaf = requestAnimationFrame(step);
+          }
+          springRaf = requestAnimationFrame(step);
+        }
+
+        function setTrackHoverState(active) {
+          isHovered = active;
+          if (isDragging) return;
+          scale = active ? 1.05 : 1;
+          if (active) {
+            trackOuter.classList.remove('h-2');
+            trackOuter.classList.add('h-3.5', 'my-[-3px]');
+          } else {
+            trackOuter.classList.remove('h-3.5', 'my-[-3px]');
+            trackOuter.classList.add('h-2');
+          }
+          updateTransforms(lastClientX);
+        }
+
+        function handlePointerMove(e) {
+          if (!isDragging && e.buttons === 0) return;
+          const rect = trackWrap.getBoundingClientRect();
+          const { left, width, right } = rect;
+          const clientX = e.clientX;
+          lastClientX = clientX;
+
+          let newOverflow = 0;
+          if (clientX < left) {
+            region = 'left';
+            newOverflow = left - clientX;
+          } else if (clientX > right) {
+            region = 'right';
+            newOverflow = clientX - right;
+          } else {
+            region = 'middle';
+            newOverflow = 0;
+          }
+          overflow = decay(newOverflow, MAX_OVERFLOW);
+
+          let newVal = startingValue + ((clientX - left) / width) * (maxValue - startingValue);
+          if (isStepped) {
+            newVal = Math.round(newVal / stepSize) * stepSize;
+          }
+          newVal = Math.min(Math.max(newVal, startingValue), maxValue);
+
+          if (newVal !== currentValue) {
+            currentValue = newVal;
+            render();
+          }
+
+          updateTransforms(clientX);
+        }
+
+        function handlePointerDown(e) {
+          isDragging = true;
+          scale = 1.06;
+          trackOuter.classList.remove('h-2');
+          trackOuter.classList.add('h-3.5', 'my-[-3px]');
+          try {
+            trackWrap.setPointerCapture(e.pointerId);
+          } catch (_) {}
+          handlePointerMove(e);
+        }
+
+        function handlePointerUp(e) {
+          if (!isDragging) return;
+          isDragging = false;
+          scale = isHovered ? 1.05 : 1;
+          if (!isHovered) {
+            trackOuter.classList.remove('h-3.5', 'my-[-3px]');
+            trackOuter.classList.add('h-2');
+          }
+          try {
+            trackWrap.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+          animateSpringBack();
+        }
+
+        trackWrap.addEventListener('pointerdown', handlePointerDown);
+        trackWrap.addEventListener('pointermove', handlePointerMove);
+        trackWrap.addEventListener('pointerup', handlePointerUp);
+        trackWrap.addEventListener('pointercancel', handlePointerUp);
+        trackWrap.addEventListener('lostpointercapture', handlePointerUp);
+
+        trackWrap.addEventListener('pointerenter', () => setTrackHoverState(true));
+        trackWrap.addEventListener('pointerleave', () => setTrackHoverState(false));
+
+        // Quick set icons: Left = startingValue (mute), Right = maxValue (100%)
+        leftIconBtn.onclick = (e) => {
+          e.stopPropagation();
+          currentValue = startingValue;
+          render();
+          animateSpringBack();
+        };
+
+        rightIconBtn.onclick = (e) => {
+          e.stopPropagation();
+          currentValue = maxValue;
+          render();
+          animateSpringBack();
+        };
+
+        // Popup toggle logic
+        let isPopupOpen = false;
+        let closeTimeout = null;
+
+        function openPopup() {
+          clearTimeout(closeTimeout);
+          isPopupOpen = true;
+          popup.classList.remove('hidden', 'elastic-popup-close');
+          popup.classList.add('elastic-popup-open');
+          muteBtn?.classList.add('bg-white/10', 'text-brand-blue');
+          setTimeout(() => {
+            render();
+            const r = trackWrap.getBoundingClientRect();
+            updateTransforms(r.left + r.width * (getRangePercentage() / 100));
+          }, 30);
+        }
+
+        function closePopup() {
+          if (!isPopupOpen && popup.classList.contains('hidden')) return;
+          isPopupOpen = false;
+          popup.classList.remove('elastic-popup-open');
+          popup.classList.add('elastic-popup-close');
+          muteBtn?.classList.remove('bg-white/10', 'text-brand-blue');
+          closeTimeout = setTimeout(() => {
+            popup.classList.add('hidden');
+            popup.classList.remove('elastic-popup-close');
+          }, 200);
+        }
+
+        function togglePopup() {
+          if (isPopupOpen) {
+            closePopup();
+          } else {
+            openPopup();
+          }
+        }
+
+        if (muteBtn) {
+          muteBtn.onclick = (e) => {
+            e.stopPropagation();
+            togglePopup();
+          };
+        }
+
+        document.addEventListener('click', (e) => {
+          if (!isPopupOpen) return;
+          if (!popup.contains(e.target) && !muteBtn?.contains(e.target)) {
+            closePopup();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isPopupOpen) {
+            closePopup();
+          }
+        });
+
+        // Initialize state
+        render();
+        updateTransforms(0);
+
+        return {
+          getValue: () => currentValue,
+          setValue: (val) => {
+            currentValue = Math.min(Math.max(val, startingValue), maxValue);
+            render();
+          },
+          open: openPopup,
+          close: closePopup,
+          toggle: togglePopup
+        };
+      }
+
+      // Profile Music Soundtrack System
+      let audioInstance = null;
+      let hasAttachedGesture = false;
+
+      function setupProfileMusic(user) {
+        const musicWidget = document.getElementById('profile-music-widget');
+        const inlineWidget = document.getElementById('profile-music-inline');
+        const audioEl = document.getElementById('profile-audio');
+        const trackTitle = (user && user.music_title && user.music_title.trim()) ? user.music_title.trim() : 'Музыка профиля';
+
+        if (!user || !user.music_url || !audioEl) {
+          if (musicWidget) musicWidget.classList.add('hidden');
+          if (inlineWidget) inlineWidget.classList.add('hidden');
+          if (audioInstance) {
+            audioInstance.pause();
+            audioInstance.currentTime = 0;
+          }
+          return;
+        }
+
+        // Show music widgets
+        if (musicWidget) musicWidget.classList.remove('hidden');
+        if (inlineWidget) inlineWidget.classList.remove('hidden');
+
+        const trackTitleEl = document.getElementById('audio-track-title');
+        const inlineTitleEl = document.getElementById('profile-music-inline-title');
+        if (trackTitleEl) trackTitleEl.textContent = trackTitle;
+        if (inlineTitleEl) inlineTitleEl.textContent = trackTitle;
+
+        audioInstance = audioEl;
+        audioInstance.src = user.music_url;
+
+        const iconVol = document.getElementById('audio-icon-volume');
+        const iconMute = document.getElementById('audio-icon-muted');
+        const muteBtn = document.getElementById('btn-audio-mute');
+
+        // Setup ElasticSlider for Volume Control (ReactBits port)
+        // Props: startingValue: 500, defaultValue: 750, maxValue: 1000, isStepped: true, stepSize: 10
+        const elasticSlider = initElasticSlider({
+          startingValue: 500,
+          defaultValue: 750,
+          maxValue: 1000,
+          isStepped: true,
+          stepSize: 10,
+          onChange: (val, ratio) => {
+            if (audioInstance) {
+              audioInstance.volume = Math.max(0, Math.min(1, ratio));
+              if (ratio === 0) {
+                audioInstance.muted = true;
+                iconVol?.classList.add('hidden');
+                iconMute?.classList.remove('hidden');
+              } else {
+                audioInstance.muted = false;
+                iconVol?.classList.remove('hidden');
+                iconMute?.classList.add('hidden');
+              }
+            }
+          }
+        });
+
+        function updatePlayState(playing) {
+          const playIcons = [document.getElementById('audio-icon-play'), document.getElementById('inline-icon-play')];
+          const pauseIcons = [document.getElementById('audio-icon-pause'), document.getElementById('inline-icon-pause')];
+          const eqBars = document.querySelectorAll('.eq-bar-1, .eq-bar-2, .eq-bar-3, .eq-bar-4');
+
+          playIcons.forEach(el => {
+            if (!el) return;
+            el.style.display = playing ? 'none' : 'block';
+            if (playing) el.classList.add('hidden'); else el.classList.remove('hidden');
+          });
+          pauseIcons.forEach(el => {
+            if (!el) return;
+            el.style.display = playing ? 'block' : 'none';
+            if (playing) el.classList.remove('hidden'); else el.classList.add('hidden');
+          });
+          eqBars.forEach(el => {
+            if (playing) el.classList.remove('eq-paused');
+            else el.classList.add('eq-paused');
+          });
+        }
+
+        updatePlayState(false);
+
+        async function togglePlay() {
+          if (!audioInstance) return;
+          try {
+            if (audioInstance.paused) {
+              await audioInstance.play();
+              updatePlayState(true);
+            } else {
+              audioInstance.pause();
+              updatePlayState(false);
+            }
+          } catch (_) {
+            updatePlayState(false);
+          }
+        }
+
+        const btnAudio = document.getElementById('btn-audio-play-pause');
+        const btnInline = document.getElementById('btn-inline-play-pause');
+        if (btnAudio) btnAudio.onclick = (e) => { e.stopPropagation(); togglePlay(); };
+        if (btnInline) btnInline.onclick = (e) => { e.stopPropagation(); togglePlay(); };
+
+        audioInstance.onplay = () => updatePlayState(true);
+        audioInstance.onpause = () => updatePlayState(false);
+        audioInstance.onended = () => updatePlayState(false);
+
+        // Attempt initial autoplay
+        const playPromise = audioInstance.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              updatePlayState(true);
+            })
+            .catch(() => {
+              // Autoplay blocked by browser policy without user gesture
+              updatePlayState(false);
+              if (!hasAttachedGesture) {
+                hasAttachedGesture = true;
+                const gestureTrigger = () => {
+                  if (audioInstance && audioInstance.paused) {
+                    audioInstance.play().then(() => updatePlayState(true)).catch(() => {});
+                  }
+                  ['click', 'touchstart', 'keydown'].forEach(evt => window.removeEventListener(evt, gestureTrigger));
+                };
+                ['click', 'touchstart', 'keydown'].forEach(evt => window.addEventListener(evt, gestureTrigger, { once: true }));
+              }
+            });
+        }
+      }
+
+      // Copy Link Functionality
+      function setupCopyLink() {
+        const copyBtns = [document.getElementById('btn-copy-link'), document.getElementById('btn-share-banner')];
+        copyBtns.forEach(btn => {
+          if (!btn) return;
+          btn.addEventListener('click', async () => {
+            const url = window.location.href;
+            try {
+              await navigator.clipboard.writeText(url);
+              showToast('Ссылка на профиль скопирована в буфер обмена!', 'success');
+              const textSpan = document.getElementById('copy-btn-text');
+              if (textSpan) {
+                const old = textSpan.textContent;
+                textSpan.textContent = 'Скопировано!';
+                setTimeout(() => { textSpan.textContent = old; }, 2000);
+              }
+            } catch (_) {
+              prompt('Скопируйте ссылку на профиль:', url);
+            }
+          });
+        });
+      }
+
+      // Init
+      (async function init() {
+        setupCopyLink();
+        await checkAuth();
+        await loadProfile();
+      })();
+
+    })();
+  </script>
+</body>
+</html>

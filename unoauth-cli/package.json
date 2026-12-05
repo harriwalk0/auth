@@ -1,0 +1,41 @@
+{
+  "name": "unoauth-cli",
+  "version": "1.0.0",
+  "description": "Official CLI for UnoAuth Licensing, Identity & Release Management Platform",
+  "main": "bin/unoauth.js",
+  "bin": {
+    "unoauth": "./bin/unoauth.js"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.js"
+  },
+  "keywords": [
+    "unoauth",
+    "licensing",
+    "cli",
+    "software-licensing",
+    "hwid",
+    "releases",
+    "webhooks"
+  ],
+  "author": "UnoAuth Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UnoAuthOffisial/UnoAuthCli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/UnoAuthOffisial/UnoAuthCli/issues"
+  },
+  "homepage": "https://github.com/UnoAuthOffisial/UnoAuthCli#readme",
+  "preferGlobal": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ]
+}

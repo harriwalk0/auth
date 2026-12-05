@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: larpclient-unoauth
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: HOST
+        value: 0.0.0.0
+      - key: UNAUTH_ANTI_DEBUG
+        value: "true"
+      - key: UNAUTH_ANTI_VM
+        value: "false"
+      - key: UNAUTH_AUTO_BAN_SPOOFER
+        value: "false"

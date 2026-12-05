@@ -1,0 +1,128 @@
+604: if (pathname.startsWith('/api/')) {
+611: if (method === 'GET' && (pathname === '/api/public/config' || pathname === '/api/config/public' || pathname === '/api/auth/config')) {
+629: if (method === 'GET' && (pathname === '/api/auth/captcha' || pathname === '/api/captcha')) {
+636: if (method === 'GET' && (pathname === '/api/auth/captcha/image' || pathname === '/api/captcha/image')) {
+671: if (method === 'POST' && pathname === '/api/auth/register') {
+769: if (method === 'GET' && (pathname === '/login' || pathname === '/signin')) {
+774: if (method === 'POST' && (pathname === '/api/auth/login' || pathname === '/api/login' || pathname === '/login')) {
+922: if (method === 'GET' && pathname === '/api/auth/login/status') {
+946: if (method === 'POST' && pathname === '/api/auth/login/complete') {
+1022: if (method === 'GET' && pathname === '/api/auth/magic') {
+1116: if (method === 'POST' && pathname === '/api/auth/telegram/bind-init') {
+1135: if (method === 'GET' && pathname === '/api/auth/telegram/bind-status') {
+1159: if (method === 'POST' && pathname === '/api/auth/telegram/unbind') {
+1208: if (method === 'GET' && pathname === '/api/auth/security/status') {
+1226: if (method === 'GET' && (pathname === '/api/telegram/status' || pathname === '/api/auth/telegram/status')) {
+1233: if (method === 'POST' && pathname === '/api/auth/telegram/init') {
+1250: if (method === 'GET' && pathname === '/api/auth/telegram/check') {
+1274: if (method === 'POST' && pathname === '/api/auth/telegram/cancel') {
+1284: if (method === 'GET' && pathname === '/api/auth/me') {
+1290: if (method === 'POST' && pathname === '/api/auth/logout') {
+1326: if (method === 'PUT' && pathname === '/api/auth/profile') {
+1378: if (method === 'POST' && pathname === '/api/upload/avatar') {
+1405: if (method === 'POST' && pathname === '/api/upload/banner') {
+1432: if (method === 'POST' && pathname === '/api/upload/background') {
+1459: if (method === 'POST' && pathname === '/api/upload/music') {
+1498: if (method === 'GET' && pathname.startsWith('/api/public/profile/')) {
+1512: if (method === 'GET' && pathname === '/api/friends') {
+1519: if (method === 'GET' && pathname.startsWith('/api/friends/status/')) {
+1527: if (method === 'POST' && pathname === '/api/friends/request') {
+1553: if (method === 'POST' && pathname === '/api/friends/accept') {
+1579: if (method === 'POST' && pathname === '/api/friends/reject') {
+1595: if (method === 'POST' && (pathname === '/api/friends/remove' || pathname === '/api/friends/delete')) {
+1621: if (method === 'DELETE' && pathname.startsWith('/api/friends/')) {
+1633: if (method === 'POST' && pathname === '/api/auth/change-password') {
+1695: if (method === 'GET' && (pathname === '/api/sessions' || pathname === '/api/user/sessions')) {
+1727: if ((method === 'DELETE' && (pathname === '/api/sessions/other' || pathname === '/api/sessions/others' || pathname === '/api/user/sessions/other' || pathname === '/api/user/sessions/others')) ||
+1728: (method === 'POST' && (pathname === '/api/sessions/revoke-others' || pathname === '/api/user/sessions/revoke-others'))) {
+1760: if (method === 'DELETE' && pathname.startsWith('/api/sessions/') && !pathname.startsWith('/api/sessions/other') && !pathname.startsWith('/api/sessions/others')) {
+1762: } else if (method === 'DELETE' && pathname.startsWith('/api/user/sessions/') && !pathname.startsWith('/api/user/sessions/other') && !pathname.startsWith('/api/user/sessions/others')) {
+1765: const match = pathname.match(/^\/api\/(?:user\/)?sessions\/([a-zA-Z0-9_-]+)\/revoke\/?$/);
+1821: if (method === 'POST' && pathname === '/api/auth/mfa/toggle') {
+1836: if (method === 'GET' && pathname === '/api/audit-logs') {
+1866: if (method === 'GET' && pathname === '/api/audit-logs/actions') {
+1874: if (method === 'GET' && pathname === '/api/audit-logs/stats') {
+1882: if (method === 'GET' && pathname === '/api/health') {
+1886: if (method === 'GET' && pathname === '/api/stats') {
+1893: if (method === 'GET' && (pathname === '/api/public/telemetry' || pathname === '/status')) {
+1903: if (method === 'GET' && pathname === '/api/public/telemetry/events') {
+1912: if ((method === 'GET' || method === 'POST') && pathname === '/api/public/telemetry/ping') {
+1921: if (method === 'POST' && pathname === '/api/public/telemetry/event') {
+1932: if (method === 'GET' && pathname === '/api/applications') {
+1940: if (method === 'POST' && pathname === '/api/applications') {
+1987: if (method === 'GET' && pathname.match(/^\/api\/applications\/([^\/]+)\/resellers$/)) {
+1999: if (method === 'POST' && pathname.match(/^\/api\/applications\/([^\/]+)\/resellers$/)) {
+2030: if (method === 'DELETE' && pathname.match(/^\/api\/applications\/([^\/]+)\/resellers\/([^\/]+)$/)) {
+2051: if (method === 'GET' && pathname.startsWith('/api/applications/') && !pathname.includes('/resellers')) {
+2062: if (method === 'DELETE' && pathname.startsWith('/api/applications/') && !pathname.includes('/resellers')) {
+2095: if (method === 'GET' && pathname === '/api/licenses') {
+2128: if (method === 'POST' && pathname === '/api/licenses') {
+2196: if (method === 'GET' && pathname.startsWith('/api/licenses/') && !pathname.endsWith('/revoke') && !pathname.endsWith('/extend') && !pathname.endsWith('/reset-device')) {
+2207: if (method === 'POST' && pathname.startsWith('/api/licenses/') && pathname.endsWith('/revoke')) {
+2234: if (method === 'POST' && pathname.startsWith('/api/licenses/') && pathname.endsWith('/extend')) {
+2264: if (method === 'POST' && pathname.startsWith('/api/licenses/') && pathname.endsWith('/reset-device')) {
+2295: if (method === 'GET' && pathname === '/api/v1/secure/public-key') {
+2303: if (method === 'POST' && (pathname === '/api/v1/license/challenge' || pathname === '/api/v1/secure/challenge')) {
+2622: if (method === 'POST' && pathname === '/api/v1/secure/verify-response') {
+2699: if (method === 'POST' && pathname === '/api/v1/license/activate') {
+2786: if (method === 'POST' && pathname === '/api/v1/license/verify') {
+2846: if (method === 'GET' && pathname === '/api/customers') {
+2857: if (method === 'GET' && pathname === '/api/devices') {
+2868: if (method === 'GET' && pathname === '/api/payments') {
+2876: if (method === 'POST' && (pathname === '/api/payments' || pathname === '/api/checkout' || pathname === '/api/payments/pay' || pathname === '/api/payments/create')) {
+3039: if (method === 'POST' && (pathname === '/api/webhooks/platega' || pathname === '/api/platega/callback' || pathname === '/api/platega/webhook')) {
+3139: if (method === 'GET' && (pathname.startsWith('/api/checkout/status/') || pathname.startsWith('/api/orders/status/'))) {
+3186: if (method === 'GET' && pathname === '/api/orders') {
+3199: if (method === 'GET' && pathname === '/api/analytics') {
+3209: if (method === 'GET' && pathname === '/api/releases') {
+3220: if (method === 'GET' && pathname === '/api/entitlements') {
+3231: if (method === 'GET' && pathname === '/api/api-keys') {
+3238: if (method === 'POST' && pathname === '/api/api-keys') {
+3293: const apiKeyRevokeMatch = pathname.match(/^\/api\/api-keys\/([a-zA-Z0-9_-]+)\/revoke\/?$/);
+3309: const apiKeyRotateMatch = pathname.match(/^\/api\/api-keys\/([a-zA-Z0-9_-]+)\/rotate\/?$/);
+3326: const apiKeyDeleteMatch = pathname.match(/^\/api\/api-keys\/([a-zA-Z0-9_-]+)\/?$/);
+3342: if (method === 'GET' && pathname === '/api/logs') {
+3352: if (method === 'GET' && pathname === '/api/billing') {
+3378: if (pathname.startsWith('/api/admin/') || (pathname === '/api/settings' && method !== 'GET') || pathname.startsWith('/api/blacklist')) {
+3383: if (method === 'GET' && pathname === '/api/settings') {
+3394: if (method === 'PUT' && pathname === '/api/settings') {
+3421: if (method === 'GET' && pathname === '/api/blacklist') {
+3426: if (method === 'POST' && pathname === '/api/blacklist') {
+3461: if (method === 'DELETE' && pathname.startsWith('/api/blacklist/')) {
+3488: if (method === 'GET' && pathname === '/api/admin/users') {
+3493: if (method === 'POST' && pathname === '/api/admin/users') {
+3532: if (method === 'PUT' && pathname.startsWith('/api/admin/users/')) {
+3558: if (method === 'GET' && pathname.startsWith('/api/admin/users/') && pathname.endsWith('/sessions')) {
+3590: if (method === 'DELETE' && pathname.startsWith('/api/admin/users/') && pathname.endsWith('/sessions')) {
+3622: if (method === 'DELETE' && pathname.startsWith('/api/admin/users/') && !pathname.endsWith('/sessions')) {
+3647: if (method === 'GET' && pathname === '/api/admin/sessions') {
+3652: if (method === 'DELETE' && pathname.startsWith('/api/admin/sessions/')) {
+3673: if (method === 'GET' && pathname === '/api/admin/system') {
+3690: if (method === 'POST' && pathname === '/api/admin/system/vacuum') {
+3710: if (method === 'POST' && pathname === '/api/admin/system/reset-errors') {
+3715: if (method === 'GET' && pathname === '/api/admin/config') {
+3720: if (method === 'PUT' && pathname === '/api/admin/config') {
+3749: if (method === 'POST' && pathname === '/api/admin/config/reset') {
+3770: if (method === 'GET' && pathname === '/api/admin/config/env') {
+3779: if (method === 'GET' && pathname === '/api/payment-methods') {
+3784: if (method === 'GET' && pathname === '/api/admin/payment-methods') {
+3797: if (method === 'POST' && pathname === '/api/admin/payment-methods/reset') {
+3810: if (method === 'POST' && pathname.startsWith('/api/admin/payment-methods/') && pathname.endsWith('/toggle')) {
+3828: if (method === 'POST' && pathname === '/api/admin/payment-methods') {
+3849: if (method === 'PUT' && pathname.startsWith('/api/admin/payment-methods/')) {
+3868: if (method === 'DELETE' && pathname.startsWith('/api/admin/payment-methods/')) {
+3886: if (method === 'GET' && pathname === '/api/pricing') {
+3900: if (method === 'POST' && pathname === '/api/promocodes/validate') {
+3910: if (method === 'GET' && pathname === '/api/admin/pricing') {
+3919: if (method === 'PUT' && pathname.startsWith('/api/admin/pricing/')) {
+3938: if (method === 'POST' && pathname === '/api/admin/pricing/reset') {
+3955: if (method === 'GET' && pathname === '/api/admin/promotions') {
+3964: if (method === 'PUT' && pathname === '/api/admin/promotions') {
+3982: if (method === 'GET' && pathname === '/api/admin/promocodes') {
+3991: if (method === 'POST' && pathname === '/api/admin/promocodes') {
+4009: if (method === 'POST' && pathname.startsWith('/api/admin/promocodes/') && pathname.endsWith('/toggle')) {
+4027: if (method === 'PUT' && pathname.startsWith('/api/admin/promocodes/')) {
+4046: if (method === 'DELETE' && pathname.startsWith('/api/admin/promocodes/')) {
+4064: if (pathname.startsWith('/api/')) {
+4069: if (pathname.startsWith('/uploads/')) {
+4111: if (method === 'GET' && (pathname.startsWith('/profile/') || pathname.startsWith('/p/'))) {

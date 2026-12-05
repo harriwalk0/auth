@@ -1,0 +1,27 @@
+[Unit]
+Description=UnoAuth Licensing & Protection Platform
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/auth-main
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+
+# Environment
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+
+# Standard output logging to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=unoauth
+
+# Resource limits
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/
+*.log
+.DS_Store
+Thumbs.db
+*.bat
+scripts/tailscale-host.ps1

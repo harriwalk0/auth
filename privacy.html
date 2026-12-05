@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Политика конфиденциальности — UnoAuth</title>
+  <meta name="description" content="Политика конфиденциальности сервиса защиты программного обеспечения и лицензирования UnoAuth.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#060609] text-[#f5f5f7] antialiased selection:bg-[#2997ff] selection:text-white min-h-screen flex flex-col justify-between">
+
+  <header class="border-b border-white/[0.08] bg-black/40 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 text-white hover:text-brand-blue transition-colors font-bold text-lg tracking-tight">
+        <span>Uno<span class="text-brand-blue">Auth</span></span>
+      </a>
+      <a href="index.html" class="text-xs text-secondary hover:text-white transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10">
+        <span>← На главную</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-12">
+    <div class="mb-10 pb-8 border-b border-white/[0.08]">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-blue/10 border border-brand-blue/20 text-brand-blue text-xs font-semibold uppercase tracking-wider mb-3">
+        Правовая информация
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+        Политика конфиденциальности
+      </h1>
+      <p class="text-secondary text-sm font-mono">
+        Дата вступления в силу: 13 сентября 2026 г. · Версия 1.4
+      </p>
+    </div>
+
+    <div class="space-y-8 text-sm leading-relaxed text-[#c2c2c9]">
+      <section class="p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+        <p class="text-base text-white font-medium mb-3">
+          Политика конфиденциальности регулирует сбор, использование и защиту информации пользователей сервиса <strong>UnoAuth</strong> (далее — «Сервис»).
+        </p>
+        <p>
+          Собираются идентификаторы аккаунта, техническая информация и история взаимодействий с защитным ядром. Данные используются исключительно для обеспечения работы сервиса, связи с пользователем и аналитики инцидентов безопасности. Передача информации третьим лицам возможна только в законодательно установленных случаях либо с согласия пользователя (включая авторизованные платежные шлюзы для обработки транзакций). Хранение данных осуществляется в течение необходимого срока, их защита обеспечивается современными криптографическими алгоритмами.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">1.</span> Общие положения
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>1.1. Настоящая Политика конфиденциальности (далее — «Политика») регулирует порядок обработки и защиты информации, которую Пользователь передаёт при использовании веб-сайта, API и сервисов платформы <strong>UnoAuth</strong> (далее — «Сервис»).</p>
+          <p>1.2. Используя Сервис, Пользователь подтверждает своё полное и безоговорочное согласие с условиями настоящей Политики. Если Пользователь не согласен с условиями — он обязан немедленно прекратить использование Сервиса.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">2.</span> Сбор информации
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>2.1. Сервис собирает исключительно минимально необходимые типы данных для функционирования платформы защиты и лицензирования:</p>
+          <ul class="list-disc list-inside space-y-1 pl-2 text-white/80">
+            <li><strong>Идентификаторы аккаунта:</strong> имя пользователя / логин разработчика, название компании, хэшированный пароль;</li>
+            <li><strong>Техническая информация:</strong> IP-адрес, тип браузера, тип операционной системы, версия SDK;</li>
+            <li><strong>Аппаратный отпечаток (HWID):</strong> анонимизированный криптографический хэш параметров оборудования клиента (CPU, SMBIOS, Volume Serial), необходимый для валидации и защиты программных лицензий от несанкционированного тиражирования;</li>
+            <li><strong>История взаимодействий:</strong> журнал сессий, аудит создания и отзыва лицензий, телеметрия heartbeat-запросов.</li>
+          </ul>
+          <p class="pt-2">2.2. Сервис не собирает, не хранит и не требует от Пользователя предоставления паспортных данных, документов, удостоверяющих личность, номеров банковских карт (обработка платежей осуществляется сертифицированными платежными провайдерами) или конфиденциальных биометрических сведений.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">3.</span> Использование информации
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>3.1. Сервис использует полученную информацию строго по назначению для:</p>
+          <ul class="list-disc list-inside space-y-1 pl-2 text-white/80">
+            <li>Обеспечения функционирования личного кабинета, API валидации лицензий и защиты программного обеспечения;</li>
+            <li>Связи с Пользователем (уведомления об истечении срока действия лицензий, ответы службы технической поддержки);</li>
+            <li>Мониторинга целостности системы, предотвращения взлома, выявления вредоносной активности и атак на защищенные бинарные модули;</li>
+            <li>Анализа и улучшения производительности платформы.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">4.</span> Передача информации третьим лицам
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>4.1. Администрация не передаёт, не продаёт и не предоставляет полученные персональные данные третьим лицам, за исключением следующих случаев:</p>
+          <ul class="list-disc list-inside space-y-1 pl-2 text-white/80">
+            <li>Если передача прямо предусмотрена применимым законодательством в рамках официальных запросов уполномоченных государственных органов;</li>
+            <li>Если это необходимо для исполнения финансовых обязательств перед Пользователем — передача информации официальным процессинговым центрам и платежным провайдерам (включая Platega) для верификации и проведения платежа;</li>
+            <li>Если Пользователь выразил явное согласие на такую передачу.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">5.</span> Хранение и защита данных
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>5.1. Все данные хранятся на защищенных серверах в течение срока, необходимого для достижения целей обработки, либо до момента удаления учетной записи Пользователем.</p>
+          <p>5.2. Администрация принимает строгие организационные и программно-технические меры для защиты данных, включая шифрование каналов связи (TLS 1.3 / HTTPS), хэширование паролей (SHA-256 с солью) и сегментированный доступ.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">6.</span> Отказ от ответственности
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>6.1. Пользователь понимает и соглашается, что передача информации через сеть Интернет не может быть абсолютно безопасной, и осознаёт возможные риски.</p>
+          <p>6.2. Администрация не несёт ответственности за утрату или компрометацию данных, произошедшую вследствие действий третьих лиц, вредоносного ПО на устройстве Пользователя или небрежного хранения Пользователем своих учетных данных.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">7.</span> Изменения в Политике
+        </h2>
+        <div class="space-y-2 text-secondary">
+          <p>7.1. Администрация оставляет за собой право вносить изменения в условия настоящей Политики в одностороннем порядке. Новая редакция вступает в силу с момента ее публикации на веб-сайте Сервиса.</p>
+          <p>7.2. Продолжение использования Сервиса Пользователем после публикации изменений означает согласие с актуальной редакцией Политики.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-blue font-mono">8.</span> Контактная информация службы поддержки
+        </h2>
+        <div class="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+          <p class="text-white">По всем вопросам касательно обработки данных, поддержки или реализации прав пользователя вы можете связаться со службой поддержки:</p>
+          <div class="flex flex-col sm:flex-row gap-4 font-mono text-xs pt-1">
+            <div class="flex items-center gap-2 text-white">
+              <span class="text-brand-blue font-bold">Telegram:</span>
+              <a href="https://t.me/unoauth_support" target="_blank" class="text-brand-blue hover:underline">@unoauth_support</a>
+            </div>
+          </div>
+          <p class="text-xs text-secondary pt-1">Регламент обработки обращений: круглосуточно (24/7), среднее время ответа — до 30 минут.</p>
+        </div>
+      </section>
+
+      <section class="mt-12 pt-8 border-t border-white/[0.1]">
+        <div class="p-4 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
+          <span class="text-secondary">Код верификации владельца проекта (Platega / Банк):</span>
+          <span class="px-3 py-1 rounded bg-brand-blue/15 text-brand-blue border border-brand-blue/30 font-bold text-sm tracking-widest">
+            Agetalp
+          </span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-white/[0.08] bg-[#050508] py-8 mt-16 text-xs text-secondary">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>© 2026 UnoAuth. Все права защищены.</div>
+      <div class="flex items-center gap-4">
+        <a href="terms.html" class="hover:text-white transition-colors">Пользовательское соглашение</a>
+        <a href="privacy.html" class="text-white font-medium">Политика конфиденциальности</a>
+        <a href="index.html" class="hover:text-white transition-colors">Главная</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
