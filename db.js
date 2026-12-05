@@ -2256,12 +2256,12 @@ const sqlOps = {
 
   activateLicense({ key, hwid, osName = 'Windows', appSlug, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false }) {
     if (!key || !hwid) {
-      throw new Error('Ключ лицензии и HWID обязательны');
+      throw new Error('License key and HWID are required');
     }
 
     const ban = this.checkBlacklist({ hwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[UnoShield Blacklist] Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`);
+      throw new Error(`[UnoShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
@@ -2273,20 +2273,20 @@ const sqlOps = {
     `).get(key.trim());
 
     if (!lic) {
-      throw new Error('Лицензионный ключ не найден');
+      throw new Error('License key not found');
     }
 
     if (lic.status !== 'active') {
-      throw new Error(`Лицензия неактивна (текущий статус: ${lic.status})`);
+      throw new Error(`License is inactive (status: ${lic.status})`);
     }
 
     if (lic.expires_at && new Date(lic.expires_at) < new Date()) {
       db.prepare("UPDATE licenses SET status = 'expired' WHERE id = ?").run(lic.id);
-      throw new Error('Срок действия лицензии истек');
+      throw new Error('License key has expired');
     }
 
     if (appSlug && lic.app_slug !== appSlug && lic.app_id !== appSlug) {
-      throw new Error('Ключ принадлежит другому приложению');
+      throw new Error('License key belongs to another application');
     }
 
     // 1. HWID Integrity & Anti-Spoofer / Anti-VM check
@@ -2299,11 +2299,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[UnoShield Anti-Spoof] Обнаружен фиктивный или спуфнутый HWID (${hwidCheck.flags.join(', ')}). Активация отклонена.`);
+      throw new Error(`[UnoShield Anti-Spoof] Spoofed or invalid HWID detected (${hwidCheck.flags.join(', ')}).`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[UnoShield Anti-VM] Запуск на виртуальных машинах запрещен разработчиком (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[UnoShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -2333,7 +2333,7 @@ const sqlOps = {
 
       if (lic.auto_freeze_sharing === 1) {
         db.prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(lic.id);
-        throw new Error(`[UnoShield Guard] Ключ временно заморожен из-за подозрения на несанкционированный шеринг (${travelCheck.reason}).`);
+        throw new Error(`[UnoShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
       }
     }
 
@@ -2382,7 +2382,7 @@ const sqlOps = {
       const activeDevCount = db.prepare("SELECT COUNT(*) as c FROM devices WHERE license_id = ? AND status = 'active'").get(lic.id).c;
       if (activeDevCount >= lic.max_devices) {
         db.exec('ROLLBACK;');
-        throw new Error(`Превышен лимит устройств (${activeDevCount}/${lic.max_devices}). Сбросьте HWID в панели управления.`);
+        throw new Error(`Device limit reached (${activeDevCount}/${lic.max_devices}). Reset HWID in the dashboard.`);
       }
 
       const devId = `dev-${crypto.randomBytes(4).toString('hex')}`;
@@ -2497,7 +2497,7 @@ const sqlOps = {
 
       if (lic.auto_freeze_sharing === 1) {
         db.prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(lic.id);
-        throw new Error(`[UnoShield Guard] Ключ временно заморожен из-за подозрения на несанкционированный шеринг (${travelCheck.reason}).`);
+        throw new Error(`[UnoShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
       }
     }
 

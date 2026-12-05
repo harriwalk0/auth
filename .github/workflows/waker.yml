@@ -1,0 +1,22 @@
+name: UnoAuth Waker Robot
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping UnoAuth /api/health
+        env:
+          UNOAUTH_URL: ${{ vars.UNOAUTH_URL }}
+        run: |
+          if [ -z "$UNOAUTH_URL" ]; then
+            echo "Set repository variable UNOAUTH_URL (e.g. https://larpclient-unoauth.onrender.com)"
+            exit 0
+          fi
+          curl -fsS --max-time 20 "${UNOAUTH_URL%/}/api/health"
+          echo ""
+          echo "Waker ping OK"
