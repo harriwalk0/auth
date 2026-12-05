@@ -2344,8 +2344,8 @@ const sqlOps = {
       user: {
         id: accId,
         username: cleanUser,
-        plan: activation.license ? activation.license.plan : 'Standard',
-        expiresAt: activation.license ? activation.license.expires_at : null
+        plan: activation.plan || 'Standard',
+        expiresAt: activation.expiresAt || null
       }
     };
   },
@@ -2399,8 +2399,8 @@ const sqlOps = {
       user: {
         id: account.id,
         username: account.username,
-        plan: activation.license ? activation.license.plan : 'Standard',
-        expiresAt: activation.license ? activation.license.expires_at : null
+        plan: activation.plan || 'Standard',
+        expiresAt: activation.expiresAt || null
       }
     };
   },

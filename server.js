@@ -3129,7 +3129,7 @@ const server = http.createServer(async (req, res) => {
           actorName: reg.user.username,
           actorRole: 'client',
           targetType: 'license',
-          targetId: reg.license.key,
+          targetId: reg.licenseKey,
           action: 'user.registered',
           details: `Client account registered: ${reg.user.username} (HWID: ${body.hwid || 'none'})`,
           ip: clientIp,
@@ -3139,14 +3139,12 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           success: true,
           valid: true,
-          token: reg.token,
-          user: reg.user,
-          license: {
-            key: reg.license.key,
-            plan: reg.license.plan,
-            expiresAt: reg.license.expires_at,
-            maxDevices: reg.license.max_devices
-          }
+          key: reg.licenseKey,
+          plan: reg.plan || 'Standard',
+          appName: reg.appName || 'LarpClient',
+          expiresAt: reg.expiresAt || '',
+          entitlements: reg.entitlements || [],
+          user: reg.user
         });
       } catch (err) {
         return sendJson(res, 400, { success: false, error: err.message });
@@ -3176,7 +3174,7 @@ const server = http.createServer(async (req, res) => {
           actorName: loginRes.user.username,
           actorRole: 'client',
           targetType: 'license',
-          targetId: loginRes.license.key,
+          targetId: loginRes.licenseKey,
           action: 'user.login',
           details: `Client login: ${loginRes.user.username} (HWID: ${body.hwid || 'none'})`,
           ip: clientIp,
@@ -3186,14 +3184,12 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           success: true,
           valid: true,
-          token: loginRes.token,
-          user: loginRes.user,
-          license: {
-            key: loginRes.license.key,
-            plan: loginRes.license.plan,
-            expiresAt: loginRes.license.expires_at,
-            maxDevices: loginRes.license.max_devices
-          }
+          key: loginRes.licenseKey,
+          plan: loginRes.plan || 'Standard',
+          appName: loginRes.appName || 'LarpClient',
+          expiresAt: loginRes.expiresAt || '',
+          entitlements: loginRes.entitlements || [],
+          user: loginRes.user
         });
       } catch (err) {
         return sendJson(res, 400, { success: false, error: err.message });
