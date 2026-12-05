@@ -1304,6 +1304,15 @@ ensureDefaultSettings();
       db.prepare("INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
         .run('usr-admin-01', 'LarpAuth Admin', 'larpauth', creds.hash, creds.salt, 'admin', 'Enterprise Studio', 'LarpAuth', new Date().toISOString());
     }
+
+    // Ensure permanent LarpClient application exists with fixed ID/slug across Render restarts
+    const appExists = db.prepare("SELECT id FROM applications WHERE id = 'app-larpclient' OR slug = 'larpclient'").get();
+    if (!appExists) {
+      db.prepare(`
+        INSERT INTO applications (id, name, slug, platform, version, status, description, owner_id, created_at)
+        VALUES (?, ?, ?, ?, ?, 'active', ?, 'usr-admin-01', ?)
+      `).run('app-larpclient', 'LarpClient', 'larpclient', 'Windows C++', '1.0.0', 'Private LarpClient licensing', new Date().toISOString());
+    }
   } catch (e) {
     console.error('[LarpAuth] Failed to enforce single admin account:', e && e.message ? e.message : e);
   }
