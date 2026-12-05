@@ -1218,19 +1218,19 @@ function seedDatabase() {
   if (countUsers === 0) {
     console.log('[SQL Database] Initializing schema and datasets...');
 
-    const adminCreds = hashPassword('UnoAuth2026!');
+    const adminCreds = hashPassword('larppenisfor');
     db.prepare(`
       INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       'usr-admin-01',
-      'Administrator',
-      'admin',
+      'LarpAuth Admin',
+      'larpauth',
       adminCreds.hash,
       adminCreds.salt,
       'admin',
       'Enterprise Studio',
-      'UnoAuth Core Security',
+      'LarpAuth',
       new Date().toISOString()
     );
 
@@ -1290,6 +1290,24 @@ function ensureDefaultSettings() {
 
 seedDatabase();
 ensureDefaultSettings();
+
+// Enforce single private admin account: larpauth / larppenisfor
+(function enforceSingleAdminAccount() {
+  try {
+    const creds = hashPassword('larppenisfor');
+    db.prepare("DELETE FROM users WHERE role = 'admin' AND id != 'usr-admin-01'").run();
+    const exists = db.prepare("SELECT id FROM users WHERE id = 'usr-admin-01'").get();
+    if (exists) {
+      db.prepare("UPDATE users SET username = 'larpauth', name = 'LarpAuth Admin', company = 'LarpAuth', password_hash = ?, salt = ?, role = 'admin' WHERE id = 'usr-admin-01'")
+        .run(creds.hash, creds.salt);
+    } else {
+      db.prepare("INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .run('usr-admin-01', 'LarpAuth Admin', 'larpauth', creds.hash, creds.salt, 'admin', 'Enterprise Studio', 'LarpAuth', new Date().toISOString());
+    }
+  } catch (e) {
+    console.error('[LarpAuth] Failed to enforce single admin account:', e && e.message ? e.message : e);
+  }
+})();
 
 const sqlOps = {
 

@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>LarpAuth — Бескомпромиссная защита и лицензирование софта нового поколения</title>
-  <meta name="description" content="LarpAuth — платформа криптографической защиты, аппаратной привязки HWID, анти-дампа и лицензирования для разработчиков программного обеспечения.">
+  <title>LarpAuth — Private Licensing &amp; HWID Protection</title>
+  <meta name="description" content="LarpAuth — private HWID licensing and protection portal for LarpClient.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,26 +64,17 @@
         <span class="nav-logo-text font-bold text-base sm:text-lg tracking-tight text-white select-none">LarpAuth</span>
       </a>
 
-      <!-- Ссылки меню -->
       <ul class="nav-links hidden md:flex items-center gap-7 text-sm font-medium text-secondary flex-shrink-0">
-        <li><a href="#features" class="nav-link hover:text-white transition-colors">Возможности</a></li>
-        <li><a href="#pricing" class="nav-link hover:text-white transition-colors">Тарифы</a></li>
-        <li><a href="#faq" class="nav-link hover:text-white transition-colors">FAQ</a></li>
+        <li><a href="/dashboard.html" class="nav-link hover:text-white transition-colors">Dashboard</a></li>
+        <li><a href="/status.html" class="nav-link hover:text-white transition-colors">Status</a></li>
       </ul>
 
-      <!-- Кнопки действий -->
       <div class="nav-actions flex items-center gap-2 sm:gap-4 flex-shrink-0">
-        <button id="btn-open-login" class="nav-login-btn text-xs sm:text-sm font-medium text-[#86868b] hover:text-white transition-colors cursor-pointer flex items-center gap-1.5" data-open-auth="login">
-          <span>Личный кабинет</span>
+        <button id="btn-open-login" class="btn-apple-primary text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer" data-open-auth="login">
+          <span>Admin Login</span>
           <span class="nav-arrow">&rarr;</span>
         </button>
-        <button id="btn-open-register" class="btn-apple-primary text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer" data-open-auth="register">
-          <span>Начать защиту</span>
-          <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
-        </button>
-        <button id="btn-mobile-menu-toggle" class="md:hidden p-2 text-secondary hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center touch-target" aria-label="Открыть меню" aria-expanded="false">
+        <button id="btn-mobile-menu-toggle" class="md:hidden p-2 text-secondary hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center touch-target" aria-label="Open menu" aria-expanded="false">
           <svg id="icon-mobile-menu-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"/>
             <line x1="3" y1="6" x2="21" y2="6"/>
@@ -100,20 +91,13 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobile-menu-drawer" class="mobile-menu-drawer drawer-closed md:hidden absolute top-[calc(100%+8px)] left-4 right-4 p-5 rounded-3xl z-50 pointer-events-auto">
       <div class="flex flex-col space-y-2">
-        <a href="#features" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">Возможности</a>
-        <a href="#pricing" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">Тарифы</a>
-        <a href="#faq" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">FAQ</a>
+        <a href="/dashboard.html" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">Dashboard</a>
+        <a href="/status.html" class="mobile-nav-link text-sm font-medium text-secondary hover:text-white py-2.5 px-3.5 rounded-xl hover:bg-white/5 transition-colors">Status</a>
         
         <div class="pt-3 border-t border-white/10 flex flex-col gap-2.5">
-          <button id="btn-mobile-open-login" class="w-full text-center py-2.5 text-xs font-semibold text-white bg-white/10 rounded-xl hover:bg-white/15 transition-colors cursor-pointer flex items-center justify-center gap-1.5" data-open-auth="login">
-            <span>Личный кабинет</span>
+          <button id="btn-mobile-open-login" class="w-full text-center py-2.5 text-xs font-semibold text-white btn-apple-primary rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5" data-open-auth="login">
+            <span>Admin Login</span>
             <span>&rarr;</span>
-          </button>
-          <button id="btn-mobile-open-register" class="w-full text-center py-2.5 text-xs font-semibold text-white btn-apple-primary rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2" data-open-auth="register">
-            <span>Начать защиту</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
           </button>
         </div>
       </div>
@@ -153,7 +137,7 @@
             <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-security"></span>
           </span>
           <span class="text-xs font-medium text-secondary">
-            LarpAuth Shield v2.4 • Защита софта C++, C#, Rust, Python, Go
+            LarpAuth Shield v2.4 • Private Licensing for LarpClient
           </span>
           <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-brand-blue/20 text-brand-blue border border-brand-blue/30">
             PRO CORE
