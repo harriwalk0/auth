@@ -576,6 +576,25 @@ try {
   if (!appCols.includes('anti_vm')) {
     db.exec("ALTER TABLE applications ADD COLUMN anti_vm INTEGER DEFAULT 0;");
   }
+  if (!appCols.includes('key_prefix')) {
+    db.exec("ALTER TABLE applications ADD COLUMN key_prefix TEXT DEFAULT '';");
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS client_accounts (
+      id TEXT PRIMARY KEY,
+      app_id TEXT NOT NULL,
+      username TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      password_salt TEXT NOT NULL,
+      license_id TEXT NOT NULL,
+      hwid TEXT,
+      status TEXT DEFAULT 'active',
+      created_at TEXT NOT NULL,
+      last_login_at TEXT,
+      UNIQUE(app_id, username)
+    );
+  `);
 
   // License columns for sharing & last known IP
   const licCols = db.prepare('PRAGMA table_info(licenses)').all().map(c => c.name);
@@ -2218,7 +2237,7 @@ const sqlOps = {
     };
   },
 
-  createLicense({ key = null, appId, customerId = null, customerName = 'New Customer', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
+  createLicense({ key = null, appId, customerId = null, customerName = 'New Customer', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, prefix = '', notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
     const targetAppId = appId || app_id;
     const targetCustomerName = customerName || customer_name || 'New Customer';
     if (userId && userRole !== 'admin') {
@@ -2228,12 +2247,21 @@ const sqlOps = {
       }
     }
 
+    const appRow = db.prepare('SELECT id, key_prefix FROM applications WHERE id = ? OR slug = ?').get(targetAppId, targetAppId);
+    const resolvedAppId = appRow ? appRow.id : targetAppId;
+
     const p = (plan || '').toLowerCase();
-    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
+    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('basic') || p.includes('no subscription');
+    const rawPrefix = (prefix && String(prefix).trim()) ? String(prefix).trim() : (appRow && appRow.key_prefix ? String(appRow.key_prefix).trim() : '');
+    let cleanPrefix = rawPrefix.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
+
     const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
-    const defaultKey = isFree
-      ? `UNO-${segment()}-${segment()}-${segment()}`
-      : `${segment()}-${segment()}-${segment()}-${segment()}`;
+    const defaultKey = cleanPrefix
+      ? `${cleanPrefix}${segment()}-${segment()}-${segment()}`
+      : (isFree
+        ? `LARP-${segment()}-${segment()}-${segment()}`
+        : `${segment()}-${segment()}-${segment()}-${segment()}`);
     const licenseKey = key || defaultKey;
     const id = `lic-${crypto.randomBytes(3).toString('hex')}`;
     const createdAt = new Date().toISOString();
@@ -2242,9 +2270,139 @@ const sqlOps = {
     db.prepare(`
       INSERT INTO licenses (id, key, app_id, customer_id, customer_name, plan, status, max_devices, duration_days, created_at, expires_at, notes)
       VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)
-    `).run(id, licenseKey, targetAppId, customerId || null, targetCustomerName, plan, maxDevices, durationDays, createdAt, expiresAt, notes);
+    `).run(id, licenseKey, resolvedAppId, customerId || null, targetCustomerName, plan, maxDevices, durationDays, createdAt, expiresAt, notes);
 
     return this.getLicenseById(id);
+  },
+
+  registerClientAccount({ username, password, key, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1' }) {
+    const cleanUser = String(username || '').trim();
+    const rawPass = String(password || '');
+    const cleanKey = String(key || '').trim();
+    const cleanHwid = String(hwid || '').trim();
+
+    if (!cleanUser || cleanUser.length < 3 || cleanUser.length > 32 || !/^[a-zA-Z0-9_.-]+$/.test(cleanUser)) {
+      throw new Error('Username must be 3-32 characters (letters, numbers, _, ., -)');
+    }
+    if (rawPass.length < 4) {
+      throw new Error('Password must be at least 4 characters');
+    }
+    if (!cleanKey) {
+      throw new Error('License key is required');
+    }
+    if (!cleanHwid) {
+      throw new Error('Hardware ID (HWID) is required');
+    }
+
+    let targetApp = null;
+    if (appId) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
+    if (!targetApp && appSlug) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE slug = ? OR id = ?').get(appSlug, appSlug);
+    if (!targetApp) {
+      throw new Error('Application not found');
+    }
+
+    const existingUser = db.prepare('SELECT id FROM client_accounts WHERE app_id = ? AND LOWER(username) = LOWER(?)').get(targetApp.id, cleanUser);
+    if (existingUser) {
+      throw new Error('Username is already taken');
+    }
+
+    const licRow = db.prepare('SELECT id, app_id FROM licenses WHERE key = ?').get(cleanKey);
+    if (!licRow) {
+      throw new Error('License key not found');
+    }
+    if (licRow.app_id !== targetApp.id) {
+      throw new Error('License key does not belong to this application');
+    }
+
+    const existingBinding = db.prepare('SELECT id, username FROM client_accounts WHERE license_id = ?').get(licRow.id);
+    if (existingBinding) {
+      throw new Error('This license key is already registered to an account');
+    }
+
+    const activation = this.activateLicense({
+      key: cleanKey,
+      hwid: cleanHwid,
+      appId: targetApp.id,
+      appSlug: targetApp.slug,
+      os,
+      deviceName,
+      ipAddress
+    });
+
+    const { hash, salt } = hashPassword(rawPass);
+    const accId = `cacc-${crypto.randomBytes(4).toString('hex')}`;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO client_accounts (id, app_id, username, password_hash, password_salt, license_id, hwid, status, created_at, last_login_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+    `).run(accId, targetApp.id, cleanUser, hash, salt, licRow.id, cleanHwid, now, now);
+
+    db.prepare('UPDATE licenses SET customer_name = ? WHERE id = ?').run(cleanUser, licRow.id);
+
+    return {
+      ...activation,
+      user: {
+        id: accId,
+        username: cleanUser,
+        plan: activation.license ? activation.license.plan : 'Standard',
+        expiresAt: activation.license ? activation.license.expires_at : null
+      }
+    };
+  },
+
+  loginClientAccount({ username, password, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1' }) {
+    const cleanUser = String(username || '').trim();
+    const rawPass = String(password || '');
+    const cleanHwid = String(hwid || '').trim();
+
+    if (!cleanUser || !rawPass) {
+      throw new Error('Username and password are required');
+    }
+    if (!cleanHwid) {
+      throw new Error('Hardware ID (HWID) is required');
+    }
+
+    let targetApp = null;
+    if (appId) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
+    if (!targetApp && appSlug) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE slug = ? OR id = ?').get(appSlug, appSlug);
+    if (!targetApp) {
+      throw new Error('Application not found');
+    }
+
+    const account = db.prepare('SELECT * FROM client_accounts WHERE app_id = ? AND LOWER(username) = LOWER(?)').get(targetApp.id, cleanUser);
+    if (!account || !verifyPassword(rawPass, account.password_hash, account.password_salt)) {
+      throw new Error('Invalid username or password');
+    }
+    if (account.status !== 'active') {
+      throw new Error('Account is suspended or banned');
+    }
+
+    const licRow = db.prepare('SELECT key FROM licenses WHERE id = ?').get(account.license_id);
+    if (!licRow) {
+      throw new Error('Linked license key not found');
+    }
+
+    const activation = this.activateLicense({
+      key: licRow.key,
+      hwid: cleanHwid,
+      appId: targetApp.id,
+      appSlug: targetApp.slug,
+      os,
+      deviceName,
+      ipAddress
+    });
+
+    db.prepare('UPDATE client_accounts SET last_login_at = ? WHERE id = ?').run(new Date().toISOString(), account.id);
+
+    return {
+      ...activation,
+      user: {
+        id: account.id,
+        username: account.username,
+        plan: activation.license ? activation.license.plan : 'Standard',
+        expiresAt: activation.license ? activation.license.expires_at : null
+      }
+    };
   },
 
   revokeLicense(id, userId = null, userRole = null) {

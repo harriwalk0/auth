@@ -516,10 +516,15 @@ function isFreePlan(planName) {
   return p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
 }
 
-function generateLicenseKey(plan = 'Developer Pro') {
+function generateLicenseKey(plan = 'Developer Pro', prefix = '') {
   const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
+  let cleanPrefix = (prefix && String(prefix).trim()) ? String(prefix).trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') : '';
+  if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
+  if (cleanPrefix) {
+    return `${cleanPrefix}${segment()}-${segment()}-${segment()}`;
+  }
   if (isFreePlan(plan)) {
-    return `UNO-${segment()}-${segment()}-${segment()}`;
+    return `LARP-${segment()}-${segment()}-${segment()}`;
   }
   return `${segment()}-${segment()}-${segment()}-${segment()}`;
 }
@@ -2422,7 +2427,6 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const body = await parseBody(req);
       const plan = body.plan || 'Developer Pro';
-      const generatedKey = body.key || generateLicenseKey(plan);
       const durationDays = parseInt(body.durationDays) || 30;
 
       let appId = body.app_id;
@@ -2436,17 +2440,19 @@ const server = http.createServer(async (req, res) => {
 
       try {
         const created = sqlOps.createLicense({
-          key: generatedKey,
+          key: body.key || null,
           appId: appId,
           customerId: body.customer_id || null,
           customerName: body.customer_name || 'New Customer',
           plan: body.plan || 'Developer Pro',
-          maxDevices: parseInt(body.maxDevices) || 1,
+          maxDevices: parseInt(body.maxDevices || body.max_devices) || 1,
           durationDays: durationDays,
+          prefix: body.prefix || '',
           notes: body.notes || '',
           userId: currentUser.id,
           userRole: currentUser.role
         });
+        const generatedKey = created.license.key;
 
         sqlOps.addAuditLog({
           actorId: currentUser.id,
@@ -3095,6 +3101,101 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, secureResponse);
           }
         }
+        return sendJson(res, 400, { success: false, error: err.message });
+      }
+    }
+
+    if (method === 'POST' && pathname === '/api/v1/user/register') {
+      const clientIp = req.socket.remoteAddress || '127.0.0.1';
+      const userAgent = req.headers['user-agent'] || 'Client Software';
+      const body = await parseBody(req);
+      if (!body) {
+        return sendJson(res, 400, { success: false, error: 'Invalid JSON request' });
+      }
+      try {
+        const reg = sqlOps.registerClientAccount({
+          username: body.username,
+          password: body.password,
+          key: body.key,
+          hwid: body.hwid,
+          appId: body.appId || body.app_id,
+          appSlug: body.appSlug || body.app_slug || 'larpclient',
+          os: body.os || 'Windows',
+          deviceName: body.deviceName || 'Desktop',
+          ipAddress: clientIp
+        });
+        sqlOps.addAuditLog({
+          actorId: reg.user.id,
+          actorName: reg.user.username,
+          actorRole: 'client',
+          targetType: 'license',
+          targetId: reg.license.key,
+          action: 'user.registered',
+          details: `Client account registered: ${reg.user.username} (HWID: ${body.hwid || 'none'})`,
+          ip: clientIp,
+          userAgent,
+          metadata: { hwid: body.hwid, app_slug: body.appSlug || 'larpclient' }
+        });
+        return sendJson(res, 200, {
+          success: true,
+          valid: true,
+          token: reg.token,
+          user: reg.user,
+          license: {
+            key: reg.license.key,
+            plan: reg.license.plan,
+            expiresAt: reg.license.expires_at,
+            maxDevices: reg.license.max_devices
+          }
+        });
+      } catch (err) {
+        return sendJson(res, 400, { success: false, error: err.message });
+      }
+    }
+
+    if (method === 'POST' && pathname === '/api/v1/user/login') {
+      const clientIp = req.socket.remoteAddress || '127.0.0.1';
+      const userAgent = req.headers['user-agent'] || 'Client Software';
+      const body = await parseBody(req);
+      if (!body) {
+        return sendJson(res, 400, { success: false, error: 'Invalid JSON request' });
+      }
+      try {
+        const loginRes = sqlOps.loginClientAccount({
+          username: body.username,
+          password: body.password,
+          hwid: body.hwid,
+          appId: body.appId || body.app_id,
+          appSlug: body.appSlug || body.app_slug || 'larpclient',
+          os: body.os || 'Windows',
+          deviceName: body.deviceName || 'Desktop',
+          ipAddress: clientIp
+        });
+        sqlOps.addAuditLog({
+          actorId: loginRes.user.id,
+          actorName: loginRes.user.username,
+          actorRole: 'client',
+          targetType: 'license',
+          targetId: loginRes.license.key,
+          action: 'user.login',
+          details: `Client login: ${loginRes.user.username} (HWID: ${body.hwid || 'none'})`,
+          ip: clientIp,
+          userAgent,
+          metadata: { hwid: body.hwid, app_slug: body.appSlug || 'larpclient' }
+        });
+        return sendJson(res, 200, {
+          success: true,
+          valid: true,
+          token: loginRes.token,
+          user: loginRes.user,
+          license: {
+            key: loginRes.license.key,
+            plan: loginRes.license.plan,
+            expiresAt: loginRes.license.expires_at,
+            maxDevices: loginRes.license.max_devices
+          }
+        });
+      } catch (err) {
         return sendJson(res, 400, { success: false, error: err.message });
       }
     }

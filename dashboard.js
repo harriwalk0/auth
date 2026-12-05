@@ -2923,6 +2923,7 @@ std::thread([&]() {
     const plan = document.getElementById('create-lic-plan')?.value || 'Developer Pro';
     const durationDays = document.getElementById('create-lic-duration').value;
     const customer_name = document.getElementById('create-lic-customer').value || 'New Customer';
+    const prefix = (document.getElementById('create-lic-prefix')?.value || '').trim();
     const max_devices = document.getElementById('create-lic-max-devices').value || 3;
 
     try {
@@ -2933,6 +2934,7 @@ std::thread([&]() {
           plan,
           durationDays,
           customer_name,
+          prefix,
           max_devices
         })
       });
