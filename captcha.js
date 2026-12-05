@@ -18,21 +18,21 @@ const MAX_ATTEMPTS = 3;
 
 // Catalog of 15 memes
 const MEME_CATALOG = [
-  { id: 'cat_rocket', title: 'Кот на реактивной тяге', file: 'cat_rocket.jpg' },
-  { id: 'dog_spinners', title: 'Собака со спиннерами', file: 'dog_spinners.jpg' },
-  { id: 'video_call_max', title: 'Видеозвонок ШЛЮХА', file: 'video_call_max.jpg' },
-  { id: 'kfc_nugget_bird', title: 'Курица КФС на ножках', file: 'kfc_nugget_bird.jpg' },
-  { id: 'pigeon_67', title: 'Голубь с цепью 67', file: 'pigeon_67.jpg' },
-  { id: 'allah_spid', title: 'Аллах дал нам СПИД', file: 'allah_spid.jpg' },
-  { id: 'snail_bathrobe', title: 'Улитка в халате с селфи', file: 'snail_bathrobe.jpg' },
-  { id: 'putin_drip', title: 'Путин в широких джинсах', file: 'putin_drip.jpg' },
-  { id: 'bear_shark_baws', title: 'Медведь на акуле с автоматом', file: 'bear_shark_baws.jpg' },
-  { id: 'mama_treasure', title: 'Мамино сокровище в шлёпках', file: 'mama_treasure.jpg' },
-  { id: 'barnaul_flower', title: 'Цветок БАРНАУЛ', file: 'barnaul_flower.jpg' },
-  { id: 'ivan_zolo', title: 'Иван Золо (Я бомбил бахмут)', file: 'ivan_zolo.jpg' },
-  { id: 'bez_bab', title: 'Футболка БЕЗ БАБ', file: 'bez_bab.jpg' },
-  { id: 'ya_200', title: 'Номер заказа Я200', file: 'ya_200.jpg' },
-  { id: 'crab_nasmork', title: 'Краб НАСМОРК', file: 'crab_nasmork.jpg' }
+  { id: 'cat_rocket', title: 'Jetpack Cat', file: 'cat_rocket.jpg' },
+  { id: 'dog_spinners', title: 'Dog with Spinners', file: 'dog_spinners.jpg' },
+  { id: 'video_call_max', title: 'Video Call Meme', file: 'video_call_max.jpg' },
+  { id: 'kfc_nugget_bird', title: 'KFC Chicken on Legs', file: 'kfc_nugget_bird.jpg' },
+  { id: 'pigeon_67', title: 'Pigeon with 67 Chain', file: 'pigeon_67.jpg' },
+  { id: 'allah_spid', title: 'Meme 6', file: 'allah_spid.jpg' },
+  { id: 'snail_bathrobe', title: 'Snail in Bathrobe Selfie', file: 'snail_bathrobe.jpg' },
+  { id: 'putin_drip', title: 'Wide Jeans Drip', file: 'putin_drip.jpg' },
+  { id: 'bear_shark_baws', title: 'Bear on Shark with Rifle', file: 'bear_shark_baws.jpg' },
+  { id: 'mama_treasure', title: 'Flip-Flops Meme', file: 'mama_treasure.jpg' },
+  { id: 'barnaul_flower', title: 'Barnaul Flower', file: 'barnaul_flower.jpg' },
+  { id: 'ivan_zolo', title: 'Ivan Zolo', file: 'ivan_zolo.jpg' },
+  { id: 'bez_bab', title: 'T-Shirt Meme', file: 'bez_bab.jpg' },
+  { id: 'ya_200', title: 'Order Number Y200', file: 'ya_200.jpg' },
+  { id: 'crab_nasmork', title: 'Crab Nasmork', file: 'crab_nasmork.jpg' }
 ];
 
 // In-memory cache for pending captcha challenges
@@ -136,7 +136,7 @@ function generateMemeCaptcha(clientIp = '127.0.0.1') {
   return {
     success: true,
     id,
-    prompt: `Выберите: «${targetMeme.title}»`,
+    prompt: `Select: "${targetMeme.title}"`,
     targetHint: targetMeme.title,
     options,
     expiresInSeconds: Math.floor(CAPTCHA_TTL_MS / 1000)
@@ -184,7 +184,7 @@ function verifyMemeCaptcha(captchaId, selectedOptionIndex, req = null) {
   if (!captchaId || selectedOptionIndex === undefined || selectedOptionIndex === null || selectedOptionIndex === '') {
     return {
       success: false,
-      error: 'Выберите нужное изображение (мем)',
+      error: 'Please select the matching image',
       errorCode: 'missing_captcha'
     };
   }
@@ -193,7 +193,7 @@ function verifyMemeCaptcha(captchaId, selectedOptionIndex, req = null) {
   if (!challenge) {
     return {
       success: false,
-      error: 'Время действия капчи истекло. Пожалуйста, обновите изображение.',
+      error: 'Captcha expired. Please refresh the image.',
       errorCode: 'captcha_expired'
     };
   }
@@ -203,7 +203,7 @@ function verifyMemeCaptcha(captchaId, selectedOptionIndex, req = null) {
     captchaStore.delete(captchaId);
     return {
       success: false,
-      error: 'Время действия капчи истекло. Пожалуйста, обновите изображение.',
+      error: 'Captcha expired. Please refresh the image.',
       errorCode: 'captcha_timeout'
     };
   }
@@ -214,7 +214,7 @@ function verifyMemeCaptcha(captchaId, selectedOptionIndex, req = null) {
     captchaStore.delete(captchaId);
     return {
       success: false,
-      error: 'Превышено количество попыток. Задание обновлено.',
+      error: 'Too many attempts. Challenge refreshed.',
       errorCode: 'too_many_attempts'
     };
   }
@@ -223,7 +223,7 @@ function verifyMemeCaptcha(captchaId, selectedOptionIndex, req = null) {
   if (isNaN(parsedIndex) || parsedIndex !== challenge.correctIndex) {
     return {
       success: false,
-      error: 'Неверно выбран мем. Попробуйте ещё раз.',
+      error: 'Wrong image selected. Please try again.',
       errorCode: 'invalid_meme_selection'
     };
   }
@@ -249,7 +249,7 @@ async function verifyRecaptcha(token, req = null, options = {}) {
   if (!token || !String(token).trim()) {
     return {
       success: false,
-      error: 'Пожалуйста, подтвердите капчу (выберите нужный мем)',
+      error: 'Please complete the captcha (select the matching image)',
       errorCode: 'missing-input-response'
     };
   }

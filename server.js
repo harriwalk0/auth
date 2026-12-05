@@ -737,7 +737,7 @@ const server = http.createServer(async (req, res) => {
           if (completedSliders < 3) {
             return sendJson(res, 400, {
               success: false,
-              error: 'Передвиньте все 3 ползунка вправо для подтверждения',
+              error: 'Slide all 3 sliders to the right to verify',
               errorCode: 'sliders_incomplete'
             });
           }
@@ -841,7 +841,7 @@ const server = http.createServer(async (req, res) => {
           if (completedSliders < 3) {
             return sendJson(res, 400, {
               success: false,
-              error: 'Передвиньте все 3 ползунка вправо для подтверждения',
+              error: 'Slide all 3 sliders to the right to verify',
               errorCode: 'sliders_incomplete'
             });
           }

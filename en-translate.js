@@ -264,7 +264,22 @@
     ['Устройств', 'Devices'],
     ['Пользователей', 'Users'],
     ['Сессий', 'Sessions'],
-    ['Событий', 'Events']
+    ['Событий', 'Events'],
+    ['Вход в панель управления защитой софта', 'Private Licensing & Protection Control Panel'],
+    ['Выберите изображение для подтверждения', 'Select the matching image to verify'],
+    ['Выберите изображение:', 'Select image:'],
+    ['Передвиньте все 3 ползунка вправо', 'Slide all 3 sliders to the right'],
+    ['Передвиньте ползунки вправо', 'Slide the sliders to the right'],
+    ['Пожалуйста, введите логин и пароль', 'Please enter your username and password'],
+    ['Проверка входа...', 'Verifying login...'],
+    ['Перенаправление…', 'Redirecting...'],
+    ['Ошибка входа в систему', 'Login failed'],
+    ['Ошибка соединения с сервером', 'Server connection error'],
+    ['Не удалось получить капчу', 'Failed to load captcha'],
+    ['Не удалось завершить вход', 'Failed to complete login'],
+    ['Скрыть пароль', 'Hide password'],
+    ['Вариант подтверждения', 'Verification option'],
+    ['Выбрано', 'Selected']
   ];
 
   // Whole-word Russian replacements (safe inside Cyrillic text).
