@@ -2961,20 +2961,50 @@ const sqlOps = {
   },
 
   getCustomers(userId = null, userRole = null) {
-    if (userId && userRole !== 'admin') {
-      if (userRole === 'reseller') {
-        return db.prepare(`
-          SELECT DISTINCT c.*,
-            (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)) as active_licenses_count
-          FROM customers c
-          JOIN licenses l ON l.customer_id = c.id
-          JOIN applications a ON l.app_id = a.id
-          JOIN app_resellers ar ON ar.app_id = a.id
-          WHERE ar.user_id = ?
-          ORDER BY c.created_at DESC
-        `).all(userId, userId);
-      }
-      return db.prepare(`
+    const isAdmin = !userId || userRole === 'admin';
+    const appFilter = isAdmin
+      ? ''
+      : (userRole === 'reseller'
+        ? 'AND a.id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)'
+        : 'AND a.owner_id = ?');
+
+    const accountRows = db.prepare(`
+      SELECT
+        ca.id as id,
+        ca.username as name,
+        l.key as username,
+        a.name as company,
+        l.plan as plan,
+        ca.created_at as created_at,
+        1 as active_licenses_count
+      FROM client_accounts ca
+      JOIN licenses l ON ca.license_id = l.id
+      JOIN applications a ON ca.app_id = a.id
+      WHERE 1=1 ${appFilter}
+      ORDER BY ca.created_at DESC
+    `).all(...(isAdmin ? [] : [userId]));
+
+    let legacyRows = [];
+    if (isAdmin) {
+      legacyRows = db.prepare(`
+        SELECT c.*,
+          (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active') as active_licenses_count
+        FROM customers c
+        ORDER BY c.created_at DESC
+      `).all();
+    } else if (userRole === 'reseller') {
+      legacyRows = db.prepare(`
+        SELECT DISTINCT c.*,
+          (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)) as active_licenses_count
+        FROM customers c
+        JOIN licenses l ON l.customer_id = c.id
+        JOIN applications a ON l.app_id = a.id
+        JOIN app_resellers ar ON ar.app_id = a.id
+        WHERE ar.user_id = ?
+        ORDER BY c.created_at DESC
+      `).all(userId, userId);
+    } else {
+      legacyRows = db.prepare(`
         SELECT DISTINCT c.*,
           (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT id FROM applications WHERE owner_id = ?)) as active_licenses_count
         FROM customers c
@@ -2984,12 +3014,8 @@ const sqlOps = {
         ORDER BY c.created_at DESC
       `).all(userId, userId);
     }
-    return db.prepare(`
-      SELECT c.*,
-        (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active') as active_licenses_count
-      FROM customers c
-      ORDER BY c.created_at DESC
-    `).all();
+
+    return [...accountRows, ...legacyRows];
   },
 
   getDevices(userId = null, userRole = null) {
