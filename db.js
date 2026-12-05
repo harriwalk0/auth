@@ -589,12 +589,19 @@ try {
       password_salt TEXT NOT NULL,
       license_id TEXT NOT NULL,
       hwid TEXT,
+      discord_id TEXT,
+      discord_username TEXT,
+      discord_avatar TEXT,
       status TEXT DEFAULT 'active',
       created_at TEXT NOT NULL,
       last_login_at TEXT,
       UNIQUE(app_id, username)
     );
   `);
+  const caCols = db.prepare('PRAGMA table_info(client_accounts)').all().map(c => c.name);
+  if (!caCols.includes('discord_id')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_id TEXT;');
+  if (!caCols.includes('discord_username')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_username TEXT;');
+  if (!caCols.includes('discord_avatar')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_avatar TEXT;');
 
   // License columns for sharing & last known IP
   const licCols = db.prepare('PRAGMA table_info(licenses)').all().map(c => c.name);
@@ -2277,7 +2284,7 @@ const sqlOps = {
     return this.getLicenseById(id);
   },
 
-  registerClientAccount({ username, password, key, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1' }) {
+  registerClientAccount({ username, password, key, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1', discordId = '', discordUsername = '', discordAvatar = '' }) {
     const cleanUser = String(username || '').trim();
     const rawPass = String(password || '');
     const cleanKey = String(key || '').trim();
@@ -2335,9 +2342,9 @@ const sqlOps = {
     const accId = `cacc-${crypto.randomBytes(4).toString('hex')}`;
     const now = new Date().toISOString();
     db.prepare(`
-      INSERT INTO client_accounts (id, app_id, username, password_hash, password_salt, license_id, hwid, status, created_at, last_login_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
-    `).run(accId, targetApp.id, cleanUser, hash, salt, licRow.id, cleanHwid, now, now);
+      INSERT INTO client_accounts (id, app_id, username, password_hash, password_salt, license_id, hwid, discord_id, discord_username, discord_avatar, status, created_at, last_login_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+    `).run(accId, targetApp.id, cleanUser, hash, salt, licRow.id, cleanHwid, discordId || null, discordUsername || null, discordAvatar || null, now, now);
 
     db.prepare('UPDATE licenses SET customer_name = ? WHERE id = ?').run(cleanUser, licRow.id);
 
@@ -2352,7 +2359,7 @@ const sqlOps = {
     };
   },
 
-  loginClientAccount({ username, password, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1' }) {
+  loginClientAccount({ username, password, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1', discordId = '', discordUsername = '', discordAvatar = '' }) {
     const cleanUser = String(username || '').trim();
     const rawPass = String(password || '');
     const cleanHwid = String(hwid || '').trim();
@@ -2394,7 +2401,14 @@ const sqlOps = {
       ipAddress
     });
 
-    db.prepare('UPDATE client_accounts SET last_login_at = ? WHERE id = ?').run(new Date().toISOString(), account.id);
+    db.prepare(`
+      UPDATE client_accounts
+      SET last_login_at = ?,
+          discord_id = COALESCE(NULLIF(?, ''), discord_id),
+          discord_username = COALESCE(NULLIF(?, ''), discord_username),
+          discord_avatar = COALESCE(NULLIF(?, ''), discord_avatar)
+      WHERE id = ?
+    `).run(new Date().toISOString(), discordId || '', discordUsername || '', discordAvatar || '', account.id);
 
     return {
       ...activation,
@@ -2984,6 +2998,9 @@ const sqlOps = {
         l.expires_at as expires_at,
         l.last_ip as last_ip,
         ca.last_login_at as last_login_at,
+        ca.discord_id as discord_id,
+        ca.discord_username as discord_username,
+        ca.discord_avatar as discord_avatar,
         (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = ca.hwid LIMIT 1) as hwid_ban_id,
         (SELECT b.id FROM blacklist b WHERE b.type = 'user' AND LOWER(b.value) = LOWER(ca.username) LIMIT 1) as user_ban_id,
         1 as active_licenses_count

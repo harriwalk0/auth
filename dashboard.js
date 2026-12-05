@@ -3530,8 +3530,15 @@ std::thread([&]() {
                 return `
                 <tr>
                   <td class="py-3 px-2">
-                    <div class="font-bold text-white">${escapeHtml(c.name || '—')}</div>
-                    <div class="text-[10px] text-secondary">${escapeHtml(c.company || 'LarpClient')}</div>
+                    <div class="flex items-center gap-2.5">
+                      ${c.discord_avatar ? `<img src="${escapeHtml(c.discord_avatar)}" alt="" class="w-8 h-8 rounded-full border border-white/10 object-cover flex-shrink-0">` : `<div class="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-[11px] font-bold text-secondary flex-shrink-0">${escapeHtml((c.name || '?')[0].toUpperCase())}</div>`}
+                      <div>
+                        <div class="font-bold text-white">${escapeHtml(c.name || '—')}</div>
+                        ${c.discord_username || c.discord_id
+                          ? `<div class="text-[10px] text-indigo-300 font-mono">${escapeHtml(c.discord_username || 'Discord')}${c.discord_id ? ` • ${escapeHtml(c.discord_id)}` : ''}</div>`
+                          : `<div class="text-[10px] text-secondary">${escapeHtml(c.company || 'LarpClient')}</div>`}
+                      </div>
+                    </div>
                   </td>
                   <td class="py-3 px-2">
                     <div class="flex items-center gap-1.5">

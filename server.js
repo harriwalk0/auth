@@ -3122,7 +3122,10 @@ const server = http.createServer(async (req, res) => {
           appSlug: body.appSlug || body.app_slug || 'larpclient',
           os: body.os || 'Windows',
           deviceName: body.deviceName || 'Desktop',
-          ipAddress: clientIp
+          ipAddress: clientIp,
+          discordId: body.discordId || '',
+          discordUsername: body.discordUsername || '',
+          discordAvatar: body.discordAvatar || ''
         });
         sqlOps.addAuditLog({
           actorId: reg.user.id,
@@ -3167,7 +3170,10 @@ const server = http.createServer(async (req, res) => {
           appSlug: body.appSlug || body.app_slug || 'larpclient',
           os: body.os || 'Windows',
           deviceName: body.deviceName || 'Desktop',
-          ipAddress: clientIp
+          ipAddress: clientIp,
+          discordId: body.discordId || '',
+          discordUsername: body.discordUsername || '',
+          discordAvatar: body.discordAvatar || ''
         });
         sqlOps.addAuditLog({
           actorId: loginRes.user.id,
