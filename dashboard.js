@@ -9756,12 +9756,13 @@ end</code></pre>
 
     try {
 
-      const [usersRes, sessionsRes, sysRes, blacklistRes, configRes] = await Promise.all([
+      const [usersRes, sessionsRes, sysRes, blacklistRes, configRes, loaderAccRes] = await Promise.all([
         apiFetch('/api/admin/users'),
         apiFetch('/api/admin/sessions'),
         apiFetch('/api/admin/system'),
         apiFetch('/api/blacklist').catch(() => ({ data: [] })),
-        apiFetch('/api/admin/config').catch(() => ({ schema: {}, settings: {}, categorized: {}, envText: '' }))
+        apiFetch('/api/admin/config').catch(() => ({ schema: {}, settings: {}, categorized: {}, envText: '' })),
+        apiFetch('/api/admin/loader-accounts').catch(() => ({ data: [] }))
       ]);
 
       const blacklist = blacklistRes.data || [];
@@ -9769,6 +9770,7 @@ end</code></pre>
       const sessions = sessionsRes.data || [];
       const dbInfo = sysRes.database || {};
       const configData = configRes || {};
+      const loaderAccounts = loaderAccRes.data || [];
 
       const kpiUsers = document.getElementById('admin-kpi-users');
       if (kpiUsers) kpiUsers.textContent = users.length;
@@ -9867,11 +9869,11 @@ end</code></pre>
           document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
           activeAdminTab = tab.getAttribute('data-tab');
-          renderAdminSubTab({ users, sessions, sysRes, blacklist, configData });
+          renderAdminSubTab({ users, sessions, sysRes, blacklist, configData, loaderAccounts });
         };
       });
 
-      renderAdminSubTab({ users, sessions, sysRes, blacklist, configData });
+      renderAdminSubTab({ users, sessions, sysRes, blacklist, configData, loaderAccounts });
 
     } catch (err) {
       console.error('Failed to load admin view:', err);
@@ -9883,7 +9885,7 @@ end</code></pre>
     }
   }
 
-  function renderAdminSubTab({ users = [], sessions = [], sysRes = {}, blacklist = [], configData = {} } = {}) {
+  function renderAdminSubTab({ users = [], sessions = [], sysRes = {}, blacklist = [], configData = {}, loaderAccounts = [] } = {}) {
     const container = document.getElementById('admin-tab-content');
     if (!container) return;
 
@@ -10237,6 +10239,226 @@ end</code></pre>
         } catch (err) {
           showToast(err.message, 'error');
         }
+      });
+    } else if (activeAdminTab === 'loader-accounts') {
+      const accounts = loaderAccounts || [];
+      const linkedCount = accounts.filter(a => a.discord_id).length;
+      const boundCount = accounts.filter(a => a.hwid).length;
+      const bannedCount = accounts.filter(a => a.status === 'banned').length;
+
+      container.innerHTML = `
+        <div class="rounded-3xl bg-[#0e0e16] border border-white/[0.08] p-6 overflow-hidden space-y-5">
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="bi bi-discord text-[#5865F2]"></i>
+                <span>Loader Accounts &amp; HWID Inspector (${accounts.length})</span>
+              </h3>
+              <p class="text-xs text-secondary mt-0.5">Manage registered loader users, linked Discord identities, HWID locks, and license extensions.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-[#5865F2]/15 text-[#8ea1e1] border border-[#5865F2]/30">Discord Linked: ${linkedCount}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-brand-blue/15 text-brand-blue border border-brand-blue/30">HWID Bound: ${boundCount}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-accent-crimson/15 text-accent-crimson border border-accent-crimson/30">Banned: ${bannedCount}</span>
+              <button id="btn-export-loader-csv" class="px-3 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-white font-sans font-semibold cursor-pointer transition-colors">
+                <i class="bi bi-download mr-1"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary text-xs"></i>
+              <input type="text" id="loader-accounts-search" placeholder="Search username, Discord tag/ID, license key, HWID, or IP..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-white/30 focus:outline-none focus:border-brand-blue/50">
+            </div>
+            <select id="loader-accounts-filter" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-brand-blue/50">
+              <option value="all">All Statuses</option>
+              <option value="active">Active Only</option>
+              <option value="banned">Banned Only</option>
+              <option value="unbound">No HWID Bound</option>
+              <option value="discord">Discord Linked</option>
+            </select>
+          </div>
+
+          ${accounts.length === 0 ? `
+            <div class="empty-state py-10">
+              <div class="empty-state-icon"><i class="bi bi-person-badge"></i></div>
+              <div class="text-xs text-secondary">No loader accounts registered yet</div>
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono" id="loader-accounts-table">
+                <thead>
+                  <tr class="border-b border-white/10 text-secondary text-[11px] uppercase tracking-wider">
+                    <th class="py-3 px-3">Discord</th>
+                    <th class="py-3 px-3">Loader User</th>
+                    <th class="py-3 px-3">License &amp; Plan</th>
+                    <th class="py-3 px-3">HWID / IP</th>
+                    <th class="py-3 px-3">Status / Login</th>
+                    <th class="py-3 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.04]" id="loader-accounts-tbody">
+                  ${accounts.map(a => {
+                    const discName = a.discord_username || 'Not linked';
+                    const discId = a.discord_id || '';
+                    const avatar = a.discord_avatar
+                      ? `<img src="${escapeHtml(a.discord_avatar)}" class="w-8 h-8 rounded-full object-cover border border-white/15 shrink-0" alt="">`
+                      : `<div class="w-8 h-8 rounded-full bg-[#5865F2]/20 border border-[#5865F2]/30 flex items-center justify-center text-[#8ea1e1] text-xs font-bold shrink-0"><i class="bi bi-discord"></i></div>`;
+                    const hwidShort = a.hwid ? (a.hwid.length > 16 ? a.hwid.slice(0, 8) + '...' + a.hwid.slice(-6) : a.hwid) : 'Unbound';
+                    const isBanned = a.status === 'banned';
+                    const searchBlob = [a.username, a.discord_username, a.discord_id, a.license_key, a.hwid, a.last_ip, a.app_name].filter(Boolean).join(' ').toLowerCase();
+                    return `
+                      <tr class="loader-acc-row hover:bg-white/[0.02] transition-colors" data-search="${escapeHtml(searchBlob)}" data-status="${escapeHtml(a.status || 'active')}" data-has-hwid="${a.hwid ? '1' : '0'}" data-has-discord="${a.discord_id ? '1' : '0'}">
+                        <td class="py-3 px-3">
+                          <div class="flex items-center gap-2.5">
+                            ${avatar}
+                            <div class="min-w-0">
+                              <div class="text-white font-sans font-semibold text-xs truncate">${escapeHtml(discName)}</div>
+                              ${discId ? `<button type="button" class="btn-copy-val text-[10px] text-secondary hover:text-white cursor-pointer" data-copy="${escapeHtml(discId)}" title="Copy Discord ID">${escapeHtml(discId)}</button>` : '<span class="text-[10px] text-secondary/50">—</span>'}
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3 px-3">
+                          <div class="text-white font-bold">${escapeHtml(a.username)}</div>
+                          <div class="text-[10px] text-secondary font-sans">${escapeHtml(a.app_name || a.app_id)}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                          ${a.license_key ? `<button type="button" class="btn-copy-val text-brand-blue hover:underline font-bold cursor-pointer" data-copy="${escapeHtml(a.license_key)}" title="Copy key">${escapeHtml(a.license_key)}</button>` : '<span class="text-secondary">—</span>'}
+                          <div class="text-[10px] text-secondary font-sans">${escapeHtml(a.license_plan || 'Standard')} • ${a.license_expires_at ? new Date(a.license_expires_at).toLocaleDateString() : 'Never'}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                          ${a.hwid ? `<button type="button" class="btn-copy-val px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-white text-[11px] hover:border-brand-blue/40 cursor-pointer" data-copy="${escapeHtml(a.hwid)}" title="${escapeHtml(a.hwid)}">${escapeHtml(hwidShort)}</button>` : '<span class="text-secondary/60 text-[11px]">Unbound</span>'}
+                          <div class="text-[10px] text-secondary mt-0.5">${escapeHtml(a.last_ip || '—')}${a.last_country ? ' (' + escapeHtml(a.last_country) + ')' : ''}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="badge-status ${isBanned ? 'badge-revoked' : 'badge-active'}">${escapeHtml(a.status || 'active')}</span>
+                          <div class="text-[10px] text-secondary font-sans mt-1">${a.last_login_at ? new Date(a.last_login_at).toLocaleString() : 'Never'}</div>
+                        </td>
+                        <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+                          <button class="btn-loader-reset-hwid px-2.5 py-1 rounded-lg border border-brand-blue/30 hover:bg-brand-blue/15 text-brand-blue text-[11px] font-sans cursor-pointer" data-id="${escapeHtml(a.id)}" data-name="${escapeHtml(a.username)}" title="Reset HWID">Reset HWID</button>
+                          ${a.license_id ? `<button class="btn-loader-extend px-2.5 py-1 rounded-lg border border-emerald-500/30 hover:bg-emerald-500/15 text-emerald-400 text-[11px] font-sans cursor-pointer" data-lic="${escapeHtml(a.license_id)}" data-name="${escapeHtml(a.username)}" title="Add 30 days">+30d</button>` : ''}
+                          <button class="btn-loader-ban px-2.5 py-1 rounded-lg border ${isBanned ? 'border-accent-security/30 hover:bg-accent-security/15 text-accent-security' : 'border-amber-500/30 hover:bg-amber-500/15 text-amber-400'} text-[11px] font-sans cursor-pointer" data-id="${escapeHtml(a.id)}" data-name="${escapeHtml(a.username)}" data-banned="${isBanned ? '1' : '0'}">${isBanned ? 'Unban' : 'Ban'}</button>
+                          <button class="btn-loader-delete px-2.5 py-1 rounded-lg border border-accent-crimson/30 hover:bg-accent-crimson/15 text-accent-crimson text-[11px] font-sans cursor-pointer" data-id="${escapeHtml(a.id)}" data-name="${escapeHtml(a.username)}">Delete</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+
+      const applyLoaderFilter = () => {
+        const q = (document.getElementById('loader-accounts-search')?.value || '').trim().toLowerCase();
+        const f = document.getElementById('loader-accounts-filter')?.value || 'all';
+        container.querySelectorAll('.loader-acc-row').forEach(row => {
+          const blob = row.getAttribute('data-search') || '';
+          const st = row.getAttribute('data-status') || 'active';
+          const hasHwid = row.getAttribute('data-has-hwid') === '1';
+          const hasDisc = row.getAttribute('data-has-discord') === '1';
+          let matchFilter = true;
+          if (f === 'active') matchFilter = st === 'active';
+          else if (f === 'banned') matchFilter = st === 'banned';
+          else if (f === 'unbound') matchFilter = !hasHwid;
+          else if (f === 'discord') matchFilter = hasDisc;
+          const matchQuery = !q || blob.includes(q);
+          row.style.display = (matchFilter && matchQuery) ? '' : 'none';
+        });
+      };
+
+      document.getElementById('loader-accounts-search')?.addEventListener('input', applyLoaderFilter);
+      document.getElementById('loader-accounts-filter')?.addEventListener('change', applyLoaderFilter);
+
+      document.getElementById('btn-export-loader-csv')?.addEventListener('click', () => {
+        const rows = [['Username', 'Discord Username', 'Discord ID', 'License Key', 'Plan', 'HWID', 'IP', 'Status', 'Last Login']];
+        accounts.forEach(a => rows.push([a.username, a.discord_username || '', a.discord_id || '', a.license_key || '', a.license_plan || '', a.hwid || '', a.last_ip || '', a.status || 'active', a.last_login_at || '']));
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `loader-accounts-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported loader accounts CSV', 'success');
+      });
+
+      container.querySelectorAll('.btn-copy-val').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-copy');
+          if (!val) return;
+          navigator.clipboard?.writeText(val).then(() => showToast(`Copied ${val.slice(0, 24)}`, 'success'));
+        });
+      });
+
+      container.querySelectorAll('.btn-loader-reset-hwid').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const name = btn.getAttribute('data-name');
+          try {
+            await apiFetch(`/api/admin/loader-accounts/${id}/reset-hwid`, { method: 'POST' });
+            showToast(`HWID reset for ${name}`, 'success');
+            loadAdminView();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-loader-extend').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const licId = btn.getAttribute('data-lic');
+          const name = btn.getAttribute('data-name');
+          try {
+            await apiFetch(`/api/admin/licenses/${licId}/extend`, { method: 'POST', body: JSON.stringify({ days: 30 }) });
+            showToast(`Added +30 days to ${name}'s license`, 'success');
+            loadAdminView();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-loader-ban').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const name = btn.getAttribute('data-name');
+          const isBanned = btn.getAttribute('data-banned') === '1';
+          const nextStatus = isBanned ? 'active' : 'banned';
+          try {
+            await apiFetch(`/api/admin/loader-accounts/${id}/status`, {
+              method: 'POST',
+              body: JSON.stringify({ status: nextStatus, banHwid: !isBanned })
+            });
+            showToast(isBanned ? `Unbanned ${name}` : `Banned ${name}`, isBanned ? 'success' : 'warning');
+            loadAdminView();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-loader-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const name = btn.getAttribute('data-name');
+          showConfirmDialog(
+            `Delete loader account ${name}?`,
+            `This permanently deletes "${name}" from client_accounts.`,
+            async () => {
+              try {
+                await apiFetch(`/api/admin/loader-accounts/${id}`, { method: 'DELETE' });
+                showToast(`Deleted loader account ${name}`, 'success');
+                loadAdminView();
+              } catch (err) {
+                showToast(err.message, 'error');
+              }
+            }
+          );
+        });
       });
     } else if (activeAdminTab === 'blacklist') {
       const bans = blacklist || [];

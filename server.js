@@ -5555,6 +5555,115 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { data: sessions, total: sessions.length });
     }
 
+    if (method === 'GET' && pathname === '/api/admin/loader-accounts') {
+      const accounts = sqlOps.adminGetClientAccounts();
+      return sendJson(res, 200, { data: accounts, total: accounts.length });
+    }
+
+    if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/reset-hwid$/)) {
+      const accountId = pathname.split('/')[4];
+      const adminUser = getRequestUser(req);
+      try {
+        const result = sqlOps.adminResetClientAccountHwid(accountId);
+        sqlOps.addAuditLog({
+          actorId: adminUser ? adminUser.id : null,
+          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
+          actorRole: adminUser ? adminUser.role : 'admin',
+          targetType: 'client_account',
+          targetId: accountId,
+          action: 'admin.loader_hwid_reset',
+          details: `Admin reset HWID for loader account ${result.username}`,
+          ip: getClientIp(req),
+          userAgent: req.headers['user-agent'] || 'Unknown',
+          metadata: result
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/status$/)) {
+      const accountId = pathname.split('/')[4];
+      const body = await parseBody(req).catch(() => ({}));
+      const adminUser = getRequestUser(req);
+      try {
+        const result = sqlOps.adminSetClientAccountStatus(accountId, body.status);
+        if (body.banHwid && result.hwid && result.status === 'banned') {
+          try {
+            sqlOps.addBan({
+              type: 'hwid',
+              value: result.hwid,
+              reason: body.reason || `Banned via loader account ${result.username}`,
+              bannedBy: adminUser ? adminUser.name : 'Admin'
+            });
+          } catch (_) { /* ignore duplicate ban */ }
+        }
+        sqlOps.addAuditLog({
+          actorId: adminUser ? adminUser.id : null,
+          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
+          actorRole: adminUser ? adminUser.role : 'admin',
+          targetType: 'client_account',
+          targetId: accountId,
+          action: `admin.loader_status_${result.status}`,
+          details: `Admin set loader account ${result.username} status to ${result.status}`,
+          ip: getClientIp(req),
+          userAgent: req.headers['user-agent'] || 'Unknown',
+          metadata: result
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    if (method === 'POST' && pathname.match(/^\/api\/admin\/licenses\/[^/]+\/extend$/)) {
+      const licenseId = pathname.split('/')[4];
+      const body = await parseBody(req).catch(() => ({}));
+      const adminUser = getRequestUser(req);
+      try {
+        const result = sqlOps.adminExtendLicenseDays(licenseId, body.days || 30);
+        sqlOps.addAuditLog({
+          actorId: adminUser ? adminUser.id : null,
+          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
+          actorRole: adminUser ? adminUser.role : 'admin',
+          targetType: 'license',
+          targetId: licenseId,
+          action: 'admin.license_extended',
+          details: `Admin extended license ${result.key} by +${result.addedDays} days`,
+          ip: getClientIp(req),
+          userAgent: req.headers['user-agent'] || 'Unknown',
+          metadata: result
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    if (method === 'DELETE' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+$/)) {
+      const accountId = pathname.split('/')[4];
+      const adminUser = getRequestUser(req);
+      try {
+        const result = sqlOps.adminDeleteClientAccount(accountId);
+        sqlOps.addAuditLog({
+          actorId: adminUser ? adminUser.id : null,
+          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
+          actorRole: adminUser ? adminUser.role : 'admin',
+          targetType: 'client_account',
+          targetId: accountId,
+          action: 'admin.loader_account_deleted',
+          details: `Admin deleted loader account ${result.username}`,
+          ip: getClientIp(req),
+          userAgent: req.headers['user-agent'] || 'Unknown',
+          metadata: result
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
     if (method === 'DELETE' && pathname.startsWith('/api/admin/sessions/')) {
       const token = pathname.split('/')[4];
       const clientIp = getClientIp(req);

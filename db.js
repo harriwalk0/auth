@@ -7328,6 +7328,71 @@ const sqlOps = {
     });
 
     return { success: true, cleared: true, count, clearedCount: count };
+  },
+
+  adminGetClientAccounts() {
+    return db.prepare(`
+      SELECT
+        ca.id,
+        ca.app_id,
+        ca.username,
+        ca.license_id,
+        ca.hwid,
+        ca.discord_id,
+        ca.discord_username,
+        ca.discord_avatar,
+        ca.status,
+        ca.created_at,
+        ca.last_login_at,
+        l.key AS license_key,
+        l.plan AS license_plan,
+        l.status AS license_status,
+        l.expires_at AS license_expires_at,
+        l.last_ip AS last_ip,
+        l.last_country AS last_country,
+        a.name AS app_name
+      FROM client_accounts ca
+      LEFT JOIN licenses l ON l.id = ca.license_id
+      LEFT JOIN applications a ON a.id = ca.app_id
+      ORDER BY COALESCE(ca.last_login_at, ca.created_at) DESC
+    `).all();
+  },
+
+  adminResetClientAccountHwid(accountId) {
+    const acc = db.prepare('SELECT id, hwid, license_id, username FROM client_accounts WHERE id = ?').get(accountId);
+    if (!acc) throw new Error('Loader account not found');
+    db.prepare('UPDATE client_accounts SET hwid = NULL WHERE id = ?').run(accountId);
+    if (acc.license_id) {
+      db.prepare('DELETE FROM devices WHERE license_id = ?').run(acc.license_id);
+    }
+    return { success: true, accountId, previousHwid: acc.hwid || null, username: acc.username };
+  },
+
+  adminSetClientAccountStatus(accountId, status) {
+    const allowed = ['active', 'banned', 'frozen'];
+    const next = allowed.includes(status) ? status : 'active';
+    const acc = db.prepare('SELECT id, username, hwid FROM client_accounts WHERE id = ?').get(accountId);
+    if (!acc) throw new Error('Loader account not found');
+    db.prepare('UPDATE client_accounts SET status = ? WHERE id = ?').run(next, accountId);
+    return { success: true, accountId, status: next, username: acc.username, hwid: acc.hwid || null };
+  },
+
+  adminDeleteClientAccount(accountId) {
+    const acc = db.prepare('SELECT id, username FROM client_accounts WHERE id = ?').get(accountId);
+    if (!acc) throw new Error('Loader account not found');
+    db.prepare('DELETE FROM client_accounts WHERE id = ?').run(accountId);
+    return { success: true, accountId, username: acc.username };
+  },
+
+  adminExtendLicenseDays(licenseId, days) {
+    const lic = db.prepare('SELECT id, key, expires_at, status FROM licenses WHERE id = ?').get(licenseId);
+    if (!lic) throw new Error('License not found');
+    const addDays = Math.max(1, Math.min(3650, parseInt(days, 10) || 30));
+    const baseMs = Math.max(Date.now(), new Date(lic.expires_at || Date.now()).getTime() || Date.now());
+    const nextExpires = new Date(baseMs + addDays * 24 * 60 * 60 * 1000).toISOString();
+    db.prepare("UPDATE licenses SET expires_at = ?, status = CASE WHEN status = 'expired' THEN 'active' ELSE status END WHERE id = ?")
+      .run(nextExpires, licenseId);
+    return { success: true, licenseId, key: lic.key, expires_at: nextExpires, addedDays: addDays };
   }
 
 };
