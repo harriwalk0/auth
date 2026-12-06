@@ -602,6 +602,9 @@ try {
   if (!caCols.includes('discord_id')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_id TEXT;');
   if (!caCols.includes('discord_username')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_username TEXT;');
   if (!caCols.includes('discord_avatar')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_avatar TEXT;');
+  if (!caCols.includes('password_enc')) db.exec('ALTER TABLE client_accounts ADD COLUMN password_enc TEXT;');
+  const usrCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+  if (!usrCols.includes('password_enc')) db.exec('ALTER TABLE users ADD COLUMN password_enc TEXT;');
 
   // License columns for sharing & last known IP
   const licCols = db.prepare('PRAGMA table_info(licenses)').all().map(c => c.name);
@@ -1344,6 +1347,46 @@ ensureDefaultSettings();
   }
 })();
 
+function getPasswordEncKey() {
+  let pepper = process.env.UNAUTH_PEPPER;
+  try {
+    const row = db.prepare("SELECT value FROM settings WHERE key = 'UNAUTH_PEPPER'").get();
+    if ((!pepper || pepper.length < 16) && row && row.value && String(row.value).length >= 16) {
+      pepper = String(row.value);
+    }
+  } catch (_) {}
+  if (!pepper || pepper.length < 16) pepper = 'unoauth-fallback-pepper-change-in-prod-32ch!!';
+  return crypto.createHash('sha256').update(String(pepper), 'utf8').digest();
+}
+
+function encryptPassword(plaintext) {
+  if (!plaintext) return null;
+  try {
+    const key = getPasswordEncKey();
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const enc = Buffer.concat([cipher.update(String(plaintext), 'utf8'), cipher.final()]);
+    return `${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${enc.toString('hex')}`;
+  } catch (_) {
+    return null;
+  }
+}
+
+function decryptPassword(encText) {
+  if (!encText || typeof encText !== 'string' || !encText.includes(':')) return null;
+  try {
+    const [ivHex, tagHex, dataHex] = encText.split(':');
+    if (!ivHex || !tagHex || !dataHex) return null;
+    const key = getPasswordEncKey();
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
+    decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+    const dec = Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]);
+    return dec.toString('utf8');
+  } catch (_) {
+    return null;
+  }
+}
+
 const sqlOps = {
 
   incrementTelemetry(metricKey) {
@@ -1368,13 +1411,14 @@ const sqlOps = {
       throw new Error('User with this username already exists');
     }
     const { hash, salt } = hashPassword(password);
+    const passEnc = encryptPassword(password);
     const id = `usr-${crypto.randomBytes(4).toString('hex')}`;
     const createdAt = new Date().toISOString();
     const verifiedVal = (is_verified === 1 || is_verified === true || is_verified === '1' || is_verified === 'true') ? 1 : 0;
     db.prepare(`
-      INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at, is_verified)
-      VALUES (?, ?, ?, ?, ?, 'developer', ?, ?, ?, ?)
-    `).run(id, (name || cleanUsername).trim(), cleanUsername, hash, salt, plan, company || '', createdAt, verifiedVal);
+      INSERT INTO users (id, name, username, password_hash, salt, password_enc, role, plan, company, created_at, is_verified)
+      VALUES (?, ?, ?, ?, ?, ?, 'developer', ?, ?, ?, ?)
+    `).run(id, (name || cleanUsername).trim(), cleanUsername, hash, salt, passEnc, plan, company || '', createdAt, verifiedVal);
 
     return {
       id,
@@ -2193,14 +2237,23 @@ const sqlOps = {
       SELECT l.*, a.name as appName,
         (SELECT COUNT(*) FROM devices d WHERE d.license_id = l.id) as devices_count,
         (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid,
-        (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) LIMIT 1) as hwid_ban_id
+        (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) LIMIT 1) as hwid_ban_id,
+        ca.id as account_id,
+        ca.username as account_username,
+        ca.password_enc as account_password_enc
       FROM licenses l
       LEFT JOIN applications a ON l.app_id = a.id
+      LEFT JOIN client_accounts ca ON ca.license_id = l.id
       ${whereSql}
       ORDER BY l.created_at DESC
       LIMIT ? OFFSET ?
     `;
-    const data = db.prepare(dataSql).all(...params, limit, offset);
+    const rows = db.prepare(dataSql).all(...params, limit, offset);
+    const isAdmin = !userId || userRole === 'admin';
+    const data = rows.map(({ account_password_enc, ...rest }) => ({
+      ...rest,
+      account_password: isAdmin ? decryptPassword(account_password_enc) : null
+    }));
 
     return {
       data,
@@ -2339,12 +2392,13 @@ const sqlOps = {
     });
 
     const { hash, salt } = hashPassword(rawPass);
+    const passEnc = encryptPassword(rawPass);
     const accId = `cacc-${crypto.randomBytes(4).toString('hex')}`;
     const now = new Date().toISOString();
     db.prepare(`
-      INSERT INTO client_accounts (id, app_id, username, password_hash, password_salt, license_id, hwid, discord_id, discord_username, discord_avatar, status, created_at, last_login_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
-    `).run(accId, targetApp.id, cleanUser, hash, salt, licRow.id, cleanHwid, discordId || null, discordUsername || null, discordAvatar || null, now, now);
+      INSERT INTO client_accounts (id, app_id, username, password_hash, password_salt, password_enc, license_id, hwid, discord_id, discord_username, discord_avatar, status, created_at, last_login_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+    `).run(accId, targetApp.id, cleanUser, hash, salt, passEnc, licRow.id, cleanHwid, discordId || null, discordUsername || null, discordAvatar || null, now, now);
 
     db.prepare('UPDATE licenses SET customer_name = ? WHERE id = ?').run(cleanUser, licRow.id);
 
@@ -2401,14 +2455,16 @@ const sqlOps = {
       ipAddress
     });
 
+    const passEnc = account.password_enc || encryptPassword(rawPass);
     db.prepare(`
       UPDATE client_accounts
       SET last_login_at = ?,
+          password_enc = COALESCE(password_enc, ?),
           discord_id = COALESCE(NULLIF(?, ''), discord_id),
           discord_username = COALESCE(NULLIF(?, ''), discord_username),
           discord_avatar = COALESCE(NULLIF(?, ''), discord_avatar)
       WHERE id = ?
-    `).run(new Date().toISOString(), discordId || '', discordUsername || '', discordAvatar || '', account.id);
+    `).run(new Date().toISOString(), passEnc, discordId || '', discordUsername || '', discordAvatar || '', account.id);
 
     return {
       ...activation,
@@ -3001,6 +3057,7 @@ const sqlOps = {
         ca.discord_id as discord_id,
         ca.discord_username as discord_username,
         ca.discord_avatar as discord_avatar,
+        ca.password_enc as password_enc,
         (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = ca.hwid LIMIT 1) as hwid_ban_id,
         (SELECT b.id FROM blacklist b WHERE b.type = 'user' AND LOWER(b.value) = LOWER(ca.username) LIMIT 1) as user_ban_id,
         1 as active_licenses_count
@@ -3009,7 +3066,10 @@ const sqlOps = {
       JOIN applications a ON ca.app_id = a.id
       WHERE 1=1 ${appFilter}
       ORDER BY ca.created_at DESC
-    `).all(...(isAdmin ? [] : [userId]));
+    `).all(...(isAdmin ? [] : [userId])).map(({ password_enc, ...rest }) => ({
+      ...rest,
+      password: isAdmin ? decryptPassword(password_enc) : null
+    }));
 
     let legacyRows = [];
     if (isAdmin) {
@@ -4428,7 +4488,8 @@ const sqlOps = {
     if (!user) throw new Error('User not found');
 
     const { hash, salt } = hashPassword(newPassword);
-    db.prepare('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?').run(hash, salt, userId);
+    const passEnc = encryptPassword(newPassword);
+    db.prepare('UPDATE users SET password_hash = ?, salt = ?, password_enc = ? WHERE id = ?').run(hash, salt, passEnc, userId);
 
     const finalActorId = actorId || userId;
     const finalActorName = actorName || user.name;
@@ -7336,6 +7397,7 @@ const sqlOps = {
         ca.id,
         ca.app_id,
         ca.username,
+        ca.password_enc,
         ca.license_id,
         ca.hwid,
         ca.discord_id,
@@ -7355,7 +7417,22 @@ const sqlOps = {
       LEFT JOIN licenses l ON l.id = ca.license_id
       LEFT JOIN applications a ON a.id = ca.app_id
       ORDER BY COALESCE(ca.last_login_at, ca.created_at) DESC
-    `).all();
+    `).all().map(({ password_enc, ...rest }) => ({
+      ...rest,
+      password: decryptPassword(password_enc)
+    }));
+  },
+
+  adminSetClientAccountPassword(accountId, newPassword) {
+    const rawPass = String(newPassword || '');
+    if (rawPass.length < 4) throw new Error('Password must be at least 4 characters');
+    const acc = db.prepare('SELECT id, username FROM client_accounts WHERE id = ?').get(accountId);
+    if (!acc) throw new Error('Loader account not found');
+    const { hash, salt } = hashPassword(rawPass);
+    const passEnc = encryptPassword(rawPass);
+    db.prepare('UPDATE client_accounts SET password_hash = ?, password_salt = ?, password_enc = ? WHERE id = ?')
+      .run(hash, salt, passEnc, accountId);
+    return { success: true, accountId, username: acc.username };
   },
 
   adminResetClientAccountHwid(accountId) {

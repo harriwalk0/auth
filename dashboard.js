@@ -2651,6 +2651,18 @@ std::thread([&]() {
                 </button>
               </div>
               <div class="text-[10px] text-secondary mt-0.5 truncate max-w-[160px]">${escapeHtml(lic.customer_name || lic.notes || '')}</div>
+              ${lic.account_username ? `
+                <div class="text-[10px] text-white/70 font-mono mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span>User: <span class="text-white font-semibold">${escapeHtml(lic.account_username)}</span></span>
+                  ${lic.account_password ? `
+                    <span class="text-secondary">• Pass:</span>
+                    <span class="pass-mask text-amber-300" data-pass="${escapeHtml(lic.account_password)}" data-shown="0">••••••••</span>
+                    <button type="button" class="btn-toggle-pass text-secondary hover:text-white cursor-pointer" title="Show/Hide password"><i class="bi bi-eye"></i></button>
+                    <button type="button" class="btn-copy-key text-secondary hover:text-white cursor-pointer" data-key="${escapeHtml(lic.account_password)}" title="Copy password">${UI_ICONS.copy}</button>
+                  ` : (lic.account_id ? `<span class="text-secondary/60">• Pass: (set new)</span>` : '')}
+                  ${lic.account_id ? `<button type="button" class="btn-set-loader-pass text-[10px] text-brand-blue hover:underline cursor-pointer" data-acc-id="${escapeHtml(lic.account_id)}" data-user="${escapeHtml(lic.account_username)}">Set</button>` : ''}
+                </div>
+              ` : ''}
               ${lic.hwid ? `<div class="text-[9px] text-white/40 font-mono truncate max-w-[160px]" title="${escapeHtml(lic.hwid)}">HWID: ${escapeHtml(lic.hwid.slice(0, 14))}…</div>` : ''}
             </td>
             <td class="py-3 px-3">${statusBadge}</td>
@@ -2704,9 +2716,39 @@ std::thread([&]() {
         const key = btn.getAttribute('data-key');
         navigator.clipboard.writeText(key).then(() => {
           btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
-          showToast(`Key ${key} copied to clipboard`);
+          showToast(`Copied to clipboard`);
           setTimeout(() => btn.innerHTML = UI_ICONS.copy, 1500);
         });
+      });
+    });
+
+    document.querySelectorAll('.btn-toggle-pass').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mask = btn.parentElement?.querySelector('.pass-mask');
+        if (!mask) return;
+        const shown = mask.getAttribute('data-shown') === '1';
+        mask.textContent = shown ? '••••••••' : (mask.getAttribute('data-pass') || '');
+        mask.setAttribute('data-shown', shown ? '0' : '1');
+        btn.innerHTML = shown ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+      });
+    });
+
+    document.querySelectorAll('.btn-set-loader-pass').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const accId = btn.getAttribute('data-acc-id');
+        const uname = btn.getAttribute('data-user');
+        const pw = prompt(`Set new password for loader user "${uname}" (min 4 chars):`);
+        if (!pw) return;
+        try {
+          await apiFetch(`/api/admin/loader-accounts/${accId}/password`, {
+            method: 'POST',
+            body: JSON.stringify({ password: pw })
+          });
+          showToast(`Password updated for ${uname}`, 'success');
+          loadLicensesView();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
       });
     });
 
@@ -3537,6 +3579,14 @@ std::thread([&]() {
                         ${c.discord_username || c.discord_id
                           ? `<div class="text-[10px] text-indigo-300 font-mono">${escapeHtml(c.discord_username || 'Discord')}${c.discord_id ? ` • ${escapeHtml(c.discord_id)}` : ''}</div>`
                           : `<div class="text-[10px] text-secondary">${escapeHtml(c.company || 'LarpClient')}</div>`}
+                        ${c.password ? `
+                          <div class="text-[10px] text-white/70 font-mono mt-0.5 flex items-center gap-1.5">
+                            <span class="text-secondary">Pass:</span>
+                            <span class="pass-mask text-amber-300" data-pass="${escapeHtml(c.password)}" data-shown="0">••••••••</span>
+                            <button type="button" class="btn-toggle-pass text-secondary hover:text-white cursor-pointer" title="Show/Hide password"><i class="bi bi-eye"></i></button>
+                            <button type="button" class="btn-cust-copy text-secondary hover:text-white cursor-pointer" data-copy="${escapeHtml(c.password)}" title="Copy password">${UI_ICONS.copy}</button>
+                          </div>
+                        ` : ''}
                       </div>
                     </div>
                   </td>
@@ -3588,6 +3638,17 @@ std::thread([&]() {
         btn.addEventListener('click', () => {
           const val = btn.getAttribute('data-copy');
           navigator.clipboard.writeText(val).then(() => showToast(`Copied ${val.slice(0, 16)}`, 'info'));
+        });
+      });
+
+      container.querySelectorAll('.btn-toggle-pass').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mask = btn.parentElement?.querySelector('.pass-mask');
+          if (!mask) return;
+          const shown = mask.getAttribute('data-shown') === '1';
+          mask.textContent = shown ? '••••••••' : (mask.getAttribute('data-pass') || '');
+          mask.setAttribute('data-shown', shown ? '0' : '1');
+          btn.innerHTML = shown ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
         });
       });
 
@@ -10322,6 +10383,15 @@ end</code></pre>
                         <td class="py-3 px-3">
                           <div class="text-white font-bold">${escapeHtml(a.username)}</div>
                           <div class="text-[10px] text-secondary font-sans">${escapeHtml(a.app_name || a.app_id)}</div>
+                          <div class="text-[10px] font-mono mt-0.5 flex items-center gap-1.5">
+                            <span class="text-secondary">Pass:</span>
+                            ${a.password
+                              ? `<span class="pass-mask text-amber-300" data-pass="${escapeHtml(a.password)}" data-shown="0">••••••••</span>
+                                 <button type="button" class="btn-toggle-pass text-secondary hover:text-white cursor-pointer" title="Show/Hide"><i class="bi bi-eye"></i></button>
+                                 <button type="button" class="btn-copy-val text-secondary hover:text-white cursor-pointer" data-copy="${escapeHtml(a.password)}" title="Copy password"><i class="bi bi-clipboard"></i></button>`
+                              : `<span class="text-secondary/60">(not cached)</span>`}
+                            <button type="button" class="btn-loader-set-pass text-brand-blue hover:underline cursor-pointer" data-id="${escapeHtml(a.id)}" data-name="${escapeHtml(a.username)}">Set</button>
+                          </div>
                         </td>
                         <td class="py-3 px-3">
                           ${a.license_key ? `<button type="button" class="btn-copy-val text-brand-blue hover:underline font-bold cursor-pointer" data-copy="${escapeHtml(a.license_key)}" title="Copy key">${escapeHtml(a.license_key)}</button>` : '<span class="text-secondary">—</span>'}
@@ -10391,6 +10461,36 @@ end</code></pre>
           const val = btn.getAttribute('data-copy');
           if (!val) return;
           navigator.clipboard?.writeText(val).then(() => showToast(`Copied ${val.slice(0, 24)}`, 'success'));
+        });
+      });
+
+      container.querySelectorAll('.btn-toggle-pass').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mask = btn.parentElement?.querySelector('.pass-mask');
+          if (!mask) return;
+          const shown = mask.getAttribute('data-shown') === '1';
+          mask.textContent = shown ? '••••••••' : (mask.getAttribute('data-pass') || '');
+          mask.setAttribute('data-shown', shown ? '0' : '1');
+          btn.innerHTML = shown ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+        });
+      });
+
+      container.querySelectorAll('.btn-loader-set-pass').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const name = btn.getAttribute('data-name');
+          const pw = prompt(`Set new password for loader account "${name}" (min 4 chars):`);
+          if (!pw) return;
+          try {
+            await apiFetch(`/api/admin/loader-accounts/${id}/password`, {
+              method: 'POST',
+              body: JSON.stringify({ password: pw })
+            });
+            showToast(`Password updated for ${name}`, 'success');
+            loadAdminView();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
         });
       });
 

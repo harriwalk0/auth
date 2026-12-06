@@ -5560,6 +5560,50 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { data: accounts, total: accounts.length });
     }
 
+    if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/password$/)) {
+      const accountId = pathname.split('/')[4];
+      const body = await parseBody(req).catch(() => ({}));
+      const adminUser = getRequestUser(req);
+      try {
+        const result = sqlOps.adminSetClientAccountPassword(accountId, body.password);
+        sqlOps.addAuditLog({
+          actorId: adminUser ? adminUser.id : null,
+          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
+          actorRole: adminUser ? adminUser.role : 'admin',
+          targetType: 'client_account',
+          targetId: accountId,
+          action: 'admin.loader_password_changed',
+          details: `Admin updated password for loader account ${result.username}`,
+          ip: getClientIp(req),
+          userAgent: req.headers['user-agent'] || 'Unknown',
+          metadata: { account_id: accountId, username: result.username }
+        });
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    if (method === 'POST' && pathname.match(/^\/api\/admin\/users\/[^/]+\/password$/)) {
+      const userId = pathname.split('/')[4];
+      const body = await parseBody(req).catch(() => ({}));
+      const adminUser = getRequestUser(req);
+      try {
+        const result = sqlOps.updateUserPassword(
+          userId,
+          body.password,
+          adminUser ? adminUser.id : null,
+          adminUser ? (adminUser.name || adminUser.username) : 'Admin',
+          adminUser ? adminUser.role : 'admin',
+          getClientIp(req),
+          req.headers['user-agent'] || 'Unknown'
+        );
+        return sendJson(res, 200, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
     if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/reset-hwid$/)) {
       const accountId = pathname.split('/')[4];
       const adminUser = getRequestUser(req);
