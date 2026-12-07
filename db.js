@@ -2191,7 +2191,7 @@ const sqlOps = {
     };
   },
 
-  createLicense({ key = null, appId, customerId = null, customerName = 'Новый клиент', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
+  createLicense({ key = null, prefix = null, appId, customerId = null, customerName = 'Новый клиент', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
     const targetAppId = appId || app_id;
     const targetCustomerName = customerName || customer_name || 'Новый клиент';
     if (userId && userRole !== 'admin') {
@@ -2204,8 +2204,15 @@ const sqlOps = {
     const p = (plan || '').toLowerCase();
     const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
     const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
-    const defaultKey = isFree
-      ? `UNO-${segment()}-${segment()}-${segment()}`
+    let cleanPrefix = '';
+    if (prefix && typeof prefix === 'string' && prefix.trim()) {
+      cleanPrefix = prefix.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
+    } else if (isFree) {
+      cleanPrefix = 'UNO-';
+    }
+    const defaultKey = cleanPrefix
+      ? `${cleanPrefix}${segment()}-${segment()}-${segment()}`
       : `${segment()}-${segment()}-${segment()}-${segment()}`;
     const licenseKey = key || defaultKey;
     const id = `lic-${crypto.randomBytes(3).toString('hex')}`;
@@ -3823,12 +3830,8 @@ const sqlOps = {
 
     let cleanPrefix = '';
     if (prefix !== null && prefix !== undefined && prefix !== '') {
-      if (prefix.toUpperCase() === 'UNO-' && !isFree) {
-        cleanPrefix = '';
-      } else {
-        cleanPrefix = prefix.toUpperCase().replace(/[^A-Z0-9-]/g, '');
-        if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
-      }
+      cleanPrefix = prefix.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
     } else if (isFree) {
       cleanPrefix = 'UNO-';
     }

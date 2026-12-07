@@ -2934,6 +2934,7 @@ std::thread([&]() {
     const durationDays = document.getElementById('create-lic-duration').value;
     const customer_name = document.getElementById('create-lic-customer').value || 'Новый клиент';
     const max_devices = document.getElementById('create-lic-max-devices').value || 3;
+    const prefix = document.getElementById('create-lic-prefix')?.value.trim() || null;
 
     try {
       const newLic = await apiFetch('/api/licenses', {
@@ -2943,7 +2944,8 @@ std::thread([&]() {
           plan,
           durationDays,
           customer_name,
-          max_devices
+          max_devices,
+          prefix
         })
       });
 

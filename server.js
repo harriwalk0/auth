@@ -2422,7 +2422,8 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const body = await parseBody(req);
       const plan = body.plan || 'Developer Pro';
-      const generatedKey = body.key || generateLicenseKey(plan);
+      const rawPrefix = body.prefix && typeof body.prefix === 'string' ? body.prefix.trim() : '';
+      const generatedKey = body.key || (rawPrefix ? null : generateLicenseKey(plan));
       const durationDays = parseInt(body.durationDays) || 30;
 
       let appId = body.app_id;
@@ -2437,6 +2438,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const created = sqlOps.createLicense({
           key: generatedKey,
+          prefix: rawPrefix || null,
           appId: appId,
           customerId: body.customer_id || null,
           customerName: body.customer_name || 'Новый клиент',
@@ -4955,9 +4957,7 @@ const server = http.createServer(async (req, res) => {
         const bulkPlan = body.plan || 'Developer Pro';
         const isFree = isFreePlan(bulkPlan);
         let prefix = body.prefix !== undefined ? body.prefix : null;
-        if (prefix === 'UNO-' && !isFree) {
-          prefix = '';
-        } else if ((prefix === undefined || prefix === null || prefix === '') && isFree) {
+        if ((prefix === undefined || prefix === null || prefix === '') && isFree) {
           prefix = 'UNO-';
         }
 
