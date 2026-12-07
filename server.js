@@ -3029,6 +3029,43 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (method === 'POST' && pathname === '/api/v1/user/register') {
+      const clientIp = getClientIp(req);
+      try {
+        const body = await parseBody(req);
+        const resData = sqlOps.registerClientUser({
+          username: body.username,
+          password: body.password,
+          key: body.key,
+          hwid: body.hwid,
+          appSlug: body.appSlug || body.appId,
+          ipAddress: clientIp,
+          discordId: body.discordId || '',
+          discordUsername: body.discordUsername || ''
+        });
+        return sendJson(res, 200, { success: true, valid: true, ...resData });
+      } catch (err) {
+        return sendJson(res, 400, { success: false, valid: false, error: err.message });
+      }
+    }
+
+    if (method === 'POST' && pathname === '/api/v1/user/login') {
+      const clientIp = getClientIp(req);
+      try {
+        const body = await parseBody(req);
+        const resData = sqlOps.loginClientUser({
+          username: body.username,
+          password: body.password,
+          hwid: body.hwid,
+          appSlug: body.appSlug || body.appId,
+          ipAddress: clientIp
+        });
+        return sendJson(res, 200, { success: true, valid: true, ...resData });
+      } catch (err) {
+        return sendJson(res, 401, { success: false, valid: false, error: err.message });
+      }
+    }
+
     if (method === 'POST' && pathname === '/api/v1/license/activate') {
       const clientIp = getClientIp(req);
       const userAgent = req.headers['user-agent'] || 'Client Software';

@@ -878,6 +878,22 @@ try {
     END;
   `);
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS client_accounts (
+      id TEXT PRIMARY KEY,
+      app_id TEXT NOT NULL,
+      username TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      salt TEXT NOT NULL,
+      license_id TEXT NOT NULL,
+      license_key TEXT NOT NULL,
+      discord_id TEXT,
+      discord_username TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE(app_id, username)
+    );
+  `);
+
   const appCols = db.prepare("PRAGMA table_info(applications)").all();
   const appColNames = appCols.map(c => c.name);
   if (!appColNames.includes('owner_id')) {
@@ -2240,9 +2256,63 @@ const sqlOps = {
     const current = this.getLicenseById(id, userId, userRole);
     if (!current) return null;
     const lic = current.license;
+    db.prepare('DELETE FROM client_accounts WHERE license_id = ?').run(lic.id);
     db.prepare('DELETE FROM devices WHERE license_id = ?').run(lic.id);
     db.prepare('DELETE FROM licenses WHERE id = ?').run(lic.id);
     return { deleted: true, license: lic };
+  },
+
+  registerClientUser({ username, password, key, hwid, appSlug, ipAddress = '127.0.0.1', discordId = '', discordUsername = '' }) {
+    const cleanUser = (username || '').trim();
+    if (!cleanUser || cleanUser.length < 3) throw new Error('Username must be at least 3 characters');
+    if (!password || password.length < 4) throw new Error('Password must be at least 4 characters');
+    if (!appSlug) throw new Error('Application appSlug or appId is required');
+
+    const activation = this.activateLicense({ key, hwid, appSlug, ipAddress });
+    const lic = db.prepare('SELECT id, app_id, key FROM licenses WHERE key = ?').get(key.trim());
+    if (!lic) throw new Error('License key not found');
+
+    const existing = db.prepare('SELECT id FROM client_accounts WHERE app_id = ? AND lower(username) = lower(?)').get(lic.app_id, cleanUser);
+    if (existing) throw new Error('Username already registered for this application');
+
+    const existingLic = db.prepare('SELECT id FROM client_accounts WHERE license_id = ?').get(lic.id);
+    if (existingLic) throw new Error('License key is already bound to an account');
+
+    const creds = hashPassword(password);
+    const id = `cusr-${crypto.randomBytes(4).toString('hex')}`;
+    db.prepare(`
+      INSERT INTO client_accounts (id, app_id, username, password_hash, salt, license_id, license_key, discord_id, discord_username, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, lic.app_id, cleanUser, creds.hash, creds.salt, lic.id, lic.key, discordId || null, discordUsername || null, new Date().toISOString());
+
+    return { ...activation, username: cleanUser, key: lic.key };
+  },
+
+  loginClientUser({ username, password, hwid, appSlug, ipAddress = '127.0.0.1' }) {
+    const cleanUser = (username || '').trim();
+    if (!cleanUser || !password) throw new Error('Username and password are required');
+    if (!appSlug) throw new Error('Application appSlug or appId is required');
+
+    const acc = db.prepare(`
+      SELECT ca.*, a.slug as app_slug
+      FROM client_accounts ca
+      JOIN applications a ON ca.app_id = a.id
+      WHERE lower(ca.username) = lower(?) AND (a.slug = ? OR a.id = ?)
+    `).get(cleanUser, appSlug, appSlug);
+
+    if (!acc) throw new Error('Invalid username or password');
+    if (!verifyPassword(password, acc.password_hash, acc.salt)) {
+      throw new Error('Invalid username or password');
+    }
+
+    const verification = this.verifyLicense({
+      key: acc.license_key,
+      hwid,
+      appSlug,
+      ipAddress
+    });
+
+    return { ...verification, username: acc.username, key: acc.license_key };
   },
 
   extendLicense(id, addDays = 30, userId = null, userRole = null) {
