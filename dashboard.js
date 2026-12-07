@@ -972,12 +972,15 @@ function initDashboardApp() {
           container.innerHTML = `
             <div class="space-y-2">
               ${customers.map(c => `
-                <div class="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between text-xs">
+                <div class="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between text-xs gap-3">
                   <div>
-                    <div class="font-bold text-white">${c.name}</div>
-                    <div class="text-secondary font-mono">${c.username || c.company || '—'}</div>
+                    <div class="font-bold text-white">${c.username || c.name}</div>
+                    <div class="text-secondary font-mono">${c.discord_username ? `${c.discord_username}${c.discord_id ? ` (${c.discord_id})` : ''}` : (c.discord_id || c.company || 'No Discord')}</div>
                   </div>
-                  <span class="text-secondary">${c.company || '—'}</span>
+                  <div class="text-right font-mono">
+                    <div class="text-brand-blue">${c.license_key || '—'}</div>
+                    <div class="text-secondary text-[11px]">${c.hwid_hash ? c.hwid_hash.slice(0, 12) + '...' : 'No HWID'}</div>
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -3484,27 +3487,49 @@ std::thread([&]() {
           <table class="w-full text-left text-xs font-mono">
             <thead>
               <tr class="border-b border-white/10 text-secondary uppercase pb-2">
-                <th class="py-2.5">Клиент</th>
-                <th class="py-2.5">Логин / Контакт</th>
-                <th class="py-2.5">Компания</th>
-                <th class="py-2.5">Тариф</th>
-                <th class="py-2.5">Дата регистрации</th>
+                <th class="py-2.5">User</th>
+                <th class="py-2.5">Discord</th>
+                <th class="py-2.5">License / App</th>
+                <th class="py-2.5">HWID</th>
+                <th class="py-2.5">Registered</th>
+                <th class="py-2.5 text-right">Pass</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/[0.04]">
               ${customers.map(c => `
                 <tr>
-                  <td class="py-3 font-bold text-white">${c.name}</td>
-                  <td class="py-3 text-secondary">${c.username || c.company || '—'}</td>
-                  <td class="py-3 text-white/80">${c.company || '—'}</td>
-                  <td class="py-3"><span class="badge-status badge-active">${c.plan}</span></td>
+                  <td class="py-3 font-bold text-white">${c.username || c.name}</td>
+                  <td class="py-3 text-secondary">${c.discord_username ? `${c.discord_username}${c.discord_id ? ` <span class="text-white/40">(${c.discord_id})</span>` : ''}` : (c.discord_id || c.company || '—')}</td>
+                  <td class="py-3">
+                    <div class="text-brand-blue">${c.license_key || '—'}</div>
+                    <div class="text-[11px] text-secondary">${c.app_name || c.plan || '—'}</div>
+                  </td>
+                  <td class="py-3 text-white/70">${c.hwid_hash ? c.hwid_hash.slice(0, 14) + '...' : '—'}</td>
                   <td class="py-3 text-secondary">${new Date(c.created_at).toLocaleDateString()}</td>
+                  <td class="py-3 text-right">
+                    ${c.account_type === 'client_account'
+                      ? `<button onclick="window._resetCustomerPass('${c.id}', '${String(c.username || c.name).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-white/90 text-[11px]">Reset Pass</button>`
+                      : `<span class="text-secondary">—</span>`}
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         </div>
       `;
+      window._resetCustomerPass = async (id, uname) => {
+        const np = prompt('Enter new password for ' + uname + ' (min 4 chars):');
+        if (!np) return;
+        try {
+          await apiFetch('/api/customers/' + encodeURIComponent(id) + '/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ password: np })
+          });
+          showToast('Password updated for ' + uname, 'success');
+        } catch (err) {
+          showToast(err.message || 'Failed to update password', 'error');
+        }
+      };
     } catch (e) {
       container.innerHTML = `<div class="text-accent-crimson text-xs">Ошибка загрузки клиентов</div>`;
     }

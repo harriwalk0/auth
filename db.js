@@ -2085,12 +2085,25 @@ const sqlOps = {
     const resellers = this.getAppResellers(appId);
     const subscriptions = this.getAppSubscriptions(appId, userId, role);
 
-    const customers = db.prepare(`
-      SELECT DISTINCT c.*
+    const legacyCustomers = db.prepare(`
+      SELECT DISTINCT c.*, 'legacy' as account_type
       FROM customers c
       JOIN licenses l ON l.customer_id = c.id
       WHERE l.app_id = ?
     `).all(appId);
+    const clientAccounts = db.prepare(`
+      SELECT ca.id, ca.app_id, ca.username, ca.username as name, ca.license_id, ca.license_key,
+             ca.discord_id, ca.discord_username, ca.created_at,
+             l.status as license_status, l.plan as plan, l.expires_at,
+             (SELECT d.hwid_hash FROM devices d WHERE d.license_id = ca.license_id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid_hash,
+             a.name as app_name, 'client_account' as account_type
+      FROM client_accounts ca
+      JOIN applications a ON ca.app_id = a.id
+      LEFT JOIN licenses l ON ca.license_id = l.id
+      WHERE ca.app_id = ?
+      ORDER BY ca.created_at DESC
+    `).all(appId);
+    const customers = [...clientAccounts, ...legacyCustomers];
 
     return {
       application: app,
@@ -2288,7 +2301,7 @@ const sqlOps = {
     return { ...activation, username: cleanUser, key: lic.key };
   },
 
-  loginClientUser({ username, password, hwid, appSlug, ipAddress = '127.0.0.1' }) {
+  loginClientUser({ username, password, hwid, appSlug, ipAddress = '127.0.0.1', discordId = '', discordUsername = '' }) {
     const cleanUser = (username || '').trim();
     if (!cleanUser || !password) throw new Error('Username and password are required');
     if (!appSlug) throw new Error('Application appSlug or appId is required');
@@ -2303,6 +2316,13 @@ const sqlOps = {
     if (!acc) throw new Error('Invalid username or password');
     if (!verifyPassword(password, acc.password_hash, acc.salt)) {
       throw new Error('Invalid username or password');
+    }
+
+    if ((discordId && discordId !== acc.discord_id) || (discordUsername && discordUsername !== acc.discord_username)) {
+      try {
+        db.prepare('UPDATE client_accounts SET discord_id = COALESCE(NULLIF(?, \'\'), discord_id), discord_username = COALESCE(NULLIF(?, \'\'), discord_username) WHERE id = ?')
+          .run(discordId || '', discordUsername || '', acc.id);
+      } catch (_) {}
     }
 
     const verification = this.verifyLicense({
@@ -2882,10 +2902,25 @@ const sqlOps = {
   },
 
   getCustomers(userId = null, userRole = null) {
+    let accounts = [];
+    let legacy = [];
     if (userId && userRole !== 'admin') {
       if (userRole === 'reseller') {
-        return db.prepare(`
-          SELECT DISTINCT c.*,
+        accounts = db.prepare(`
+          SELECT ca.id, ca.app_id, ca.username, ca.username as name, ca.license_id, ca.license_key,
+                 ca.discord_id, ca.discord_username, ca.created_at,
+                 l.status as license_status, l.plan as plan, l.expires_at,
+                 (SELECT d.hwid_hash FROM devices d WHERE d.license_id = ca.license_id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid_hash,
+                 a.name as app_name, 'client_account' as account_type
+          FROM client_accounts ca
+          JOIN applications a ON ca.app_id = a.id
+          JOIN app_resellers ar ON ar.app_id = a.id
+          LEFT JOIN licenses l ON ca.license_id = l.id
+          WHERE ar.user_id = ?
+          ORDER BY ca.created_at DESC
+        `).all(userId);
+        legacy = db.prepare(`
+          SELECT DISTINCT c.*, 'legacy' as account_type,
             (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)) as active_licenses_count
           FROM customers c
           JOIN licenses l ON l.customer_id = c.id
@@ -2894,23 +2929,69 @@ const sqlOps = {
           WHERE ar.user_id = ?
           ORDER BY c.created_at DESC
         `).all(userId, userId);
+      } else {
+        accounts = db.prepare(`
+          SELECT ca.id, ca.app_id, ca.username, ca.username as name, ca.license_id, ca.license_key,
+                 ca.discord_id, ca.discord_username, ca.created_at,
+                 l.status as license_status, l.plan as plan, l.expires_at,
+                 (SELECT d.hwid_hash FROM devices d WHERE d.license_id = ca.license_id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid_hash,
+                 a.name as app_name, 'client_account' as account_type
+          FROM client_accounts ca
+          JOIN applications a ON ca.app_id = a.id
+          LEFT JOIN licenses l ON ca.license_id = l.id
+          WHERE a.owner_id = ?
+          ORDER BY ca.created_at DESC
+        `).all(userId);
+        legacy = db.prepare(`
+          SELECT DISTINCT c.*, 'legacy' as account_type,
+            (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT id FROM applications WHERE owner_id = ?)) as active_licenses_count
+          FROM customers c
+          JOIN licenses l ON l.customer_id = c.id
+          JOIN applications a ON l.app_id = a.id
+          WHERE a.owner_id = ?
+          ORDER BY c.created_at DESC
+        `).all(userId, userId);
       }
-      return db.prepare(`
-        SELECT DISTINCT c.*,
-          (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT id FROM applications WHERE owner_id = ?)) as active_licenses_count
+    } else {
+      accounts = db.prepare(`
+        SELECT ca.id, ca.app_id, ca.username, ca.username as name, ca.license_id, ca.license_key,
+               ca.discord_id, ca.discord_username, ca.created_at,
+               l.status as license_status, l.plan as plan, l.expires_at,
+               (SELECT d.hwid_hash FROM devices d WHERE d.license_id = ca.license_id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid_hash,
+               a.name as app_name, 'client_account' as account_type
+        FROM client_accounts ca
+        LEFT JOIN applications a ON ca.app_id = a.id
+        LEFT JOIN licenses l ON ca.license_id = l.id
+        ORDER BY ca.created_at DESC
+      `).all();
+      legacy = db.prepare(`
+        SELECT c.*, 'legacy' as account_type,
+          (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active') as active_licenses_count
         FROM customers c
-        JOIN licenses l ON l.customer_id = c.id
-        JOIN applications a ON l.app_id = a.id
-        WHERE a.owner_id = ?
         ORDER BY c.created_at DESC
-      `).all(userId, userId);
+      `).all();
     }
-    return db.prepare(`
-      SELECT c.*,
-        (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active') as active_licenses_count
-      FROM customers c
-      ORDER BY c.created_at DESC
-    `).all();
+    return [...accounts, ...legacy];
+  },
+
+  resetClientAccountPassword(accountId, newPassword, userId = null, userRole = null) {
+    const acc = db.prepare(`
+      SELECT ca.*, a.owner_id
+      FROM client_accounts ca
+      JOIN applications a ON ca.app_id = a.id
+      WHERE ca.id = ?
+    `).get(accountId);
+    if (!acc) return null;
+    if (userId && userRole !== 'admin' && acc.owner_id !== userId) {
+      throw new Error('Insufficient permissions for this customer account');
+    }
+    if (!newPassword || String(newPassword).length < 4) {
+      throw new Error('Password must be at least 4 characters');
+    }
+    const creds = hashPassword(String(newPassword));
+    db.prepare('UPDATE client_accounts SET password_hash = ?, salt = ? WHERE id = ?')
+      .run(creds.hash, creds.salt, accountId);
+    return { id: acc.id, username: acc.username, updated: true };
   },
 
   getDevices(userId = null, userRole = null) {

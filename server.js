@@ -3058,7 +3058,9 @@ const server = http.createServer(async (req, res) => {
           password: body.password,
           hwid: body.hwid,
           appSlug: body.appSlug || body.appId,
-          ipAddress: clientIp
+          ipAddress: clientIp,
+          discordId: body.discordId || '',
+          discordUsername: body.discordUsername || ''
         });
         return sendJson(res, 200, { success: true, valid: true, ...resData });
       } catch (err) {
@@ -4258,6 +4260,20 @@ const server = http.createServer(async (req, res) => {
       }
       const customers = sqlOps.getCustomers(currentUser.id, currentUser.role);
       return sendJson(res, 200, { data: customers, total: customers.length });
+    }
+
+    if (method === 'POST' && pathname.match(/^\/api\/customers\/([^/]+)\/reset-password$/)) {
+      const currentUser = requireAuth(req, res, 'users:write');
+      if (!currentUser) return;
+      const accountId = decodeURIComponent(pathname.match(/^\/api\/customers\/([^/]+)\/reset-password$/)[1]);
+      try {
+        const body = await parseBody(req);
+        const updated = sqlOps.resetClientAccountPassword(accountId, body.password, currentUser.id, currentUser.role);
+        if (!updated) return sendJson(res, 404, { error: 'Customer account not found' });
+        return sendJson(res, 200, { success: true, data: updated });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
     }
 
     if (method === 'GET' && pathname === '/api/devices') {
