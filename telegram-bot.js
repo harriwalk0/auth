@@ -533,7 +533,7 @@ async function handleCallbackQuery(callbackQuery) {
 
     const user = sqlOps.getUserById(attempt.user_id);
     if (!user || String(user.telegram_id) !== String(from.id)) {
-      await answerCallbackQuery(id, '⛔ Forbidden: this is someone else's sign-in attempt!', true);
+      await answerCallbackQuery(id, "⛔ Forbidden: this is someone else's sign-in attempt!", true);
       return;
     }
 
