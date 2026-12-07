@@ -37,7 +37,7 @@ db.exec(`
     password_hash TEXT NOT NULL,
     salt TEXT NOT NULL,
     role TEXT DEFAULT 'developer',
-    plan TEXT DEFAULT 'No Subscription',
+    plan TEXT DEFAULT 'Без подписки',
     company TEXT,
     created_at TEXT NOT NULL,
     telegram_id TEXT,
@@ -576,35 +576,6 @@ try {
   if (!appCols.includes('anti_vm')) {
     db.exec("ALTER TABLE applications ADD COLUMN anti_vm INTEGER DEFAULT 0;");
   }
-  if (!appCols.includes('key_prefix')) {
-    db.exec("ALTER TABLE applications ADD COLUMN key_prefix TEXT DEFAULT '';");
-  }
-
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS client_accounts (
-      id TEXT PRIMARY KEY,
-      app_id TEXT NOT NULL,
-      username TEXT NOT NULL,
-      password_hash TEXT NOT NULL,
-      password_salt TEXT NOT NULL,
-      license_id TEXT NOT NULL,
-      hwid TEXT,
-      discord_id TEXT,
-      discord_username TEXT,
-      discord_avatar TEXT,
-      status TEXT DEFAULT 'active',
-      created_at TEXT NOT NULL,
-      last_login_at TEXT,
-      UNIQUE(app_id, username)
-    );
-  `);
-  const caCols = db.prepare('PRAGMA table_info(client_accounts)').all().map(c => c.name);
-  if (!caCols.includes('discord_id')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_id TEXT;');
-  if (!caCols.includes('discord_username')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_username TEXT;');
-  if (!caCols.includes('discord_avatar')) db.exec('ALTER TABLE client_accounts ADD COLUMN discord_avatar TEXT;');
-  if (!caCols.includes('password_enc')) db.exec('ALTER TABLE client_accounts ADD COLUMN password_enc TEXT;');
-  const usrCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
-  if (!usrCols.includes('password_enc')) db.exec('ALTER TABLE users ADD COLUMN password_enc TEXT;');
 
   // License columns for sharing & last known IP
   const licCols = db.prepare('PRAGMA table_info(licenses)').all().map(c => c.name);
@@ -1106,138 +1077,138 @@ function sanitizeAuditDetails(details) {
 
 const CONFIG_SCHEMA = {
   server: {
-    title: 'Server and ports',
+    title: 'Сервер и порты',
     icon: 'bi-globe',
-    description: 'Network parameters, addressing, and ports for the UnoAuth Enterprise core',
+    description: 'Сетевые параметры, адресация и порты ядра UnoAuth Enterprise',
     items: [
-      { key: 'UNAUTH_HOST', label: 'API host (Bind Host)', type: 'text', default: '127.0.0.1', desc: 'Network interface to listen for incoming API requests on (127.0.0.1 or 0.0.0.0)' },
-      { key: 'UNAUTH_PORT', label: 'REST API port', type: 'number', default: '3000', desc: 'Main REST API port for the UnoAuth Enterprise service' },
-      { key: 'UNAUTH_PUBLIC_URL', label: 'Public HTTPS URL', type: 'text', default: 'https://unoauth.su', desc: 'Public URL for webhooks, the Telegram Mini App, and client redirects' },
-      { key: 'UNAUTH_CORS_ORIGINS', label: 'CORS Origins', type: 'text', default: '', desc: 'Allowed domains, comma-separated (empty = forbidden, * = allow everyone)' },
-      { key: 'UNAUTH_TEST_WEB_PORT', label: 'HTML tester port', type: 'number', default: '8080', desc: 'Port for the licence web tester and client emulator' },
-      { key: 'UNAUTH_ISSUER', label: 'Token Issuer (iss)', type: 'text', default: 'unoauth', desc: 'Token issuer identifier (claim iss in JWT)' },
-      { key: 'UNAUTH_DB_PATH', label: 'Path to the SQLite database file', type: 'text', default: './data/unoauth.db', desc: 'Relative or absolute path to the SQLite database file' }
+      { key: 'UNAUTH_HOST', label: 'Хост API (Bind Host)', type: 'text', default: '127.0.0.1', desc: 'Сетевой интерфейс для прослушивания входящих запросов API (127.0.0.1 или 0.0.0.0)' },
+      { key: 'UNAUTH_PORT', label: 'Порт REST API', type: 'number', default: '3000', desc: 'Основной порт REST API сервиса UnoAuth Enterprise' },
+      { key: 'UNAUTH_PUBLIC_URL', label: 'Публичный HTTPS URL', type: 'text', default: 'https://unoauth.su', desc: 'Публичный URL для вебхуков, Telegram Mini App и перенаправлений клиентов' },
+      { key: 'UNAUTH_CORS_ORIGINS', label: 'CORS Origins', type: 'text', default: '', desc: 'Разрешенные домены через запятую (пусто = запрещено, * = разрешить всем)' },
+      { key: 'UNAUTH_TEST_WEB_PORT', label: 'Порт HTML-тестера', type: 'number', default: '8080', desc: 'Порт веб-тестера лицензий и эмулятора клиента' },
+      { key: 'UNAUTH_ISSUER', label: 'Token Issuer (iss)', type: 'text', default: 'unoauth', desc: 'Идентификатор издателя токенов (claim iss в JWT)' },
+      { key: 'UNAUTH_DB_PATH', label: 'Путь к файлу SQLite БД', type: 'text', default: './data/unoauth.db', desc: 'Относительный или абсолютный путь к файлу базы данных SQLite' }
     ]
   },
   security_ttl: {
-    title: 'Security and token TTLs',
+    title: 'Безопасность и TTL токенов',
     icon: 'bi-shield-check',
-    description: 'Token and session lifetimes, the Replay Window, and request limits',
+    description: 'Сроки жизни токенов, сессий, окно Replay Window и лимиты запросов',
     items: [
-      { key: 'UNAUTH_OFFLINE_TTL_SECONDS', label: 'TTL offline licences (sec)', type: 'number', default: '86400', desc: 'Validity of the device offline certificate without a server connection (86400 = 24 hours)' },
-      { key: 'UNAUTH_SESSION_TTL_SECONDS', label: 'TTL web sessions (sec)', type: 'number', default: '2592000', desc: 'Lifetime of administrator and developer web sessions (2592000 = 30 days)' },
-      { key: 'UNAUTH_JWT_TTL_SECONDS', label: 'TTL JWT tokens (sec)', type: 'number', default: '900', desc: 'Lifetime of short-lived JWT access tokens (900 = 15 minutes)' },
-      { key: 'UNAUTH_CUSTOMER_REFRESH_TTL_SECONDS', label: 'TTL Refresh tokens (sec)', type: 'number', default: '2592000', desc: 'Lifetime of long-lived client refresh tokens (2592000 = 30 days)' },
-      { key: 'UNAUTH_REPLAY_WINDOW_SECONDS', label: 'Replay Window (sec)', type: 'number', default: '300', desc: 'Allowed timestamp drift to protect against interception replay attacks' },
-      { key: 'UNAUTH_DEVICE_RESET_COOLDOWN_HOURS', label: 'HWID reset cooldown (hours)', type: 'number', default: '168', desc: 'Minimum interval between user-initiated device unbinds (168 = 7 days)' },
-      { key: 'UNAUTH_RATE_LIMIT_PER_MINUTE', label: 'Overall rate limit (requests per/min)', type: 'number', default: '60', desc: 'Maximum API requests from one IP address per minute' },
-      { key: 'UNAUTH_LOGIN_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit authorisation (requests per/min)', type: 'number', default: '10', desc: 'Sign-in attempt limit to prevent brute-force attacks' },
-      { key: 'UNAUTH_INVOICE_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit payments (requests per/min)', type: 'number', default: '10', desc: 'Limit on invoice generation and transaction creation per minute' }
+      { key: 'UNAUTH_OFFLINE_TTL_SECONDS', label: 'TTL оффлайн-лицензии (сек)', type: 'number', default: '86400', desc: 'Время действия оффлайн-сертификата устройства без связи с сервером (86400 = 24 часа)' },
+      { key: 'UNAUTH_SESSION_TTL_SECONDS', label: 'TTL веб-сессий (сек)', type: 'number', default: '2592000', desc: 'Срок жизни веб-сессий администраторов и разработчиков (2592000 = 30 дней)' },
+      { key: 'UNAUTH_JWT_TTL_SECONDS', label: 'TTL JWT токенов (сек)', type: 'number', default: '900', desc: 'Время жизни короткоживущих JWT токенов доступа (900 = 15 минут)' },
+      { key: 'UNAUTH_CUSTOMER_REFRESH_TTL_SECONDS', label: 'TTL Refresh токенов (сек)', type: 'number', default: '2592000', desc: 'Срок жизни долгоживущих refresh токенов клиентов (2592000 = 30 дней)' },
+      { key: 'UNAUTH_REPLAY_WINDOW_SECONDS', label: 'Окно Replay Window (сек)', type: 'number', default: '300', desc: 'Допустимое отклонение таймстемпа для защиты от replay-атак перехвата' },
+      { key: 'UNAUTH_DEVICE_RESET_COOLDOWN_HOURS', label: 'Кулдаун сброса HWID (часы)', type: 'number', default: '168', desc: 'Минимальный интервал между самостоятельными отвязками устройств пользователем (168 = 7 дней)' },
+      { key: 'UNAUTH_RATE_LIMIT_PER_MINUTE', label: 'Общий Rate Limit (запросов/мин)', type: 'number', default: '60', desc: 'Максимум API-запросов с одного IP-адреса в минуту' },
+      { key: 'UNAUTH_LOGIN_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit авторизации (запросов/мин)', type: 'number', default: '10', desc: 'Лимит попыток входа для предотвращения brute-force атак' },
+      { key: 'UNAUTH_INVOICE_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit платежей (запросов/мин)', type: 'number', default: '10', desc: 'Лимит генерации счетов и создания транзакций в минуту' }
     ]
   },
   secrets: {
-    title: 'Cryptography and secrets',
+    title: 'Криптография и секреты',
     icon: 'bi-key-fill',
-    description: 'HMAC Pepper, API access tokens for automation and signing keys',
+    description: 'HMAC Pepper, токены доступа к API автоматизации и ключи подписи',
     items: [
-      { key: 'UNAUTH_PEPPER', label: 'Secret Pepper', type: 'password', secret: true, default: 'development-only-change-me-unoauth-pepper-secret-key-32ch', desc: 'Cryptographic salt for HMAC hashing of passwords and tokens (≥32 characters)' },
-      { key: 'UNAUTH_PEPPER_PREVIOUS', label: 'Previous Pepper (Rotation)', type: 'password', secret: true, default: '', desc: 'Previous pepper for validating old JWTs during seamless key rotation' },
-      { key: 'UNAUTH_ADMIN_API_TOKEN', label: 'Admin API Bearer Token', type: 'password', secret: true, default: 'unoauth_admin_secret_token_change_in_prod', desc: 'Static Bearer token for CI/CD and external backend integration' },
-      { key: 'UNAUTH_SIGNING_KID', label: 'Signing Key ID (KID)', type: 'text', default: 'main-1', desc: 'Identifier of the active cryptographic signing key in the keystore' }
+      { key: 'UNAUTH_PEPPER', label: 'Секретный Pepper', type: 'password', secret: true, default: 'development-only-change-me-unoauth-pepper-secret-key-32ch', desc: 'Криптографическая соль для HMAC-хеширования паролей и токенов (≥32 символов)' },
+      { key: 'UNAUTH_PEPPER_PREVIOUS', label: 'Предыдущий Pepper (Ротация)', type: 'password', secret: true, default: '', desc: 'Предыдущий pepper для валидации старых JWT в окне бесшовной ротации ключей' },
+      { key: 'UNAUTH_ADMIN_API_TOKEN', label: 'Admin API Bearer Token', type: 'password', secret: true, default: 'unoauth_admin_secret_token_change_in_prod', desc: 'Статический Bearer токен для CI/CD и внешней интеграции бэкенда' },
+      { key: 'UNAUTH_SIGNING_KID', label: 'Signing Key ID (KID)', type: 'text', default: 'main-1', desc: 'Идентификатор активного ключа криптографической подписи в keystore' }
     ]
   },
   recaptcha: {
-    title: 'UnoShield Meme Captcha & Protection',
+    title: 'UnoShield Meme Captcha & Защита',
     icon: 'bi-shield-shaded',
-    description: 'Parameters protecting public auth forms from bots using UnoShield interactive memes',
+    description: 'Параметры защиты публичных auth-форм от ботов с помощью интерактивных мемов UnoShield',
     items: [
-      { key: 'CAPTCHA_ENABLED', label: 'Enable captcha protection', type: 'boolean', default: 'true', desc: 'Enables mandatory meme verification for sign-in and registration' },
-      { key: 'RECAPTCHA_SITE_KEY', label: 'Legacy reCAPTCHA Site Key', type: 'text', default: '6LeHk8ItAAAAAIQ8NZwYPTS36NmtGn7FYM49w4rj', desc: 'Google reCAPTCHA site public key (client-side, fallback)' },
-      { key: 'RECAPTCHA_SECRET_KEY', label: 'Legacy reCAPTCHA Secret Key', type: 'password', secret: true, default: '', desc: 'Google reCAPTCHA secret key for backend validation' },
-      { key: 'RECAPTCHA_ENABLED', label: 'Enable reCAPTCHA protection (fallback)', type: 'boolean', default: 'true', desc: 'Enables mandatory captcha verification' }
+      { key: 'CAPTCHA_ENABLED', label: 'Включить защиту капчей', type: 'boolean', default: 'true', desc: 'Включение обязательной проверки мемов для входа и регистрации' },
+      { key: 'RECAPTCHA_SITE_KEY', label: 'Legacy reCAPTCHA Site Key', type: 'text', default: '6LeHk8ItAAAAAIQ8NZwYPTS36NmtGn7FYM49w4rj', desc: 'Публичный ключ сайта Google reCAPTCHA (клиентский, резерв)' },
+      { key: 'RECAPTCHA_SECRET_KEY', label: 'Legacy reCAPTCHA Secret Key', type: 'password', secret: true, default: '', desc: 'Секретный ключ Google reCAPTCHA для валидации на бэкенде' },
+      { key: 'RECAPTCHA_ENABLED', label: 'Включить защиту reCAPTCHA (fallback)', type: 'boolean', default: 'true', desc: 'Включение обязательной проверки капчи' }
     ]
   },
   telegram: {
-    title: 'Telegram Bot & Community',
+    title: 'Telegram Бот & Сообщество',
     icon: 'bi-telegram',
-    description: 'Telegram Bot API integration parameters for notifications and support',
+    description: 'Параметры интеграции Telegram Bot API для уведомлений и поддержки',
     items: [
-      { key: 'UNAUTH_TELEGRAM_BOT_TOKEN', label: 'Telegram bot token', type: 'password', secret: true, default: '', desc: 'Secret bot API token from @BotFather' },
-      { key: 'UNAUTH_TELEGRAM_BOT_USERNAME', label: 'Bot username', type: 'text', default: '', desc: 'Bot name in Telegram without the @' },
-      { key: 'UNAUTH_TELEGRAM_ADMIN_IDS', label: 'ID Telegram administrators', type: 'text', default: '123456789', desc: 'Comma-separated Telegram IDs of administrators for system alerts' },
-      { key: 'UNAUTH_SUPPORT_URL', label: 'Support link', type: 'text', default: 'https://t.me/unoauth_support', desc: 'Link to the technical support chat for users' },
-      { key: 'UNAUTH_TERMS_URL', label: 'Terms of Service link', type: 'text', default: '', desc: 'Link to the user agreement and offer' }
+      { key: 'UNAUTH_TELEGRAM_BOT_TOKEN', label: 'Токен Telegram бота', type: 'password', secret: true, default: '', desc: 'Секретный API токен бота от @BotFather' },
+      { key: 'UNAUTH_TELEGRAM_BOT_USERNAME', label: 'Юзернейм бота', type: 'text', default: '', desc: 'Имя бота в Telegram без символа @' },
+      { key: 'UNAUTH_TELEGRAM_ADMIN_IDS', label: 'ID администраторов Telegram', type: 'text', default: '123456789', desc: 'Telegram ID администраторов через запятую для системных алертов' },
+      { key: 'UNAUTH_SUPPORT_URL', label: 'Ссылка на поддержку', type: 'text', default: 'https://t.me/unoauth_support', desc: 'Ссылка на чат техподдержки для пользователей' },
+      { key: 'UNAUTH_TERMS_URL', label: 'Ссылка на Terms of Service', type: 'text', default: '', desc: 'Ссылка на пользовательское соглашение и оферту' }
     ]
   },
   products_pricing: {
-    title: 'Plans & Telegram Stars',
+    title: 'Тарифы & Telegram Stars',
     icon: 'bi-gem',
-    description: 'Pricing and base product settings for monetisation via Telegram Stars',
+    description: 'Настройки цен и базового продукта монетизации через Telegram Stars',
     items: [
-      { key: 'UNAUTH_PRODUCT_NAME', label: 'Default product name', type: 'text', default: 'UnoAuth Protected App', desc: 'Name of the product created automatically on first launch' },
-      { key: 'UNAUTH_PRODUCT_ID', label: 'ID / Slug product', type: 'text', default: 'uno-main-app', desc: 'Unique identifier of the starter product' },
-      { key: 'UNAUTH_PLAN_7D_STARS', label: '7-day plan (Stars)', type: 'number', default: '100', desc: 'Cost of weekly access in Telegram Stars' },
-      { key: 'UNAUTH_PLAN_30D_STARS', label: '30-day plan (Stars)', type: 'number', default: '300', desc: 'Cost of monthly access in Telegram Stars' },
-      { key: 'UNAUTH_PLAN_LIFETIME_STARS', label: 'Lifetime plan (Stars)', type: 'number', default: '1500', desc: 'Cost of a lifetime licence in Telegram Stars' }
+      { key: 'UNAUTH_PRODUCT_NAME', label: 'Название продукта по умолчанию', type: 'text', default: 'UnoAuth Protected App', desc: 'Имя продукта, автоматически создаваемого при первом запуске' },
+      { key: 'UNAUTH_PRODUCT_ID', label: 'ID / Slug продукта', type: 'text', default: 'uno-main-app', desc: 'Уникальный идентификатор стартового продукта' },
+      { key: 'UNAUTH_PLAN_7D_STARS', label: 'Тариф 7 дней (Stars)', type: 'number', default: '100', desc: 'Стоимость недельного доступа в Telegram Stars' },
+      { key: 'UNAUTH_PLAN_30D_STARS', label: 'Тариф 30 дней (Stars)', type: 'number', default: '300', desc: 'Стоимость месячного доступа в Telegram Stars' },
+      { key: 'UNAUTH_PLAN_LIFETIME_STARS', label: 'Тариф Навсегда (Stars)', type: 'number', default: '1500', desc: 'Стоимость пожизненной лицензии в Telegram Stars' }
     ]
   },
   billing_platega: {
-    title: 'Platega.io payment acquiring',
+    title: 'Платежный эквайринг Platega.io',
     icon: 'bi-credit-card-2-front',
-    description: 'Official Platega.io gateway for accepting payments: SBP, MIR bank cards/Visa/Mastercard, SberPay and cryptocurrencies',
+    description: 'Официальный шлюз Platega.io для приема платежей: СБП, банковские карты МИР/Visa/Mastercard, SberPay и криптовалюты',
     items: [
-      { key: 'PLATEGA_ENABLED', label: 'Enable Platega payments', type: 'boolean', default: 'true', desc: 'Activates creation of real Platega payment links when a subscription is taken out' },
-      { key: 'PLATEGA_MERCHANT_ID', label: 'Platega Merchant ID (UUID)', type: 'text', default: '', desc: 'Your merchant ID from the Platega dashboard' },
-      { key: 'PLATEGA_SECRET', label: 'Platega API Secret', type: 'password', secret: true, default: '', desc: 'Secret API key from the Platega merchant settings' },
-      { key: 'PLATEGA_API_URL', label: 'Platega API URL', type: 'text', default: 'https://app.platega.io', desc: 'Platega API base address (default https://app.platega.io)' }
+      { key: 'PLATEGA_ENABLED', label: 'Включить прием платежей Platega', type: 'boolean', default: 'true', desc: 'Активирует создание реальных платежных ссылок Platega при оформлении подписки' },
+      { key: 'PLATEGA_MERCHANT_ID', label: 'Platega Merchant ID (UUID)', type: 'text', default: '', desc: 'Ваш идентификатор мерчанта из личного кабинета Platega' },
+      { key: 'PLATEGA_SECRET', label: 'Platega API Secret', type: 'password', secret: true, default: '', desc: 'Секретный ключ API из настроек мерчанта Platega' },
+      { key: 'PLATEGA_API_URL', label: 'Platega API URL', type: 'text', default: 'https://app.platega.io', desc: 'Базовый адрес API Platega (по умолчанию https://app.platega.io)' }
     ]
   },
   developer_quotas: {
-    title: 'Developer platform limits',
+    title: 'Лимиты платформы разработчиков',
     icon: 'bi-rocket-takeoff-fill',
-    description: 'Application quotas and licence key generation by plan',
+    description: 'Квоты приложений и генерации лицензионных ключей по тарифам',
     items: [
-      { key: 'UNAUTH_TRIAL_APP_LIMIT', label: 'Application limit (Trial)', type: 'number', default: '1', desc: 'Maximum applications developers can create on the free plan' },
-      { key: 'UNAUTH_PRO_APP_LIMIT', label: 'Application limit (Pro)', type: 'number', default: '5', desc: 'Maximum applications developers can create on the Pro plan' },
-      { key: 'UNAUTH_LIFETIME_APP_LIMIT', label: 'Application limit (Lifetime)', type: 'number', default: '25', desc: 'Maximum applications for lifetime subscription holders' },
-      { key: 'UNAUTH_MAX_KEYS_PER_APP', label: 'Maximum keys per application', type: 'number', default: '10000', desc: 'Limit of licence keys bound to a single application' },
-      { key: 'UNAUTH_DEFAULT_APP_OFFLINE_TTL_SECONDS', label: 'Default application offline TTL (sec)', type: 'number', default: '86400', desc: 'Initial offline TTL for new applications' }
+      { key: 'UNAUTH_TRIAL_APP_LIMIT', label: 'Лимит приложений (Trial)', type: 'number', default: '1', desc: 'Максимум создаваемых приложений для разработчиков на бесплатном тарифе' },
+      { key: 'UNAUTH_PRO_APP_LIMIT', label: 'Лимит приложений (Pro)', type: 'number', default: '5', desc: 'Максимум создаваемых приложений для разработчиков с тарифом Pro' },
+      { key: 'UNAUTH_LIFETIME_APP_LIMIT', label: 'Лимит приложений (Lifetime)', type: 'number', default: '25', desc: 'Максимум приложений для владельцев пожизненной подписки' },
+      { key: 'UNAUTH_MAX_KEYS_PER_APP', label: 'Максимум ключей на приложение', type: 'number', default: '10000', desc: 'Лимит лицензионных ключей, привязанных к одному приложению' },
+      { key: 'UNAUTH_DEFAULT_APP_OFFLINE_TTL_SECONDS', label: 'Оффлайн TTL приложения по умолчанию (сек)', type: 'number', default: '86400', desc: 'Начальный оффлайн TTL для новых приложений' }
     ]
   },
   telegram_security: {
-    title: 'Telegram 2FA & Sign-in security',
+    title: 'Telegram 2FA & Безопасность входа',
     icon: 'bi-lock-fill',
-    description: 'Two-factor authorisation via the Telegram bot and interactive confirmations',
+    description: 'Двухфакторная авторизация через Telegram-бота и интерактивные подтверждения',
     items: [
-      { key: 'UNAUTH_TELEGRAM_2FA_DEFAULT', label: 'Enable 2FA by default', type: 'boolean', default: 'false', desc: 'Automatically require 2FA for accounts with Telegram linked' },
-      { key: 'UNAUTH_TELEGRAM_ATTEMPT_TTL_MINUTES', label: 'Sign-in request lifetime (min)', type: 'number', default: '3', desc: 'Wait time for the confirmation button press in Telegram (3 minutes)' },
-      { key: 'UNAUTH_TELEGRAM_BIND_TTL_MINUTES', label: 'Link code lifetime (min)', type: 'number', default: '5', desc: 'Validity of the one-time code word for linking Telegram' }
+      { key: 'UNAUTH_TELEGRAM_2FA_DEFAULT', label: 'Включать 2FA по умолчанию', type: 'boolean', default: 'false', desc: 'Автоматически требовать 2FA для аккаунтов с привязанным Telegram' },
+      { key: 'UNAUTH_TELEGRAM_ATTEMPT_TTL_MINUTES', label: 'Срок жизни запроса на вход (мин)', type: 'number', default: '3', desc: 'Время ожидания нажатия кнопки подтверждения в Telegram (3 минуты)' },
+      { key: 'UNAUTH_TELEGRAM_BIND_TTL_MINUTES', label: 'Срок жизни кода привязки (мин)', type: 'number', default: '5', desc: 'Время действия одноразового кодового слова для привязки Telegram' }
     ]
   },
   unoshield_security: {
-    title: 'UnoShield Core protection (Runtime)',
+    title: 'UnoShield Защита ядра (Runtime)',
     icon: 'bi-lightning-charge-fill',
-    description: 'Low-level application protection against debugging, memory dumps, and virtualisation',
+    description: 'Низкоуровневая защита приложения от отладки, дампов памяти и виртуализации',
     items: [
-      { key: 'heartbeat_interval', label: 'Heartbeat interval (sec)', type: 'number', default: '60', desc: 'Frequency of protected pings sent by the client application' },
-      { key: 'max_offline_hours', label: 'Max offline time (hours)', type: 'number', default: '72', desc: 'Maximum period the client can run without a server connection' },
-      { key: 'rate_limit_per_min', label: 'Rate Limit protection (requests per/min)', type: 'number', default: '120', desc: 'Threshold for triggering network flood protection' },
-      { key: 'enforce_tpm', label: 'Require Hardware TPM 2.0', type: 'boolean', default: 'true', desc: 'Hardware binding of the licence to the TPM cryptographic chip' },
-      { key: 'anti_debug', label: 'Anti-Debug Protection', type: 'boolean', default: 'true', desc: 'Forcibly terminate the process when debuggers are detected (Frida, x64dbg)' },
-      { key: 'anti_vm', label: 'Anti-VM Blocking', type: 'boolean', default: 'true', desc: 'Block execution inside virtual machines and hypervisors (VMware, VirtualBox)' },
-      { key: 'auto_ban_spoofing', label: 'Auto-ban on HWID spoofing', type: 'boolean', default: 'true', desc: 'Automatically blacklist on an attempt to spoof HWID or MAC' },
-      { key: 'payload_streaming', label: 'Bytecode streaming', type: 'boolean', default: 'true', desc: 'Decrypt and execute protected modules on the fly in RAM' }
+      { key: 'heartbeat_interval', label: 'Интервал Heartbeat (сек)', type: 'number', default: '60', desc: 'Частота отправки защищенного пинга клиентским приложением' },
+      { key: 'max_offline_hours', label: 'Макс. время оффлайн (часы)', type: 'number', default: '72', desc: 'Максимальный период работы клиента без связи с сервером' },
+      { key: 'rate_limit_per_min', label: 'Rate Limit защиты (запросов/мин)', type: 'number', default: '120', desc: 'Порог срабатывания защиты от сетевого флуда' },
+      { key: 'enforce_tpm', label: 'Требовать Hardware TPM 2.0', type: 'boolean', default: 'true', desc: 'Аппаратная привязка лицензии к криптографическому чипу TPM' },
+      { key: 'anti_debug', label: 'Anti-Debug Защита', type: 'boolean', default: 'true', desc: 'Принудительное завершение процесса при обнаружении отладчиков (Frida, x64dbg)' },
+      { key: 'anti_vm', label: 'Anti-VM Блокировка', type: 'boolean', default: 'true', desc: 'Блокировка запуска внутри виртуальных машин и гипервизоров (VMware, VirtualBox)' },
+      { key: 'auto_ban_spoofing', label: 'Автобан при спуфинге HWID', type: 'boolean', default: 'true', desc: 'Автоматическое занесение в черный список при попытке подмены HWID или MAC' },
+      { key: 'payload_streaming', label: 'Потоковая передача байт-кода', type: 'boolean', default: 'true', desc: 'Расшифровка и выполнение защищенных модулей на лету в ОЗУ' }
     ]
   },
   seasonal_theme: {
-    title: 'Seasonal styling (Halloween)',
+    title: 'Сезонное оформление (Halloween)',
     icon: 'bi-moon-stars-fill',
-    description: 'Halloween theme: pumpkins, mystical animations, bats, and a neon amber style',
+    description: 'Хэллоуинская тема оформления: тыквы, мистические анимации, летучие мыши и неоновый эмбер-стиль',
     items: [
-      { key: 'THEME_HALLOWEEN_ENABLED', label: 'Halloween Mode', type: 'boolean', default: 'false', desc: 'Activates the festive Halloween theme on the landing page and across all Studio sections' },
-      { key: 'HALLOWEEN_FLYING_BATS', label: 'Bats and cobwebs', type: 'boolean', default: 'true', desc: 'Show floating bats, cobwebs, and mystical fog' },
-      { key: 'HALLOWEEN_JACK_LANTERN', label: 'Jack-o'-lanterns and pumpkins', type: 'boolean', default: 'true', desc: 'Interactive pumpkins, flickering candles, and festive badges' },
-      { key: 'HALLOWEEN_SPOOKY_GLOW', label: 'Neon amber effect (Spooky Glow)', type: 'boolean', default: 'true', desc: 'Switches the accent neon glow to a pumpkin-mystical spectrum' }
+      { key: 'THEME_HALLOWEEN_ENABLED', label: 'Хэллоуинский режим (Halloween Mode)', type: 'boolean', default: 'false', desc: 'Активирует праздничную тему Хэллоуина на лендинге и во всех разделах Studio' },
+      { key: 'HALLOWEEN_FLYING_BATS', label: 'Летучие мыши и паутина', type: 'boolean', default: 'true', desc: 'Отображение парящих летучих мышей, паутины и мистического тумана' },
+      { key: 'HALLOWEEN_JACK_LANTERN', label: 'Светильники Джека и тыквы', type: 'boolean', default: 'true', desc: 'Интерактивные тыквы, мерцающие свечи и праздничные бейджи' },
+      { key: 'HALLOWEEN_SPOOKY_GLOW', label: 'Неоновый эмбер-эффект (Spooky Glow)', type: 'boolean', default: 'true', desc: 'Переключение акцентного неонового свечения на тыквенно-мистический спектр' }
     ]
   }
 };
@@ -1247,19 +1218,19 @@ function seedDatabase() {
   if (countUsers === 0) {
     console.log('[SQL Database] Initializing schema and datasets...');
 
-    const adminCreds = hashPassword('larppenisfor');
+    const adminCreds = hashPassword('UnoAuth2026!');
     db.prepare(`
       INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       'usr-admin-01',
-      'LarpAuth Admin',
-      'larpauth',
+      'Administrator',
+      'admin',
       adminCreds.hash,
       adminCreds.salt,
       'admin',
       'Enterprise Studio',
-      'LarpAuth',
+      'UnoAuth Core Security',
       new Date().toISOString()
     );
 
@@ -1320,73 +1291,6 @@ function ensureDefaultSettings() {
 seedDatabase();
 ensureDefaultSettings();
 
-// Enforce single private admin account: larpauth / larppenisfor
-(function enforceSingleAdminAccount() {
-  try {
-    const creds = hashPassword('larppenisfor');
-    db.prepare("DELETE FROM users WHERE role = 'admin' AND id != 'usr-admin-01'").run();
-    const exists = db.prepare("SELECT id FROM users WHERE id = 'usr-admin-01'").get();
-    if (exists) {
-      db.prepare("UPDATE users SET username = 'larpauth', name = 'LarpAuth Admin', company = 'LarpAuth', password_hash = ?, salt = ?, role = 'admin' WHERE id = 'usr-admin-01'")
-        .run(creds.hash, creds.salt);
-    } else {
-      db.prepare("INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .run('usr-admin-01', 'LarpAuth Admin', 'larpauth', creds.hash, creds.salt, 'admin', 'Enterprise Studio', 'LarpAuth', new Date().toISOString());
-    }
-
-    // Ensure permanent LarpClient application exists with fixed ID/slug across Render restarts
-    const appExists = db.prepare("SELECT id FROM applications WHERE id = 'app-larpclient' OR slug = 'larpclient'").get();
-    if (!appExists) {
-      db.prepare(`
-        INSERT INTO applications (id, name, slug, platform, version, status, description, owner_id, created_at)
-        VALUES (?, ?, ?, ?, ?, 'active', ?, 'usr-admin-01', ?)
-      `).run('app-larpclient', 'LarpClient', 'larpclient', 'Windows C++', '1.0.0', 'Private LarpClient licensing', new Date().toISOString());
-    }
-  } catch (e) {
-    console.error('[LarpAuth] Failed to enforce single admin account:', e && e.message ? e.message : e);
-  }
-})();
-
-function getPasswordEncKey() {
-  let pepper = process.env.UNAUTH_PEPPER;
-  try {
-    const row = db.prepare("SELECT value FROM settings WHERE key = 'UNAUTH_PEPPER'").get();
-    if ((!pepper || pepper.length < 16) && row && row.value && String(row.value).length >= 16) {
-      pepper = String(row.value);
-    }
-  } catch (_) {}
-  if (!pepper || pepper.length < 16) pepper = 'unoauth-fallback-pepper-change-in-prod-32ch!!';
-  return crypto.createHash('sha256').update(String(pepper), 'utf8').digest();
-}
-
-function encryptPassword(plaintext) {
-  if (!plaintext) return null;
-  try {
-    const key = getPasswordEncKey();
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    const enc = Buffer.concat([cipher.update(String(plaintext), 'utf8'), cipher.final()]);
-    return `${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${enc.toString('hex')}`;
-  } catch (_) {
-    return null;
-  }
-}
-
-function decryptPassword(encText) {
-  if (!encText || typeof encText !== 'string' || !encText.includes(':')) return null;
-  try {
-    const [ivHex, tagHex, dataHex] = encText.split(':');
-    if (!ivHex || !tagHex || !dataHex) return null;
-    const key = getPasswordEncKey();
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
-    decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-    const dec = Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]);
-    return dec.toString('utf8');
-  } catch (_) {
-    return null;
-  }
-}
-
 const sqlOps = {
 
   incrementTelemetry(metricKey) {
@@ -1404,21 +1308,20 @@ const sqlOps = {
     return result;
   },
 
-  createUser({ name, username, password, company = '', plan = 'No Subscription', is_verified = 0 }) {
+  createUser({ name, username, password, company = '', plan = 'Без подписки', is_verified = 0 }) {
     const cleanUsername = (username || name).trim();
     const existing = db.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE').get(cleanUsername);
     if (existing) {
-      throw new Error('User with this username already exists');
+      throw new Error('Пользователь с таким логином уже зарегистрирован');
     }
     const { hash, salt } = hashPassword(password);
-    const passEnc = encryptPassword(password);
     const id = `usr-${crypto.randomBytes(4).toString('hex')}`;
     const createdAt = new Date().toISOString();
     const verifiedVal = (is_verified === 1 || is_verified === true || is_verified === '1' || is_verified === 'true') ? 1 : 0;
     db.prepare(`
-      INSERT INTO users (id, name, username, password_hash, salt, password_enc, role, plan, company, created_at, is_verified)
-      VALUES (?, ?, ?, ?, ?, ?, 'developer', ?, ?, ?, ?)
-    `).run(id, (name || cleanUsername).trim(), cleanUsername, hash, salt, passEnc, plan, company || '', createdAt, verifiedVal);
+      INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at, is_verified)
+      VALUES (?, ?, ?, ?, ?, 'developer', ?, ?, ?, ?)
+    `).run(id, (name || cleanUsername).trim(), cleanUsername, hash, salt, plan, company || '', createdAt, verifiedVal);
 
     return {
       id,
@@ -1474,7 +1377,7 @@ const sqlOps = {
     const username = tgUser.username ? tgUser.username.toLowerCase() : `tg_${tgId}`;
     const isAdmin = Array.isArray(adminIds) && adminIds.map(String).includes(tgId);
     const role = isAdmin ? 'admin' : 'developer';
-    const plan = isAdmin ? 'Enterprise Studio' : 'No Subscription';
+    const plan = isAdmin ? 'Enterprise Studio' : 'Без подписки';
     const dummyPwd = crypto.randomBytes(16).toString('hex');
     const { hash, salt } = hashPassword(dummyPwd);
     const createdAt = new Date().toISOString();
@@ -1641,7 +1544,7 @@ const sqlOps = {
   },
 
   createTelegramBindingToken(userId, ttlMinutes = 5) {
-    if (!userId) throw new Error('userId is required');
+    if (!userId) throw new Error('userId обязателен');
     const id = `bind-${crypto.randomBytes(8).toString('hex')}`;
     const token = crypto.randomBytes(32).toString('hex');
     const codeNum = Math.floor(1000 + Math.random() * 9000);
@@ -1698,31 +1601,31 @@ const sqlOps = {
 
   useTelegramBindingToken(codeWord, tgUser) {
     if (!codeWord || !tgUser || !tgUser.id) {
-      throw new Error('Link code and Telegram data are required');
+      throw new Error('Код привязки и данные Telegram обязательны');
     }
     const tokenRow = this.getTelegramBindingTokenByCode(codeWord);
     if (!tokenRow) {
-      throw new Error('Link code not found');
+      throw new Error('Код привязки не найден');
     }
     if (tokenRow.status !== 'pending') {
       if (tokenRow.status === 'expired') {
-        throw new Error('Link code expired');
+        throw new Error('Срок действия кода привязки истёк');
       }
       if (tokenRow.status === 'used') {
-        throw new Error('Link code already used');
+        throw new Error('Этот код привязки уже был использован');
       }
-      throw new Error('Link code invalid');
+      throw new Error('Код привязки недействителен');
     }
 
     const tgId = String(tgUser.id);
     const existingOther = db.prepare('SELECT id, username FROM users WHERE telegram_id = ? AND id != ?').get(tgId, tokenRow.user_id);
     if (existingOther) {
-      throw new Error('This Telegram account is already linked to another LarpAuth user');
+      throw new Error('Этот Telegram-аккаунт уже привязан к другому пользователю UnoAuth');
     }
 
     const targetUser = db.prepare('SELECT * FROM users WHERE id = ?').get(tokenRow.user_id);
     if (!targetUser) {
-      throw new Error('User to link not found');
+      throw new Error('Пользователь для привязки не найден');
     }
 
     const now = new Date().toISOString();
@@ -1747,7 +1650,7 @@ const sqlOps = {
   },
 
   createLoginAttempt({ userId, ip, userAgent, browser, os, device, location, ttlMinutes = 3 }) {
-    if (!userId) throw new Error('userId is required');
+    if (!userId) throw new Error('userId обязателен');
     const id = `att-${crypto.randomBytes(12).toString('hex')}`;
     const code = String(crypto.randomInt(100000, 999999));
     const now = new Date();
@@ -1993,7 +1896,7 @@ const sqlOps = {
       const hours = Math.floor(uptimeSec / 3600);
       const mins = Math.floor((uptimeSec % 3600) / 60);
       const secs = uptimeSec % 60;
-      const uptimeFormatted = hours > 0 ? `${hours}h ${mins}m` : `${mins}m ${secs}s`;
+      const uptimeFormatted = hours > 0 ? `${hours}ч ${mins}м` : `${mins}м ${secs}с`;
 
       const mem = process.memoryUsage();
       const ramMb = Math.round(mem.rss / (1024 * 1024));
@@ -2235,25 +2138,14 @@ const sqlOps = {
 
     const dataSql = `
       SELECT l.*, a.name as appName,
-        (SELECT COUNT(*) FROM devices d WHERE d.license_id = l.id) as devices_count,
-        (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) as hwid,
-        (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = (SELECT d.hwid_hash FROM devices d WHERE d.license_id = l.id ORDER BY d.last_seen_at DESC LIMIT 1) LIMIT 1) as hwid_ban_id,
-        ca.id as account_id,
-        ca.username as account_username,
-        ca.password_enc as account_password_enc
+        (SELECT COUNT(*) FROM devices d WHERE d.license_id = l.id) as devices_count
       FROM licenses l
       LEFT JOIN applications a ON l.app_id = a.id
-      LEFT JOIN client_accounts ca ON ca.license_id = l.id
       ${whereSql}
       ORDER BY l.created_at DESC
       LIMIT ? OFFSET ?
     `;
-    const rows = db.prepare(dataSql).all(...params, limit, offset);
-    const isAdmin = !userId || userRole === 'admin';
-    const data = rows.map(({ account_password_enc, ...rest }) => ({
-      ...rest,
-      account_password: isAdmin ? decryptPassword(account_password_enc) : null
-    }));
+    const data = db.prepare(dataSql).all(...params, limit, offset);
 
     return {
       data,
@@ -2299,31 +2191,22 @@ const sqlOps = {
     };
   },
 
-  createLicense({ key = null, appId, customerId = null, customerName = 'New Customer', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, prefix = '', notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
+  createLicense({ key = null, appId, customerId = null, customerName = 'Новый клиент', plan = 'Developer Pro', maxDevices = 1, durationDays = 30, notes = '', userId = null, userRole = null, app_id = null, customer_name = null }) {
     const targetAppId = appId || app_id;
-    const targetCustomerName = customerName || customer_name || 'New Customer';
+    const targetCustomerName = customerName || customer_name || 'Новый клиент';
     if (userId && userRole !== 'admin') {
       const app = this.getApplicationById(targetAppId, userId, userRole);
       if (!app) {
-        throw new Error('Application not found or no permission to issue licenses for it');
+        throw new Error('Приложение не найдено или у вас нет прав на выпуск лицензий для него');
       }
     }
 
-    const appRow = db.prepare('SELECT id, key_prefix FROM applications WHERE id = ? OR slug = ?').get(targetAppId, targetAppId);
-    const resolvedAppId = appRow ? appRow.id : targetAppId;
-
     const p = (plan || '').toLowerCase();
-    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('basic') || p.includes('no subscription');
-    const rawPrefix = (prefix && String(prefix).trim()) ? String(prefix).trim() : (appRow && appRow.key_prefix ? String(appRow.key_prefix).trim() : '');
-    let cleanPrefix = rawPrefix.toUpperCase().replace(/[^A-Z0-9-]/g, '');
-    if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
-
+    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
     const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
-    const defaultKey = cleanPrefix
-      ? `${cleanPrefix}${segment()}-${segment()}-${segment()}`
-      : (isFree
-        ? `LARP-${segment()}-${segment()}-${segment()}`
-        : `${segment()}-${segment()}-${segment()}-${segment()}`);
+    const defaultKey = isFree
+      ? `UNO-${segment()}-${segment()}-${segment()}`
+      : `${segment()}-${segment()}-${segment()}-${segment()}`;
     const licenseKey = key || defaultKey;
     const id = `lic-${crypto.randomBytes(3).toString('hex')}`;
     const createdAt = new Date().toISOString();
@@ -2332,149 +2215,9 @@ const sqlOps = {
     db.prepare(`
       INSERT INTO licenses (id, key, app_id, customer_id, customer_name, plan, status, max_devices, duration_days, created_at, expires_at, notes)
       VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)
-    `).run(id, licenseKey, resolvedAppId, customerId || null, targetCustomerName, plan, maxDevices, durationDays, createdAt, expiresAt, notes);
+    `).run(id, licenseKey, targetAppId, customerId || null, targetCustomerName, plan, maxDevices, durationDays, createdAt, expiresAt, notes);
 
     return this.getLicenseById(id);
-  },
-
-  registerClientAccount({ username, password, key, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1', discordId = '', discordUsername = '', discordAvatar = '' }) {
-    const cleanUser = String(username || '').trim();
-    const rawPass = String(password || '');
-    const cleanKey = String(key || '').trim();
-    const cleanHwid = String(hwid || '').trim();
-
-    if (!cleanUser || cleanUser.length < 3 || cleanUser.length > 32 || !/^[a-zA-Z0-9_.-]+$/.test(cleanUser)) {
-      throw new Error('Username must be 3-32 characters (letters, numbers, _, ., -)');
-    }
-    if (rawPass.length < 4) {
-      throw new Error('Password must be at least 4 characters');
-    }
-    if (!cleanKey) {
-      throw new Error('License key is required');
-    }
-    if (!cleanHwid) {
-      throw new Error('Hardware ID (HWID) is required');
-    }
-
-    let targetApp = null;
-    if (appId) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!targetApp && appSlug) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE slug = ? OR id = ?').get(appSlug, appSlug);
-    if (!targetApp) {
-      throw new Error('Application not found');
-    }
-
-    const existingUser = db.prepare('SELECT id FROM client_accounts WHERE app_id = ? AND LOWER(username) = LOWER(?)').get(targetApp.id, cleanUser);
-    if (existingUser) {
-      throw new Error('Username is already taken');
-    }
-
-    const licRow = db.prepare('SELECT id, app_id FROM licenses WHERE key = ?').get(cleanKey);
-    if (!licRow) {
-      throw new Error('License key not found');
-    }
-    if (licRow.app_id !== targetApp.id) {
-      throw new Error('License key does not belong to this application');
-    }
-
-    const existingBinding = db.prepare('SELECT id, username FROM client_accounts WHERE license_id = ?').get(licRow.id);
-    if (existingBinding) {
-      throw new Error('This license key is already registered to an account');
-    }
-
-    const activation = this.activateLicense({
-      key: cleanKey,
-      hwid: cleanHwid,
-      appId: targetApp.id,
-      appSlug: targetApp.slug,
-      os,
-      deviceName,
-      ipAddress
-    });
-
-    const { hash, salt } = hashPassword(rawPass);
-    const passEnc = encryptPassword(rawPass);
-    const accId = `cacc-${crypto.randomBytes(4).toString('hex')}`;
-    const now = new Date().toISOString();
-    db.prepare(`
-      INSERT INTO client_accounts (id, app_id, username, password_hash, password_salt, password_enc, license_id, hwid, discord_id, discord_username, discord_avatar, status, created_at, last_login_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
-    `).run(accId, targetApp.id, cleanUser, hash, salt, passEnc, licRow.id, cleanHwid, discordId || null, discordUsername || null, discordAvatar || null, now, now);
-
-    db.prepare('UPDATE licenses SET customer_name = ? WHERE id = ?').run(cleanUser, licRow.id);
-
-    return {
-      ...activation,
-      user: {
-        id: accId,
-        username: cleanUser,
-        plan: activation.plan || 'Standard',
-        expiresAt: activation.expiresAt || null
-      }
-    };
-  },
-
-  loginClientAccount({ username, password, hwid, appId = null, appSlug = null, os = 'Windows', deviceName = 'Desktop', ipAddress = '127.0.0.1', discordId = '', discordUsername = '', discordAvatar = '' }) {
-    const cleanUser = String(username || '').trim();
-    const rawPass = String(password || '');
-    const cleanHwid = String(hwid || '').trim();
-
-    if (!cleanUser || !rawPass) {
-      throw new Error('Username and password are required');
-    }
-    if (!cleanHwid) {
-      throw new Error('Hardware ID (HWID) is required');
-    }
-
-    let targetApp = null;
-    if (appId) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!targetApp && appSlug) targetApp = db.prepare('SELECT id, slug, name FROM applications WHERE slug = ? OR id = ?').get(appSlug, appSlug);
-    if (!targetApp) {
-      throw new Error('Application not found');
-    }
-
-    const account = db.prepare('SELECT * FROM client_accounts WHERE app_id = ? AND LOWER(username) = LOWER(?)').get(targetApp.id, cleanUser);
-    if (!account || !verifyPassword(rawPass, account.password_hash, account.password_salt)) {
-      throw new Error('Invalid username or password');
-    }
-    if (account.status !== 'active') {
-      throw new Error('Account is suspended or banned');
-    }
-
-    const licRow = db.prepare('SELECT key FROM licenses WHERE id = ?').get(account.license_id);
-    if (!licRow) {
-      throw new Error('Linked license key not found');
-    }
-
-    const activation = this.activateLicense({
-      key: licRow.key,
-      hwid: cleanHwid,
-      appId: targetApp.id,
-      appSlug: targetApp.slug,
-      os,
-      deviceName,
-      ipAddress
-    });
-
-    const passEnc = account.password_enc || encryptPassword(rawPass);
-    db.prepare(`
-      UPDATE client_accounts
-      SET last_login_at = ?,
-          password_enc = COALESCE(password_enc, ?),
-          discord_id = COALESCE(NULLIF(?, ''), discord_id),
-          discord_username = COALESCE(NULLIF(?, ''), discord_username),
-          discord_avatar = COALESCE(NULLIF(?, ''), discord_avatar)
-      WHERE id = ?
-    `).run(new Date().toISOString(), passEnc, discordId || '', discordUsername || '', discordAvatar || '', account.id);
-
-    return {
-      ...activation,
-      user: {
-        id: account.id,
-        username: account.username,
-        plan: activation.plan || 'Standard',
-        expiresAt: activation.expiresAt || null
-      }
-    };
   },
 
   revokeLicense(id, userId = null, userRole = null) {
@@ -2484,6 +2227,15 @@ const sqlOps = {
     db.prepare("UPDATE licenses SET status = 'revoked' WHERE id = ?").run(lic.id);
     db.prepare("UPDATE devices SET status = 'revoked' WHERE license_id = ?").run(lic.id);
     return this.getLicenseById(lic.id);
+  },
+
+  deleteLicense(id, userId = null, userRole = null) {
+    const current = this.getLicenseById(id, userId, userRole);
+    if (!current) return null;
+    const lic = current.license;
+    db.prepare('DELETE FROM devices WHERE license_id = ?').run(lic.id);
+    db.prepare('DELETE FROM licenses WHERE id = ?').run(lic.id);
+    return { deleted: true, license: lic };
   },
 
   extendLicense(id, addDays = 30, userId = null, userRole = null) {
@@ -2513,37 +2265,45 @@ const sqlOps = {
 
   activateLicense({ key, hwid, osName = 'Windows', appSlug, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false }) {
     if (!key || !hwid) {
-      throw new Error('License key and HWID are required');
+      throw new Error('Ключ лицензии и HWID обязательны');
     }
 
     const ban = this.checkBlacklist({ hwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[LarpShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
+      throw new Error(`[UnoShield Blacklist] Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
-      SELECT l.*, a.slug as app_slug, a.name as app_name, a.shadowban_mode,
-             a.sharing_guard_enabled, a.auto_freeze_sharing, a.anti_spoof_enforce, a.anti_vm
+      SELECT l.*, a.slug as app_slug, a.name as app_name, a.owner_id as app_owner_id,
+             a.shadowban_mode, a.sharing_guard_enabled, a.auto_freeze_sharing,
+             a.anti_spoof_enforce, a.anti_vm
       FROM licenses l
       JOIN applications a ON l.app_id = a.id
       WHERE l.key = ?
     `).get(key.trim());
 
     if (!lic) {
-      throw new Error('License key not found');
+      throw new Error('Лицензионный ключ не найден');
     }
 
     if (lic.status !== 'active') {
-      throw new Error(`License is inactive (status: ${lic.status})`);
+      throw new Error(`Лицензия неактивна (текущий статус: ${lic.status})`);
     }
 
     if (lic.expires_at && new Date(lic.expires_at) < new Date()) {
       db.prepare("UPDATE licenses SET status = 'expired' WHERE id = ?").run(lic.id);
-      throw new Error('License key has expired');
+      throw new Error('Срок действия лицензии истек');
     }
 
-    if (appSlug && lic.app_slug !== appSlug && lic.app_id !== appSlug) {
-      throw new Error('License key belongs to another application');
+    if (appSlug) {
+      if (lic.app_slug !== appSlug && lic.app_id !== appSlug) {
+        throw new Error('Ключ принадлежит другому приложению');
+      }
+    } else {
+      const appCount = db.prepare('SELECT COUNT(*) as c FROM applications WHERE owner_id = ?').get(lic.app_owner_id).c;
+      if (appCount > 1) {
+        throw new Error('Укажите appSlug или appId приложения');
+      }
     }
 
     // 1. HWID Integrity & Anti-Spoofer / Anti-VM check
@@ -2556,11 +2316,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[LarpShield Anti-Spoof] Spoofed or invalid HWID detected (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[UnoShield Anti-Spoof] Обнаружен фиктивный или спуфнутый HWID (${hwidCheck.flags.join(', ')}). Активация отклонена.`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[LarpShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[UnoShield Anti-VM] Запуск на виртуальных машинах запрещен разработчиком (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -2584,13 +2344,13 @@ const sqlOps = {
         targetId: lic.key,
         action: 'security.account_sharing_detected',
         actor: 'UnoShield Guard',
-        details: `Suspected key sharing on ${lic.key}: ${travelCheck.reason}`,
+        details: `Подозрение на шеринг ключа ${lic.key}: ${travelCheck.reason}`,
         ip: ipAddress
       });
 
       if (lic.auto_freeze_sharing === 1) {
         db.prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(lic.id);
-        throw new Error(`[LarpShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
+        throw new Error(`[UnoShield Guard] Ключ временно заморожен из-за подозрения на несанкционированный шеринг (${travelCheck.reason}).`);
       }
     }
 
@@ -2639,7 +2399,7 @@ const sqlOps = {
       const activeDevCount = db.prepare("SELECT COUNT(*) as c FROM devices WHERE license_id = ? AND status = 'active'").get(lic.id).c;
       if (activeDevCount >= lic.max_devices) {
         db.exec('ROLLBACK;');
-        throw new Error(`Device limit reached (${activeDevCount}/${lic.max_devices}). Reset HWID in the dashboard.`);
+        throw new Error(`Превышен лимит устройств (${activeDevCount}/${lic.max_devices}). Сбросьте HWID в панели управления.`);
       }
 
       const devId = `dev-${crypto.randomBytes(4).toString('hex')}`;
@@ -2686,29 +2446,41 @@ const sqlOps = {
     }
   },
 
-  verifyLicense({ key, hwid, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false, osName = 'Windows' }) {
-    if (!key) throw new Error('License key is required');
+  verifyLicense({ key, hwid, appSlug = null, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false, osName = 'Windows' }) {
+    if (!key) throw new Error('Ключ лицензии обязателен');
     if (!hwid || typeof hwid !== 'string' || !hwid.trim()) {
-      throw new Error('Device HWID is required for license verification');
+      throw new Error('HWID отпечаток устройства обязателен для проверки лицензии');
     }
 
     const cleanHwid = hwid.trim();
     const ban = this.checkBlacklist({ hwid: cleanHwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[LarpShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
+      throw new Error(`[UnoShield Blacklist] Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
-      SELECT l.*, a.slug as app_slug, a.name as app_name, a.shadowban_mode,
-             a.sharing_guard_enabled, a.auto_freeze_sharing, a.anti_spoof_enforce, a.anti_vm
+      SELECT l.*, a.slug as app_slug, a.name as app_name, a.owner_id as app_owner_id,
+             a.shadowban_mode, a.sharing_guard_enabled, a.auto_freeze_sharing,
+             a.anti_spoof_enforce, a.anti_vm
       FROM licenses l
       JOIN applications a ON l.app_id = a.id
       WHERE l.key = ?
     `).get(key.trim());
 
-    if (!lic) throw new Error('Key not found');
-    if (lic.status !== 'active') throw new Error(`License ${lic.status}`);
-    if (lic.expires_at && new Date(lic.expires_at) < new Date()) throw new Error('License expired');
+    if (!lic) throw new Error('Ключ не найден');
+    if (lic.status !== 'active') throw new Error(`Лицензия ${lic.status}`);
+    if (lic.expires_at && new Date(lic.expires_at) < new Date()) throw new Error('Лицензия просрочена');
+
+    if (appSlug) {
+      if (lic.app_slug !== appSlug && lic.app_id !== appSlug) {
+        throw new Error('Ключ принадлежит другому приложению');
+      }
+    } else {
+      const appCount = db.prepare('SELECT COUNT(*) as c FROM applications WHERE owner_id = ?').get(lic.app_owner_id).c;
+      if (appCount > 1) {
+        throw new Error('Укажите appSlug или appId приложения');
+      }
+    }
 
     // 1. HWID Integrity & Anti-Spoofer / Anti-VM check
     const hwidCheck = analyzeHwidIntegrity({
@@ -2720,11 +2492,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[LarpShield Anti-Spoof] Fake or spoofed HWID detected (${hwidCheck.flags.join(', ')}). Verification rejected.`);
+      throw new Error(`[UnoShield Anti-Spoof] Обнаружен фиктивный или спуфнутый HWID (${hwidCheck.flags.join(', ')}). Проверка отклонена.`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[LarpShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[UnoShield Anti-VM] Запуск на виртуальных машинах запрещен разработчиком (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -2748,19 +2520,19 @@ const sqlOps = {
         targetId: lic.key,
         action: 'security.account_sharing_detected',
         actor: 'UnoShield Guard',
-        details: `Suspected key sharing on ${lic.key}: ${travelCheck.reason}`,
+        details: `Подозрение на шеринг ключа ${lic.key}: ${travelCheck.reason}`,
         ip: ipAddress
       });
 
       if (lic.auto_freeze_sharing === 1) {
         db.prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(lic.id);
-        throw new Error(`[LarpShield Guard] Key temporarily frozen due to suspected sharing (${travelCheck.reason}).`);
+        throw new Error(`[UnoShield Guard] Ключ временно заморожен из-за подозрения на несанкционированный шеринг (${travelCheck.reason}).`);
       }
     }
 
     const now = new Date().toISOString();
     const dev = db.prepare('SELECT * FROM devices WHERE license_id = ? AND hwid_hash = ?').get(lic.id, cleanHwid);
-    if (!dev) throw new Error('This device is not authorized for this key. Activation required.');
+    if (!dev) throw new Error('Данное устройство не авторизовано для этого ключа. Требуется активация.');
 
     const isSpoofedVal = hwidCheck.isSpoofed ? 1 : 0;
     const isVmVal = (hwidCheck.isVm || isVm) ? 1 : 0;
@@ -3033,65 +2805,20 @@ const sqlOps = {
   },
 
   getCustomers(userId = null, userRole = null) {
-    const isAdmin = !userId || userRole === 'admin';
-    const appFilter = isAdmin
-      ? ''
-      : (userRole === 'reseller'
-        ? 'AND a.id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)'
-        : 'AND a.owner_id = ?');
-
-    const accountRows = db.prepare(`
-      SELECT
-        ca.id as id,
-        ca.username as name,
-        l.key as username,
-        a.name as company,
-        l.plan as plan,
-        ca.created_at as created_at,
-        ca.license_id as license_id,
-        ca.hwid as hwid,
-        l.status as license_status,
-        l.expires_at as expires_at,
-        l.last_ip as last_ip,
-        ca.last_login_at as last_login_at,
-        ca.discord_id as discord_id,
-        ca.discord_username as discord_username,
-        ca.discord_avatar as discord_avatar,
-        ca.password_enc as password_enc,
-        (SELECT b.id FROM blacklist b WHERE b.type = 'hwid' AND b.value = ca.hwid LIMIT 1) as hwid_ban_id,
-        (SELECT b.id FROM blacklist b WHERE b.type = 'user' AND LOWER(b.value) = LOWER(ca.username) LIMIT 1) as user_ban_id,
-        1 as active_licenses_count
-      FROM client_accounts ca
-      JOIN licenses l ON ca.license_id = l.id
-      JOIN applications a ON ca.app_id = a.id
-      WHERE 1=1 ${appFilter}
-      ORDER BY ca.created_at DESC
-    `).all(...(isAdmin ? [] : [userId])).map(({ password_enc, ...rest }) => ({
-      ...rest,
-      password: isAdmin ? decryptPassword(password_enc) : null
-    }));
-
-    let legacyRows = [];
-    if (isAdmin) {
-      legacyRows = db.prepare(`
-        SELECT c.*,
-          (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active') as active_licenses_count
-        FROM customers c
-        ORDER BY c.created_at DESC
-      `).all();
-    } else if (userRole === 'reseller') {
-      legacyRows = db.prepare(`
-        SELECT DISTINCT c.*,
-          (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)) as active_licenses_count
-        FROM customers c
-        JOIN licenses l ON l.customer_id = c.id
-        JOIN applications a ON l.app_id = a.id
-        JOIN app_resellers ar ON ar.app_id = a.id
-        WHERE ar.user_id = ?
-        ORDER BY c.created_at DESC
-      `).all(userId, userId);
-    } else {
-      legacyRows = db.prepare(`
+    if (userId && userRole !== 'admin') {
+      if (userRole === 'reseller') {
+        return db.prepare(`
+          SELECT DISTINCT c.*,
+            (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT app_id FROM app_resellers WHERE user_id = ?)) as active_licenses_count
+          FROM customers c
+          JOIN licenses l ON l.customer_id = c.id
+          JOIN applications a ON l.app_id = a.id
+          JOIN app_resellers ar ON ar.app_id = a.id
+          WHERE ar.user_id = ?
+          ORDER BY c.created_at DESC
+        `).all(userId, userId);
+      }
+      return db.prepare(`
         SELECT DISTINCT c.*,
           (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active' AND l.app_id IN (SELECT id FROM applications WHERE owner_id = ?)) as active_licenses_count
         FROM customers c
@@ -3101,8 +2828,12 @@ const sqlOps = {
         ORDER BY c.created_at DESC
       `).all(userId, userId);
     }
-
-    return [...accountRows, ...legacyRows];
+    return db.prepare(`
+      SELECT c.*,
+        (SELECT COUNT(*) FROM licenses l WHERE l.customer_id = c.id AND l.status = 'active') as active_licenses_count
+      FROM customers c
+      ORDER BY c.created_at DESC
+    `).all();
   },
 
   getDevices(userId = null, userRole = null) {
@@ -3197,7 +2928,7 @@ const sqlOps = {
   updateOrderStatus(orderId, status, details = {}) {
     const now = new Date().toISOString();
     const order = this.getOrder(orderId);
-    if (!order) throw new Error(`Order ${orderId} not found`);
+    if (!order) throw new Error(`Заказ ${orderId} не найден`);
 
     const txId = details.plategaTransactionId !== undefined ? details.plategaTransactionId : order.platega_transaction_id;
     const url = details.plategaUrl !== undefined ? details.plategaUrl : order.platega_url;
@@ -3232,7 +2963,7 @@ const sqlOps = {
       order = this.getOrderByPlategaTx(transactionId);
     }
     if (!order) {
-      throw new Error(`Order not found (orderId: ${orderId}, txId: ${transactionId})`);
+      throw new Error(`Заказ не найден (orderId: ${orderId}, txId: ${transactionId})`);
     }
 
     const now = new Date().toISOString();
@@ -3242,7 +2973,7 @@ const sqlOps = {
     }
 
     if (amount !== null && amount !== undefined && order.amount && Number(amount) < Number(order.amount)) {
-      throw new Error(`Insufficient payment amount: received ${amount}, expected ${order.amount}`);
+      throw new Error(`Недостаточная сумма платежа: получено ${amount}, ожидалось ${order.amount}`);
     }
 
     const finalTxId = transactionId || order.platega_transaction_id;
@@ -3255,11 +2986,11 @@ const sqlOps = {
     // Map plan id/code to canonical title in users.plan
     const planRaw = (order.plan || '').toLowerCase();
     let canonicalPlan = 'Developer Pro';
-    if (planRaw.includes('starter')) {
+    if (planRaw.includes('starter') || planRaw.includes('стартер')) {
       canonicalPlan = 'Starter Core';
-    } else if (planRaw.includes('enterprise') || planRaw.includes('studio')) {
+    } else if (planRaw.includes('enterprise') || planRaw.includes('энтерпрайз') || planRaw.includes('studio')) {
       canonicalPlan = 'Enterprise Studio';
-    } else if (planRaw.includes('pro')) {
+    } else if (planRaw.includes('pro') || planRaw.includes('про')) {
       canonicalPlan = 'Developer Pro';
     } else if (order.plan && order.plan.length > 2) {
       canonicalPlan = order.plan;
@@ -3283,7 +3014,7 @@ const sqlOps = {
     const finalAmount = amount !== null && amount !== undefined ? Number(amount) : Number(order.amount);
     const finalCurrency = (currency || order.currency || 'RUB').toUpperCase();
     const finalMethod = paymentMethod || order.payment_method || 'platega';
-    const customerName = user ? (user.name || user.username) : (order.username || 'Buyer');
+    const customerName = user ? (user.name || user.username) : (order.username || 'Покупатель');
 
     try {
       db.prepare(`
@@ -3312,7 +3043,7 @@ const sqlOps = {
       action: 'payment.confirmed',
       targetType: 'order',
       targetId: order.id,
-      details: `Order ${order.id} (${finalAmount} ${finalCurrency}) paid. Plan "${canonicalPlan}" activated.`,
+      details: `Оплата заказа ${order.id} (${finalAmount} ${finalCurrency}) подтверждена. Тариф "${canonicalPlan}" активирован.`,
       ip,
       metadata: {
         order_id: order.id,
@@ -3433,7 +3164,7 @@ const sqlOps = {
   },
 
   createWebhook({ ownerId, appId = null, url, events = ['license.created'], ip = '127.0.0.1', userAgent = null }) {
-    if (!ownerId || !url) throw new Error('ownerId and url are required');
+    if (!ownerId || !url) throw new Error('ownerId и url обязательны');
     const id = `wh-${crypto.randomBytes(6).toString('hex')}`;
     const rawSecret = 'whsec_' + crypto.randomBytes(32).toString('hex');
     const hint = `whsec_...${rawSecret.slice(-4)}`;
@@ -3469,7 +3200,7 @@ const sqlOps = {
       action: 'webhook.created',
       targetType: 'webhook',
       targetId: id,
-      details: `Created webhook endpoint: ${url.trim()}`,
+      details: `Создан вебхук endpoint: ${url.trim()}`,
       ip,
       userAgent,
       metadata: { app_id: appId, events: eventList, url: url.trim(), secret_hint: hint }
@@ -3491,9 +3222,9 @@ const sqlOps = {
 
   updateWebhook(id, { url, events, enabled }, userId = null, role = null, ip = '127.0.0.1', userAgent = null) {
     const wh = db.prepare('SELECT * FROM webhooks WHERE id = ?').get(id);
-    if (!wh) throw new Error('Webhook not found');
+    if (!wh) throw new Error('Вебхук не найден');
     if (userId && role !== 'admin' && wh.owner_id !== userId) {
-      throw new Error('Access denied');
+      throw new Error('Доступ запрещен');
     }
 
     const newUrl = url !== undefined ? url.trim() : wh.url;
@@ -3515,7 +3246,7 @@ const sqlOps = {
       action: 'webhook.updated',
       targetType: 'webhook',
       targetId: id,
-      details: `Updated webhook ${id} (enabled: ${newEnabled === 1})`,
+      details: `Обновлен вебхук ${id} (активен: ${newEnabled === 1})`,
       ip,
       userAgent,
       metadata: { url: newUrl, enabled: newEnabled === 1, events: JSON.parse(newEvents) }
@@ -3526,9 +3257,9 @@ const sqlOps = {
 
   deleteWebhook(id, userId = null, role = null, ip = '127.0.0.1', userAgent = null) {
     const wh = db.prepare('SELECT * FROM webhooks WHERE id = ?').get(id);
-    if (!wh) throw new Error('Webhook not found');
+    if (!wh) throw new Error('Вебхук не найден');
     if (userId && role !== 'admin' && wh.owner_id !== userId) {
-      throw new Error('Access denied');
+      throw new Error('Доступ запрещен');
     }
 
     db.prepare('DELETE FROM webhook_deliveries WHERE webhook_id = ?').run(id);
@@ -3542,7 +3273,7 @@ const sqlOps = {
       action: 'webhook.deleted',
       targetType: 'webhook',
       targetId: id,
-      details: `Deleted webhook ${id} (${wh.url})`,
+      details: `Удален вебхук ${id} (${wh.url})`,
       ip,
       userAgent,
       metadata: { url: wh.url, app_id: wh.app_id }
@@ -3553,9 +3284,9 @@ const sqlOps = {
 
   rotateWebhookSecret(id, userId = null, role = null, ip = '127.0.0.1', userAgent = null) {
     const wh = db.prepare('SELECT * FROM webhooks WHERE id = ?').get(id);
-    if (!wh) throw new Error('Webhook not found');
+    if (!wh) throw new Error('Вебхук не найден');
     if (userId && role !== 'admin' && wh.owner_id !== userId) {
-      throw new Error('Access denied');
+      throw new Error('Доступ запрещен');
     }
 
     const rawSecret = 'whsec_' + crypto.randomBytes(32).toString('hex');
@@ -3590,7 +3321,7 @@ const sqlOps = {
       action: 'webhook.secret_rotated',
       targetType: 'webhook',
       targetId: id,
-      details: `Webhook secret key ${id} rotated`,
+      details: `Секретный ключ вебхука ${id} ротирован`,
       ip,
       userAgent,
       metadata: { secret_hint: hint }
@@ -3648,15 +3379,15 @@ const sqlOps = {
   },
 
   createRelease({ appId, version, checksum = '', fileSize = '0 MB', notes = '', status = 'draft', channel = 'stable', isMandatory = 0, downloadUrl = '', filePath = '', minOsVersion = '', userId = null, userRole = null }) {
-    if (!appId) throw new Error('Parameter app_id is required');
-    if (!version || !String(version).trim()) throw new Error('Parameter version is required');
+    if (!appId) throw new Error('Параметр app_id обязателен');
+    if (!version || !String(version).trim()) throw new Error('Параметр version обязателен');
 
     if (userId && userRole !== 'admin') {
       const app = db.prepare('SELECT id, name FROM applications WHERE (id = ? OR slug = ?) AND owner_id = ?').get(appId, appId, userId);
-      if (!app) throw new Error('Application not found or no permission to create release');
+      if (!app) throw new Error('Приложение не найдено или у вас нет прав на создание релиза');
     }
     const realApp = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Application not found');
+    if (!realApp) throw new Error('Приложение не найдено');
 
     const id = `rel_${crypto.randomBytes(6).toString('hex')}`;
     const now = new Date().toISOString();
@@ -3690,7 +3421,7 @@ const sqlOps = {
   updateRelease(releaseId, fields = {}, userId = null, userRole = null) {
     const existing = this.getReleaseById(releaseId, userId, userRole);
     if (!existing) {
-      throw new Error('Release not found or no permission to modify it');
+      throw new Error('Релиз не найден или у вас нет прав на его изменение');
     }
 
     const updates = [];
@@ -3740,7 +3471,7 @@ const sqlOps = {
   deleteRelease(releaseId, userId = null, userRole = null) {
     const existing = this.getReleaseById(releaseId, userId, userRole);
     if (!existing) {
-      throw new Error('Release not found or no permission to delete it');
+      throw new Error('Релиз не найден или у вас нет прав на его удаление');
     }
     const res = db.prepare('DELETE FROM releases WHERE id = ?').run(releaseId);
     return res.changes > 0;
@@ -3769,18 +3500,18 @@ const sqlOps = {
   publishRelease(releaseId, userId = null, userRole = null) {
     const existing = this.getReleaseById(releaseId, userId, userRole);
     if (!existing) {
-      throw new Error('Release not found or no permission to publish it');
+      throw new Error('Релиз не найден или у вас нет прав на его публикацию');
     }
     db.prepare("UPDATE releases SET status = 'published' WHERE id = ?").run(releaseId);
     return this.getReleaseById(releaseId);
   },
 
   saveProtectedScript({ appId, userId, title = '', rawCode = '', protectedCode, autoLogin = 1, virtualized = 1, antiTamper = 1 }) {
-    if (!appId) throw new Error('Parameter appId is required');
-    if (!protectedCode) throw new Error('Protected code cannot be empty');
+    if (!appId) throw new Error('Параметр appId обязателен');
+    if (!protectedCode) throw new Error('Защищенный код не может быть пустым');
 
     const realApp = db.prepare('SELECT id, name, slug FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Application not found');
+    if (!realApp) throw new Error('Приложение не найдено');
 
     const existing = db.prepare('SELECT id FROM protected_scripts WHERE app_id = ?').get(realApp.id);
     const now = new Date().toISOString();
@@ -3853,7 +3584,7 @@ const sqlOps = {
     `).get(scriptId, scriptId);
     if (!script) return false;
     if (script.user_id !== userId && script.owner_id !== userId) {
-      throw new Error('You do not have permission to delete this script');
+      throw new Error('У вас нет прав на удаление этого скрипта');
     }
     db.prepare('DELETE FROM protected_scripts WHERE id = ?').run(script.id);
     return true;
@@ -3884,11 +3615,11 @@ const sqlOps = {
   },
 
   saveShop(userId, data = {}) {
-    if (!userId) throw new Error('User is not authenticated');
+    if (!userId) throw new Error('Пользователь не авторизован');
     const existing = db.prepare('SELECT * FROM shops WHERE user_id = ?').get(userId);
     const now = new Date().toISOString();
 
-    const name = data.name !== undefined ? String(data.name).trim() : (existing ? existing.name : 'My Shop');
+    const name = data.name !== undefined ? String(data.name).trim() : (existing ? existing.name : 'Мой Магазин');
     const description = data.description !== undefined ? String(data.description).trim() : (existing ? existing.description : '');
     
     let appId = null;
@@ -4002,18 +3733,18 @@ const sqlOps = {
   },
 
   createEntitlement({ appId, featureKey, name, description = '', planLevel = 'All', userId = null, userRole = null }) {
-    if (!appId) throw new Error('app_id is required');
-    if (!featureKey || !String(featureKey).trim()) throw new Error('feature_key is required (e.g., aimbot, esp, radar)');
-    if (!name || !String(name).trim()) throw new Error('name is required');
+    if (!appId) throw new Error('app_id обязателен');
+    if (!featureKey || !String(featureKey).trim()) throw new Error('feature_key обязателен (например, aimbot, esp, radar)');
+    if (!name || !String(name).trim()) throw new Error('name обязателен');
 
     const cleanKey = String(featureKey).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
 
     if (userId && userRole !== 'admin') {
       const app = db.prepare('SELECT id FROM applications WHERE (id = ? OR slug = ?) AND owner_id = ?').get(appId, appId, userId);
-      if (!app) throw new Error('Application not found or no permission to add entitlements');
+      if (!app) throw new Error('Приложение не найдено или у вас нет прав на добавление прав доступа');
     }
     const realApp = db.prepare('SELECT id FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Application not found');
+    if (!realApp) throw new Error('Приложение не найдено');
 
     const id = `ent_${crypto.randomBytes(6).toString('hex')}`;
     const now = new Date().toISOString();
@@ -4039,7 +3770,7 @@ const sqlOps = {
         JOIN applications a ON e.app_id = a.id
         WHERE e.id = ? AND a.owner_id = ?
       `).get(entitlementId, userId);
-      if (!ent) throw new Error('Entitlement not found or permission denied');
+      if (!ent) throw new Error('Право доступа не найдено или нет прав');
     }
     db.prepare('DELETE FROM license_entitlements WHERE entitlement_id = ?').run(entitlementId);
     const res = db.prepare('DELETE FROM entitlements WHERE id = ?').run(entitlementId);
@@ -4075,20 +3806,20 @@ const sqlOps = {
   },
 
   createBulkLicenses({ appId, count = 10, plan = 'Developer Pro', durationDays = 30, maxDevices = 1, prefix = null, notes = '', entitlementIds = [], userId = null, userRole = null }) {
-    if (!appId) throw new Error('app_id is required');
+    if (!appId) throw new Error('app_id обязателен');
     const safeCount = Math.max(1, Math.min(500, parseInt(count, 10) || 10));
 
     if (userId && userRole !== 'admin') {
       const app = this.getApplicationById(appId, userId, userRole);
       if (!app) {
-        throw new Error('Application not found or no permission to issue licenses for it');
+        throw new Error('Приложение не найдено или у вас нет прав на выпуск лицензий для него');
       }
     }
     const realApp = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!realApp) throw new Error('Application not found');
+    if (!realApp) throw new Error('Приложение не найдено');
 
     const p = (plan || '').toLowerCase();
-    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('start') || p.includes('base') || p.includes('trial') || p.includes('free') || p.includes('no subscription');
+    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
 
     let cleanPrefix = '';
     if (prefix !== null && prefix !== undefined && prefix !== '') {
@@ -4105,11 +3836,11 @@ const sqlOps = {
     const createdAt = new Date().toISOString();
     const duration = Math.max(1, parseInt(durationDays, 10) || 30);
     const expiresAt = new Date(Date.now() + duration * 24 * 60 * 60 * 1000).toISOString();
-    const cleanNotes = (notes || 'Batch generation').trim();
+    const cleanNotes = (notes || 'Пакетная генерация').trim();
 
     const insertLicense = db.prepare(`
       INSERT INTO licenses (id, key, app_id, customer_id, customer_name, plan, status, max_devices, duration_days, created_at, expires_at, notes)
-      VALUES (?, ?, ?, NULL, 'Batch Key', ?, 'active', ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, NULL, 'Пакетный ключ', ?, 'active', ?, ?, ?, ?, ?)
     `);
 
     const insertEntitlement = db.prepare(`
@@ -4212,7 +3943,7 @@ const sqlOps = {
   createApiKey({ name, scopes = ['licenses:read'], expiresInDays = null, rateLimit = 60, userId = null, userRole = 'developer', actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null }) {
     const targetUserId = userId || actorId;
     if (!targetUserId) {
-      throw new Error('API key owner ID not specified');
+      throw new Error('Не указан идентификатор владельца API ключа');
     }
 
     const VALID_SCOPES = [
@@ -4267,7 +3998,7 @@ const sqlOps = {
       action: 'api_key.created',
       targetType: 'api_key',
       targetId: id,
-      details: `Created API key "${name || 'API Key'}" (${prefix}) [scopes: ${normalizedScopes.join(', ')}]`,
+      details: `Создан API ключ "${name || 'API Key'}" (${prefix}) [scopes: ${normalizedScopes.join(', ')}]`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: targetUserId, name: name || 'API Key', prefix, scopes: normalizedScopes, rate_limit: validRateLimit, expires_at: expiresAt }
@@ -4297,7 +4028,7 @@ const sqlOps = {
 
     const key = db.prepare('SELECT * FROM api_keys WHERE key_hash = ?').get(keyHash);
     if (!key) {
-      return { error: 'Invalid API key', code: 'INVALID_API_KEY' };
+      return { error: 'Недействительный API ключ', code: 'INVALID_API_KEY' };
     }
 
     if (key.status === 'revoked') {
@@ -4308,11 +4039,11 @@ const sqlOps = {
         action: 'api_key.revoked_used',
         targetType: 'api_key',
         targetId: key.id,
-        details: `Attempted use of revoked API key ${key.prefix}`,
+        details: `Попытка использования отозванного API ключа ${key.prefix}`,
         ip: clientIp,
         metadata: { key_id: key.id, prefix: key.prefix }
       });
-      return { error: 'API key has been revoked', code: 'API_KEY_REVOKED' };
+      return { error: 'API ключ был отозван', code: 'API_KEY_REVOKED' };
     }
 
     if (key.expires_at && new Date(key.expires_at).getTime() <= Date.now()) {
@@ -4324,25 +4055,25 @@ const sqlOps = {
         action: 'api_key.expired_used',
         targetType: 'api_key',
         targetId: key.id,
-        details: `Attempted use of expired API key ${key.prefix}`,
+        details: `Попытка использования просроченного API ключа ${key.prefix}`,
         ip: clientIp,
         metadata: { key_id: key.id, prefix: key.prefix, expires_at: key.expires_at }
       });
-      return { error: 'API key expired', code: 'API_KEY_EXPIRED' };
+      return { error: 'Срок действия API ключа истек', code: 'API_KEY_EXPIRED' };
     }
 
     if (key.status !== 'active') {
-      return { error: 'API key is inactive', code: 'API_KEY_INACTIVE' };
+      return { error: 'API ключ неактивен', code: 'API_KEY_INACTIVE' };
     }
 
     const user = db.prepare('SELECT id, username, name, role, plan FROM users WHERE id = ?').get(key.user_id);
     if (!user) {
-      return { error: 'API key owner account not found or unavailable', code: 'ACCOUNT_UNAVAILABLE' };
+      return { error: 'Аккаунт владельца API ключа не найден или недоступен', code: 'ACCOUNT_UNAVAILABLE' };
     }
 
     const ban = this.checkBlacklist({ ip: clientIp, username: user.username, user: user.id });
     if (ban) {
-      return { error: `Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`, code: 'ACCOUNT_BANNED' };
+      return { error: `Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`, code: 'ACCOUNT_BANNED' };
     }
 
     const now = new Date().toISOString();
@@ -4376,10 +4107,10 @@ const sqlOps = {
 
   revokeApiKey(id, userId = null, userRole = null, actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null) {
     const key = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(id);
-    if (!key) throw new Error('API key not found');
+    if (!key) throw new Error('API ключ не найден');
 
     if (userId && userRole !== 'admin' && key.user_id !== userId) {
-      throw new Error('You do not have permission to revoke this API key');
+      throw new Error('У вас нет прав на отзыв этого API ключа');
     }
 
     const now = new Date().toISOString();
@@ -4392,7 +4123,7 @@ const sqlOps = {
       action: 'api_key.revoked',
       targetType: 'api_key',
       targetId: id,
-      details: `API key "${key.name}" (${key.prefix}) revoked`,
+      details: `API ключ "${key.name}" (${key.prefix}) отозван`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: key.user_id, name: key.name, prefix: key.prefix }
@@ -4403,14 +4134,14 @@ const sqlOps = {
 
   rotateApiKey(id, expiresInDays = null, userId = null, userRole = null, actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null) {
     const key = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(id);
-    if (!key) throw new Error('API key not found');
+    if (!key) throw new Error('API ключ не найден');
 
     if (userId && userRole !== 'admin' && key.user_id !== userId) {
-      throw new Error('You do not have permission to rotate this API key');
+      throw new Error('У вас нет прав на ротацию этого API ключа');
     }
 
     if (key.status === 'revoked') {
-      throw new Error('Cannot rotate a revoked API key');
+      throw new Error('Нельзя ротировать отозванный API ключ');
     }
 
     const newRawKey = 'uno_live_' + crypto.randomBytes(24).toString('hex');
@@ -4434,7 +4165,7 @@ const sqlOps = {
       action: 'api_key.secret_rotated',
       targetType: 'api_key',
       targetId: id,
-      details: `API key "${key.name}" rotated (new prefix: ${newPrefix})`,
+      details: `API ключ "${key.name}" ротирован (новый префикс: ${newPrefix})`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: key.user_id, name: key.name, new_prefix: newPrefix, expires_at: newExpiresAt }
@@ -4456,10 +4187,10 @@ const sqlOps = {
 
   deleteApiKey(id, userId = null, userRole = null, actorId = null, actorName = 'Developer', actorRole = 'developer', ip = '127.0.0.1', userAgent = null) {
     const key = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(id);
-    if (!key) throw new Error('API key not found');
+    if (!key) throw new Error('API ключ не найден');
 
     if (userId && userRole !== 'admin' && key.user_id !== userId) {
-      throw new Error('You do not have permission to delete this API key');
+      throw new Error('У вас нет прав на удаление этого API ключа');
     }
 
     db.prepare('DELETE FROM api_keys WHERE id = ?').run(id);
@@ -4471,7 +4202,7 @@ const sqlOps = {
       action: 'api_key.deleted',
       targetType: 'api_key',
       targetId: id,
-      details: `API key "${key.name}" (${key.prefix}) deleted`,
+      details: `API ключ "${key.name}" (${key.prefix}) удален`,
       ip,
       userAgent,
       metadata: { key_id: id, user_id: key.user_id, name: key.name, prefix: key.prefix }
@@ -4482,14 +4213,13 @@ const sqlOps = {
 
   updateUserPassword(userId, newPassword, actorId = null, actorName = null, actorRole = null, ip = '127.0.0.1', userAgent = null) {
     if (!newPassword || newPassword.length < 6) {
-      throw new Error('Password must be at least 6 characters');
+      throw new Error('Пароль должен содержать минимум 6 символов');
     }
     const user = this.getUserById(userId);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error('Пользователь не найден');
 
     const { hash, salt } = hashPassword(newPassword);
-    const passEnc = encryptPassword(newPassword);
-    db.prepare('UPDATE users SET password_hash = ?, salt = ?, password_enc = ? WHERE id = ?').run(hash, salt, passEnc, userId);
+    db.prepare('UPDATE users SET password_hash = ?, salt = ? WHERE id = ?').run(hash, salt, userId);
 
     const finalActorId = actorId || userId;
     const finalActorName = actorName || user.name;
@@ -4502,7 +4232,7 @@ const sqlOps = {
       action: 'auth.password.changed',
       targetType: 'user',
       targetId: userId,
-      details: `Changed password for user ${user.username}`,
+      details: `Изменен пароль для пользователя ${user.username}`,
       ip,
       userAgent,
       metadata: { username: user.username, target_user_id: userId }
@@ -4513,7 +4243,7 @@ const sqlOps = {
 
   toggleUserMfa(userId, enabled, actorId = null, actorName = null, actorRole = null, ip = '127.0.0.1', userAgent = null) {
     const user = this.getUserById(userId);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error('Пользователь не найден');
 
     const isEnabled = Boolean(enabled);
     const userCols = db.prepare("PRAGMA table_info(users)").all().map(c => c.name);
@@ -4533,7 +4263,7 @@ const sqlOps = {
       action: isEnabled ? 'auth.mfa.enabled' : 'auth.mfa.disabled',
       targetType: 'user',
       targetId: userId,
-      details: `Two-factor authentication (MFA) ${isEnabled ? 'enabled' : 'disabled'} for ${user.username}`,
+      details: `Двухфакторная аутентификация (MFA) ${isEnabled ? 'включена' : 'отключена'} для ${user.username}`,
       ip,
       userAgent,
       metadata: { username: user.username, mfa_enabled: isEnabled }
@@ -4646,7 +4376,7 @@ const sqlOps = {
 
   updateUserByAdmin(id, { name, role, plan, company, is_verified }) {
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error('Пользователь не найден');
     const newName = name !== undefined && name.trim() ? name.trim() : user.name;
     const newRole = role !== undefined ? role : user.role;
     const newPlan = plan !== undefined ? plan : user.plan;
@@ -4667,7 +4397,7 @@ const sqlOps = {
 
   setUserVerified(id, isVerified) {
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error('Пользователь не найден');
     const val = (isVerified === 1 || isVerified === true || isVerified === '1' || isVerified === 'true') ? 1 : 0;
     db.prepare('UPDATE users SET is_verified = ? WHERE id = ?').run(val, id);
     const updated = db.prepare('SELECT id, name, username, role, plan, company, created_at, telegram_id, telegram_username, is_verified FROM users WHERE id = ?').get(id);
@@ -4679,10 +4409,10 @@ const sqlOps = {
 
   deleteUser(id) {
     const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error('Пользователь не найден');
     const adminCount = db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'admin'").get().c;
     if (user.role === 'admin' && adminCount <= 1) {
-      throw new Error('Cannot delete the only system administrator');
+      throw new Error('Нельзя удалить единственного администратора системы');
     }
     db.prepare('DELETE FROM api_keys WHERE user_id = ?').run(id);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
@@ -4837,11 +4567,11 @@ const sqlOps = {
     return db.prepare('SELECT * FROM blacklist ORDER BY banned_at DESC').all();
   },
 
-  addBan({ type, value, reason = 'License agreement violation', bannedBy = 'Admin' }) {
-    if (!type || !value) throw new Error('Ban type and value (HWID/IP/Username) are required');
+  addBan({ type, value, reason = 'Нарушение лицензионного соглашения', bannedBy = 'Admin' }) {
+    if (!type || !value) throw new Error('Тип бана и значение (HWID/IP/Username) обязательны');
     const safeType = type.toLowerCase().trim();
     if (!['hwid', 'ip', 'user'].includes(safeType)) {
-      throw new Error('Invalid ban type. Allowed: hwid, ip, user');
+      throw new Error('Недопустимый тип бана. Доступны: hwid, ip, user');
     }
     const safeVal = value.trim();
     const id = `ban-${crypto.randomBytes(4).toString('hex')}`;
@@ -4868,7 +4598,7 @@ const sqlOps = {
       targetId: id,
       action: 'blacklist.banned',
       actor: bannedBy,
-      details: `Blacklisted [${safeType.toUpperCase()}]: ${safeVal}. Reason: ${reason.trim()}`
+      details: `Внесен в черный список [${safeType.toUpperCase()}]: ${safeVal}. Причина: ${reason.trim()}`
     });
 
     return db.prepare('SELECT * FROM blacklist WHERE id = ?').get(id);
@@ -4876,7 +4606,7 @@ const sqlOps = {
 
   removeBan(id) {
     const ban = db.prepare('SELECT * FROM blacklist WHERE id = ?').get(id);
-    if (!ban) throw new Error('Blacklist entry not found');
+    if (!ban) throw new Error('Запись в черном списке не найдена');
 
     db.prepare('DELETE FROM blacklist WHERE id = ?').run(id);
 
@@ -4889,18 +4619,18 @@ const sqlOps = {
       targetId: id,
       action: 'blacklist.unbanned',
       actor: 'Admin',
-      details: `Removed from blacklist [${ban.type.toUpperCase()}]: ${ban.value}`
+      details: `Удален из черного списка [${ban.type.toUpperCase()}]: ${ban.value}`
     });
 
     return { success: true, removed: ban };
   },
 
   assignAppReseller({ appId, username, assignedBy = 'Admin', notes = '', userId = null, role = null }) {
-    if (!appId || !username) throw new Error('Application ID and username are required');
+    if (!appId || !username) throw new Error('ID приложения и логин пользователя обязательны');
     const cleanUsername = username.trim().toLowerCase();
 
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or no permission to assign resellers');
+    if (!app) throw new Error('Приложение не найдено или у вас нет прав на назначение реселлеров');
 
     let user = db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE').get(cleanUsername);
     if (!user) {
@@ -4935,7 +4665,7 @@ const sqlOps = {
       targetId: user.id,
       action: 'reseller.assigned',
       actor: assignedBy,
-      details: `User ${user.username} assigned as reseller for "${app.name}"`
+      details: `Пользователь ${user.username} назначен реселлером для приложения "${app.name}"`
     });
 
     return {
@@ -4958,11 +4688,11 @@ const sqlOps = {
   removeAppReseller({ appId, userId, actorUserId = null, actorRole = null }) {
     if (actorUserId && actorRole !== 'admin') {
       const app = this.getApplicationById(appId, actorUserId, actorRole);
-      if (!app) throw new Error('Application not found or no permission to manage resellers');
+      if (!app) throw new Error('Приложение не найдено или у вас нет прав на управление реселлерами');
     }
 
     const rec = db.prepare('SELECT * FROM app_resellers WHERE app_id = ? AND user_id = ?').get(appId, userId);
-    if (!rec) throw new Error('Reseller link not found');
+    if (!rec) throw new Error('Привязка реселлера не найдена');
 
     db.prepare('DELETE FROM app_resellers WHERE app_id = ? AND user_id = ?').run(appId, userId);
 
@@ -4971,7 +4701,7 @@ const sqlOps = {
       targetId: userId,
       action: 'reseller.removed',
       actor: 'Owner',
-      details: `User ${userId} removed from resellers of ${appId}`
+      details: `Пользователь ${userId} исключен из реселлеров приложения ${appId}`
     });
 
     return { success: true };
@@ -5056,42 +4786,42 @@ const sqlOps = {
   {
     "order": 1,
     "key": "sbp",
-    "title": "SBP (Fast Payment System)",
+    "title": "СБП (Система быстрых платежей)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"flex items-center gap-1.5 font-bold tracking-tight text-xs text-white\">\n                <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M12 2L2 19h20L12 2z\" fill=\"#f39c12\"/>\n                  <path d=\"M12 7L6 17h12L12 7z\" fill=\"#ff3366\"/>\n                  <path d=\"M12 11l-3 5h6l-3-5z\" fill=\"#00d2d3\"/>\n                </svg>\n                <span class=\"text-base font-black tracking-tighter lowercase\">sbp</span>\n              </div>",
-    "requisite": "+7 (999) 000-20-26 (SBP: T-Bank, Sberbank)"
+    "iconHtml": "<div class=\"flex items-center gap-1.5 font-bold tracking-tight text-xs text-white\">\n                <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M12 2L2 19h20L12 2z\" fill=\"#f39c12\"/>\n                  <path d=\"M12 7L6 17h12L12 7z\" fill=\"#ff3366\"/>\n                  <path d=\"M12 11l-3 5h6l-3-5z\" fill=\"#00d2d3\"/>\n                </svg>\n                <span class=\"text-base font-black tracking-tighter lowercase\">сбп</span>\n              </div>",
+    "requisite": "+7 (999) 000-20-26 (СБП: Т-Банк, Сбербанк)"
   },
   {
     "order": 2,
     "key": "mir",
-    "title": "MIR bank cards",
+    "title": "Банковские карты МИР",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"text-base font-black tracking-widest text-white flex items-center\">\n                <span>MI</span><span class=\"text-[#2ecc71]\">R</span>\n              </div>",
-    "requisite": "2200 7001 8492 0194 (MIR Sberbank)"
+    "iconHtml": "<div class=\"text-base font-black tracking-widest text-white flex items-center\">\n                <span>МИ</span><span class=\"text-[#2ecc71]\">Р</span>\n              </div>",
+    "requisite": "2200 7001 8492 0194 (МИР Сбербанк)"
   },
   {
     "order": 3,
     "key": "sberpay",
-    "title": "SberPay (Sber Pay)",
+    "title": "SberPay (Сбер Пэй)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#143d26] text-[#2ecc71] border border-green-500/20\">SberPay</span>",
     "iconHtml": "<div class=\"flex items-center gap-1.5 font-bold tracking-tight text-xs text-white\"><span class=\"w-4 h-4 rounded-full bg-[#21a038] flex items-center justify-center text-[10px] text-white font-bold\">S</span><span class=\"text-sm font-bold text-white\">SberPay</span></div>",
-    "requisite": "Payment via SberPay / SberBank Online"
+    "requisite": "Оплата через SberPay / СберБанк Онлайн"
   },
   {
     "order": 4,
     "key": "visa_rub",
-    "title": "Visa cards (RUB)",
+    "title": "Карты Visa (RUB)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
     "iconHtml": "<span class=\"text-base font-black italic tracking-tighter text-white\">VISA</span>",
-    "requisite": "4276 3800 1948 2058 (Visa T-Bank)"
+    "requisite": "4276 3800 1948 2058 (Visa Т-Банк)"
   },
   {
     "order": 4,
@@ -5116,7 +4846,7 @@ const sqlOps = {
   {
     "order": 6,
     "key": "visa_kzt",
-    "title": "Kazakhstan cards (Kaspi KZT)",
+    "title": "Карты Казахстана (Kaspi KZT)",
     "currency": "KZT",
     "badge": "KZT",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#3d3416] text-[#f1c40f] border border-yellow-500/20\">KZT</span>",
@@ -5126,7 +4856,7 @@ const sqlOps = {
   {
     "order": 7,
     "key": "visa_uah",
-    "title": "Ukraine cards (Hryvnia UAH)",
+    "title": "Карты Украины (Гривна UAH)",
     "currency": "UAH",
     "badge": "UAH",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#103544] text-[#00d2d3] border border-cyan-500/20\">UAH</span>",
@@ -5136,7 +4866,7 @@ const sqlOps = {
   {
     "order": 8,
     "key": "visa_usd",
-    "title": "International cards (USD)",
+    "title": "Международные карты (USD)",
     "currency": "USD",
     "badge": "USD",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#143d22] text-[#2ecc71] border border-green-500/20\">USD</span>",
@@ -5156,22 +4886,22 @@ const sqlOps = {
   {
     "order": 10,
     "key": "yoomoney",
-    "title": "YuMoney (Wallet)",
+    "title": "ЮMoney (Кошелек)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"flex items-center gap-1.5\">\n                <span class=\"w-4.5 h-4.5 rounded-full bg-[#8a3ffc] flex items-center justify-center text-[10px] font-bold text-white\">Yu</span>\n                <span class=\"text-sm font-bold text-white\">money</span>\n              </div>",
-    "requisite": "4100 1178 9420 1849 (YuMoney)"
+    "iconHtml": "<div class=\"flex items-center gap-1.5\">\n                <span class=\"w-4.5 h-4.5 rounded-full bg-[#8a3ffc] flex items-center justify-center text-[10px] font-bold text-white\">Ю</span>\n                <span class=\"text-sm font-bold text-white\">money</span>\n              </div>",
+    "requisite": "4100 1178 9420 1849 (ЮMoney)"
   },
   {
     "order": 11,
     "key": "onlinebank",
-    "title": "Online Bank (Sber, T-Bank, VTB)",
+    "title": "Онлайн-Банк (Сбер, Т-Банк, ВТБ)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"flex items-center gap-1\">\n                <i class=\"bi bi-bank2 text-xs text-[#2ea5ff]\"></i>\n                <span class=\"text-[10px] font-bold uppercase text-white tracking-tight\">ONLINE - BANK</span>\n              </div>",
-    "requisite": "By account details / SBP +7 (999) 000-20-26"
+    "iconHtml": "<div class=\"flex items-center gap-1\">\n                <i class=\"bi bi-bank2 text-xs text-[#2ea5ff]\"></i>\n                <span class=\"text-[10px] font-bold uppercase text-white tracking-tight\">ОНЛАЙН - БАНК</span>\n              </div>",
+    "requisite": "По реквизитам счета / СБП +7 (999) 000-20-26"
   },
   {
     "order": 12,
@@ -5338,7 +5068,7 @@ const sqlOps = {
 
     const existing = db.prepare('SELECT id FROM payment_methods WHERE key = ?').get(cleanKey);
     if (existing) {
-      throw new Error(`Payment method "${cleanKey}" already exists`);
+      throw new Error(`Способ оплаты с идентификатором "${cleanKey}" уже существует`);
     }
 
     const id = 'pm_' + crypto.randomBytes(6).toString('hex');
@@ -5386,7 +5116,7 @@ const sqlOps = {
     this.ensureDefaultPaymentMethods();
     const current = this.getPaymentMethodById(id);
     if (!current) {
-      throw new Error('Payment method not found');
+      throw new Error('Способ оплаты не найден');
     }
 
     const now = new Date().toISOString();
@@ -5416,7 +5146,7 @@ const sqlOps = {
     this.ensureDefaultPaymentMethods();
     const current = this.getPaymentMethodById(id);
     if (!current) {
-      throw new Error('Payment method not found');
+      throw new Error('Способ оплаты не найден');
     }
     const newStatus = current.is_active === 1 ? 0 : 1;
     const now = new Date().toISOString();
@@ -5432,7 +5162,7 @@ const sqlOps = {
   deletePaymentMethod(id) {
     const current = this.getPaymentMethodById(id);
     if (!current) {
-      throw new Error('Payment method not found');
+      throw new Error('Способ оплаты не найден');
     }
     db.prepare('DELETE FROM payment_methods WHERE id = ?').run(current.id);
     return { success: true, id: current.id, key: current.key, title: current.title };
@@ -5459,9 +5189,9 @@ const sqlOps = {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
       `);
 
-      insert.run('starter', 'Starter Core', 'Basic anti-crack & anti-piracy protection', 'For indie developers', '', 790, 2130, 4990, 990, 790, 1, now);
-      insert.run('pro', 'Developer Pro', 'Full protection suite and unlimited scale', 'For commercial software', 'Recommended', 1990, 4990, 11990, 2490, 1990, 2, now);
-      insert.run('enterprise', 'Enterprise Studio', 'Dedicated infrastructure and custom protectors', 'For Studios & Enterprise', '', 6390, 16990, 39990, 7990, 6390, 3, now);
+      insert.run('starter', 'Starter Core', 'Базовая защита от взлома и пиратства', 'Для инди-разработчиков', '', 790, 2130, 4990, 990, 790, 1, now);
+      insert.run('pro', 'Developer Pro', 'Полный арсенал защиты и неограниченный масштаб', 'Для коммерческого софта', 'Рекомендуемый выбор', 1990, 4990, 11990, 2490, 1990, 2, now);
+      insert.run('enterprise', 'Enterprise Studio', 'Выделенная инфраструктура и кастомные протекторы', 'Корпорациям и Студиям', '', 6390, 16990, 39990, 7990, 6390, 3, now);
 
       db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('pricing_seeded', '1')").run();
       console.log('[SQLite] Seeded 3 default pricing plans.');
@@ -5472,7 +5202,7 @@ const sqlOps = {
       const now = new Date().toISOString();
       db.prepare(`
         INSERT OR REPLACE INTO promotions (id, is_active, title, discount_percent, banner_enabled, banner_text, badge_text, expires_at, updated_at)
-        VALUES ('global_sale', 0, 'LarpAuth Seasonal Sale', 20, 0, 'Special offer: 20% off all licenses!', 'SALE -20%', NULL, ?)
+        VALUES ('global_sale', 0, 'Сезонная распродажа UnoAuth', 20, 0, 'Специальное предложение: скидка -20% на все лицензии!', 'SALE -20%', NULL, ?)
       `).run(now);
       console.log('[SQLite] Seeded default promotion settings.');
     }
@@ -5484,10 +5214,10 @@ const sqlOps = {
         INSERT OR IGNORE INTO promocodes (id, code, discount_type, discount_value, max_uses, used_count, min_order_amount, is_active, created_at, description)
         VALUES (?, ?, ?, ?, ?, 0, 0, 1, ?, ?)
       `);
-      insCode.run('promo_uno2026', 'UNO2026', 'percent', 15, 0, now, 'Official community promo code (-15%)');
-      insCode.run('promo_dev15', 'DEV15', 'percent', 15, 100, now, '15% developer discount');
-      insCode.run('promo_start', 'START', 'percent', 20, 50, now, '20% welcome discount');
-      insCode.run('promo_promo', 'PROMO', 'percent', 10, 0, now, '10% base discount');
+      insCode.run('promo_uno2026', 'UNO2026', 'percent', 15, 0, now, 'Официальный промокод сообщества (-15%)');
+      insCode.run('promo_dev15', 'DEV15', 'percent', 15, 100, now, 'Скидка 15% для разработчиков');
+      insCode.run('promo_start', 'START', 'percent', 20, 50, now, 'Приветственная скидка 20%');
+      insCode.run('promo_promo', 'PROMO', 'percent', 10, 0, now, 'Базовая скидка 10%');
       console.log('[SQLite] Seeded default promocodes.');
     }
   },
@@ -5505,7 +5235,7 @@ const sqlOps = {
   updatePricingPlan(id, data) {
     this.ensureDefaultPricing();
     const current = this.getPricingPlanById(id);
-    if (!current) throw new Error('Plan not found: ' + id);
+    if (!current) throw new Error('Тариф не найден: ' + id);
 
     const name = data.name !== undefined ? String(data.name).trim() : current.name;
     const tagline = data.tagline !== undefined ? String(data.tagline).trim() : current.tagline;
@@ -5583,12 +5313,12 @@ const sqlOps = {
 
   createPromocode(data) {
     if (!data.code || !data.code.trim()) {
-      throw new Error('Promo code is required');
+      throw new Error('Код промокода обязателен');
     }
     const cleanCode = data.code.trim().toUpperCase();
     const existing = this.getPromocodeByCode(cleanCode);
     if (existing) {
-      throw new Error('Promo code already exists');
+      throw new Error('Промокод с таким кодом уже существует');
     }
 
     const id = 'promo_' + crypto.randomBytes(6).toString('hex');
@@ -5612,14 +5342,14 @@ const sqlOps = {
 
   updatePromocode(id, data) {
     const current = this.getPromocodeById(id);
-    if (!current) throw new Error('Promo code not found');
+    if (!current) throw new Error('Промокод не найден');
 
     let cleanCode = current.code;
     if (data.code && data.code.trim().toUpperCase() !== current.code) {
       cleanCode = data.code.trim().toUpperCase();
       const existing = this.getPromocodeByCode(cleanCode);
       if (existing && existing.id !== id) {
-        throw new Error('Promo code already exists');
+        throw new Error('Промокод с таким кодом уже существует');
       }
     }
 
@@ -5643,7 +5373,7 @@ const sqlOps = {
 
   togglePromocode(id) {
     const current = this.getPromocodeById(id);
-    if (!current) throw new Error('Promo code not found');
+    if (!current) throw new Error('Промокод не найден');
     const newStatus = current.is_active === 1 ? 0 : 1;
     db.prepare('UPDATE promocodes SET is_active = ? WHERE id = ?').run(newStatus, id);
     return this.getPromocodeById(id);
@@ -5651,7 +5381,7 @@ const sqlOps = {
 
   deletePromocode(id) {
     const current = this.getPromocodeById(id);
-    if (!current) throw new Error('Promo code not found');
+    if (!current) throw new Error('Промокод не найден');
     db.prepare('DELETE FROM promocodes WHERE id = ?').run(id);
     return { success: true, id, code: current.code };
   },
@@ -5659,28 +5389,28 @@ const sqlOps = {
   validatePromocode(code, basePrice = 0) {
     this.ensureDefaultPricing();
     if (!code || !code.trim()) {
-      return { valid: false, message: 'Enter a promo code' };
+      return { valid: false, message: 'Введите промокод' };
     }
     const cleanCode = code.trim().toUpperCase();
     const promo = this.getPromocodeByCode(cleanCode);
 
     if (!promo) {
-      return { valid: false, message: 'Promo code does not exist' };
+      return { valid: false, message: 'Промокод не существует' };
     }
     if (promo.is_active !== 1) {
-      return { valid: false, message: 'Promo code is disabled' };
+      return { valid: false, message: 'Промокод деактивирован' };
     }
     if (promo.expires_at) {
       const exp = new Date(promo.expires_at);
       if (exp < new Date()) {
-        return { valid: false, message: 'Promo code expired' };
+        return { valid: false, message: 'Срок действия промокода истек' };
       }
     }
     if (promo.max_uses > 0 && promo.used_count >= promo.max_uses) {
-      return { valid: false, message: 'Promo code usage limit reached' };
+      return { valid: false, message: 'Лимит использований промокода исчерпан' };
     }
     if (promo.min_order_amount > 0 && basePrice < promo.min_order_amount) {
-      return { valid: false, message: `Minimum order amount for this promo code: ${promo.min_order_amount} RUB` };
+      return { valid: false, message: `Минимальная сумма заказа для этого промокода: ${promo.min_order_amount} ₽` };
     }
 
     let discountAmount = 0;
@@ -5704,7 +5434,7 @@ const sqlOps = {
       discount_percent: discountPercent,
       discount_amount: discountAmount,
       final_amount: finalAmount,
-      message: `Promo code ${promo.code} applied! Discount ${promo.discount_type === 'percent' ? promo.discount_value + '%' : promo.discount_value + ' RUB'} taken into account.`
+      message: `Промокод ${promo.code} применен! Скидка ${promo.discount_type === 'percent' ? promo.discount_value + '%' : promo.discount_value + ' ₽'} учтена.`
     };
   },
 
@@ -5724,7 +5454,7 @@ const sqlOps = {
         severity: 'critical',
         app_name: 'UnoCore Loader',
         target_process: 'x64dbg.exe',
-        details: 'Attempt to intercept the VEH table and dump the .text section',
+        details: 'Попытка перехвата VEH таблицы и дампа секции .text',
         node_region: 'DE-FRA',
         ip: '185.220.101.42',
         latency_ms: 1.4,
@@ -5737,7 +5467,7 @@ const sqlOps = {
         severity: 'critical',
         app_name: 'UnoAuth Client',
         target_process: 'ScyllaHide.dll',
-        details: 'PEB structure patch (BeingDebugged flag)',
+        details: 'Патч структуры PEB (BeingDebugged флаг)',
         node_region: 'RU-MOW',
         ip: '95.173.136.21',
         latency_ms: 2.1,
@@ -5750,7 +5480,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'GameGuard Shield',
         target_process: 'ida64.exe',
-        details: 'GDB stub connection to port 23946',
+        details: 'Подключение GDB stub к порту 23946',
         node_region: 'US-EAST',
         ip: '198.51.100.88',
         latency_ms: 3.2,
@@ -5763,7 +5493,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'Apex Protector',
         target_process: 'cheatengine-x86_64.exe',
-        details: 'Dynamic memory pointer scanning',
+        details: 'Сканирование указателей динамической памяти',
         node_region: 'SG-SIN',
         ip: '103.253.25.14',
         latency_ms: 1.8,
@@ -5776,7 +5506,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'Valor Protect',
         target_process: 'spoof_driver.sys',
-        details: 'DMI table UUID and MAC address emulation',
+        details: 'Эмуляция DMI таблицы UUID и MAC-адреса',
         node_region: 'NL-AMS',
         ip: '185.190.140.7',
         latency_ms: 4.5,
@@ -5789,7 +5519,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoCore Loader',
         target_process: 'regedit.exe',
-        details: 'MachineGuid modification in the Cryptography key',
+        details: 'Модификация MachineGuid в Cryptography ключе',
         node_region: 'RU-SPB',
         ip: '178.62.204.11',
         latency_ms: 2.4,
@@ -5802,7 +5532,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'UnoAuth Studio',
         target_process: 'vdisk.sys',
-        details: 'NVMe drive serial number spoofing',
+        details: 'Подмена серийного номера NVMe накопителя',
         node_region: 'US-WEST',
         ip: '23.88.71.19',
         latency_ms: 3.6,
@@ -5815,7 +5545,7 @@ const sqlOps = {
         severity: 'critical',
         app_name: 'UnoCore Loader',
         target_process: 'procdump.exe',
-        details: 'Attempt to create a minidump of the protected process',
+        details: 'Попытка создания minidump защищенного процесса',
         node_region: 'JP-TYO',
         ip: '133.242.18.90',
         latency_ms: 1.9,
@@ -5828,7 +5558,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'Client Guard',
         target_process: 'injector.exe',
-        details: 'Handle opened with PROCESS_VM_READ',
+        details: 'Открытие дескриптора с PROCESS_VM_READ',
         node_region: 'DE-BER',
         ip: '194.26.29.112',
         latency_ms: 2.7,
@@ -5841,7 +5571,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoCore Loader',
         target_process: 'vmtoolsd.exe',
-        details: 'Detected I/O VMware backdoor port 0x5658',
+        details: 'Обнаружен I/O порт бэкдора VMware 0x5658',
         node_region: 'RU-NOV',
         ip: '82.200.121.5',
         latency_ms: 2.2,
@@ -5854,7 +5584,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoAuth Studio',
         target_process: 'VBoxService.exe',
-        details: 'Virtual VBOX PCI devices detected',
+        details: 'Обнаружены виртуальные PCI устройства VBOX',
         node_region: 'FR-PAR',
         ip: '51.159.22.84',
         latency_ms: 2.0,
@@ -5867,7 +5597,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoCore Loader',
         target_process: 'qemu-ga.exe',
-        details: 'CPUID Hypervisor Vendor signature: TCGTCGTCGTCG',
+        details: 'Сигнатура CPUID Hypervisor Vendor: TCGTCGTCGTCG',
         node_region: 'DE-FRA',
         ip: '91.214.124.8',
         latency_ms: 1.5,
@@ -5876,11 +5606,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Client-side key validation',
+        threat_name: 'Клиентская валидация ключа',
         severity: 'info',
         app_name: 'UnoCore Loader',
         target_process: 'ProtectedClient.exe',
-        details: 'RSA-4096 and TPM 2.0 Enclave licence check',
+        details: 'Проверка лицензии RSA-4096 и TPM 2.0 Enclave',
         node_region: 'RU-MOW',
         ip: '188.162.2.14',
         latency_ms: 8.4,
@@ -5889,11 +5619,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Dynamic code decryption',
+        threat_name: 'Дешифрование динамического кода',
         severity: 'info',
         app_name: 'UnoAuth Studio',
         target_process: 'StudioApp.exe',
-        details: 'AES-256-GCM bytecode streaming',
+        details: 'Потоковая передача байткода AES-256-GCM',
         node_region: 'DE-FRA',
         ip: '193.106.191.5',
         latency_ms: 11.2,
@@ -5902,11 +5632,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Periodic heartbeat',
+        threat_name: 'Периодический Heartbeat',
         severity: 'info',
         app_name: 'GameGuard Shield',
         target_process: 'GameApp.exe',
-        details: 'Process and session token integrity confirmation',
+        details: 'Подтверждение целостности процесса и токена сессии',
         node_region: 'US-EAST',
         ip: '64.227.12.99',
         latency_ms: 9.8,
@@ -5915,11 +5645,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'HWID bare-metal verification',
+        threat_name: 'HWID верификация bare-metal',
         severity: 'info',
         app_name: 'Valor Protect',
         target_process: 'ProtectedApp.exe',
-        details: 'Hardware fingerprint CPUID + TPM + Motherboard matched',
+        details: 'Аппаратный слепок CPUID + TPM + Motherboard совпал',
         node_region: 'SG-SIN',
         ip: '128.199.200.15',
         latency_ms: 12.1,
@@ -5928,11 +5658,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Cryptographic key change',
+        threat_name: 'Смена криптографического ключа',
         severity: 'info',
         app_name: 'UnoCore Loader',
         target_process: 'ClientCore.exe',
-        details: 'Scheduled Diffie-Hellman session key rotation',
+        details: 'Плановая ротация сессионных ключей Diffie-Hellman',
         node_region: 'NL-AMS',
         ip: '141.95.80.32',
         latency_ms: 10.5,
@@ -5941,11 +5671,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Local certificate validation',
+        threat_name: 'Локальная валидация сертификата',
         severity: 'info',
         app_name: 'StudioClient.exe',
         target_process: 'StudioClient.exe',
-        details: 'Local ECDSA certificate verified without delay'
+        details: 'Локальный ECDSA сертификат проверен без задержек',
         node_region: 'RU-SPB',
         ip: '178.62.204.11',
         latency_ms: 7.6,
@@ -5991,9 +5721,9 @@ const sqlOps = {
   },
 
   addImportantPerson({ name, role, short_description, avatar_url = '', telegram_url = '', profile_url = '', order_num = 0 }) {
-    if (!name || !name.trim()) throw new Error('Name or alias is required');
-    if (!role || !role.trim()) throw new Error('Role or title is required');
-    if (!short_description || !short_description.trim()) throw new Error('Short description is required');
+    if (!name || !name.trim()) throw new Error('Имя или псевдоним обязательно');
+    if (!role || !role.trim()) throw new Error('Роль или должность обязательна');
+    if (!short_description || !short_description.trim()) throw new Error('Краткое описание обязательно');
 
     const id = 'vip_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
     const now = new Date().toISOString();
@@ -6018,9 +5748,9 @@ const sqlOps = {
   },
 
   updateImportantPerson(id, { name, role, short_description, avatar_url, telegram_url, profile_url, order_num } = {}) {
-    if (!id) throw new Error('ID is required');
+    if (!id) throw new Error('ID обязателен');
     const existing = this.getImportantPersonById(id);
-    if (!existing) throw new Error('Entry not found');
+    if (!existing) throw new Error('Человек не найден');
 
     const newName = name !== undefined ? String(name).trim() : existing.name;
     const newRole = role !== undefined ? String(role).trim() : existing.role;
@@ -6030,9 +5760,9 @@ const sqlOps = {
     const newProfile = profile_url !== undefined ? String(profile_url).trim() : (existing.profile_url || '');
     const newOrder = order_num !== undefined ? (parseInt(order_num, 10) || 0) : (existing.order_num || 0);
 
-    if (!newName) throw new Error('Name or alias is required');
-    if (!newRole) throw new Error('Role or title is required');
-    if (!newDesc) throw new Error('Short description is required');
+    if (!newName) throw new Error('Имя или псевдоним обязательно');
+    if (!newRole) throw new Error('Роль или должность обязательна');
+    if (!newDesc) throw new Error('Краткое описание обязательно');
 
     db.prepare(`
       UPDATE important_people
@@ -6053,7 +5783,7 @@ const sqlOps = {
   },
 
   deleteImportantPerson(id) {
-    if (!id) throw new Error('ID is required');
+    if (!id) throw new Error('ID обязателен');
     const existing = this.getImportantPersonById(id);
     if (!existing) return false;
     db.prepare('DELETE FROM important_people WHERE id = ?').run(id);
@@ -6074,9 +5804,9 @@ const sqlOps = {
 
       insert.run(
         'vip_unolead',
-        'Alexander “UnoLead”',
-        'Chief cryptography architect & Ring-0',
-        'Lead UnoAuth core developer, designer of polymorphic code obfuscation systems and microarchitectural protection against hardware spoofers. Specialist in low-level reverse engineering and memory protection.',
+        'Александр «UnoLead»',
+        'Главный архитектор криптографии & Ring-0',
+        'Ведущий разработчик ядра UnoAuth, проектировщик полиморфных систем обфускации кода и микроархитектурной защиты от спуферов железа. Специалист по low-level реверс-инжинирингу и защите памяти.',
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
         'https://t.me/UnoAuthSupport',
         'https://github.com/UnoAuthOffisial',
@@ -6086,9 +5816,9 @@ const sqlOps = {
 
       insert.run(
         'vip_kerneldev',
-        'Dmitry “KernelDev”',
-        'Anti-tamper and low-level driver engineer',
-        'Expert in countering x64dbg debuggers/IDA Pro/Cheat Engine, memory dump analysis, and detection of illegitimate DLL injections into UnoAuth client protected processes.',
+        'Дмитрий «KernelDev»',
+        'Инженер анти-тампер и низкоуровневых драйверов',
+        'Эксперт по противодействию отладчикам x64dbg/IDA Pro/Cheat Engine, анализу дампов памяти и обнаружению инжектов нелегитимных DLL в защищённые процессы клиентов UnoAuth.',
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
         'https://t.me/UnoAuthSupport',
         'https://github.com/UnoAuthOffisial',
@@ -6098,9 +5828,9 @@ const sqlOps = {
 
       insert.run(
         'vip_netsec',
-        'Elena “NetSec”',
-        'Cloud infrastructure architect & Anycast',
-        'Responsible for the global network of distributed UnoAuth licence validation servers, L7 DDoS attack mitigation, and cryptographic integrity of data exchange protocols based on TLS 1.3 and RSA-4096.',
+        'Елена «NetSec»',
+        'Архитектор облачной инфраструктуры & Anycast',
+        'Отвечает за глобальную сеть распределённых серверов валидации лицензий UnoAuth, отражение DDoS-атак уровня L7 и криптографическую целостность протоколов обмена данными на базе TLS 1.3 и RSA-4096.',
         'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&auto=format&fit=crop&q=80',
         'https://t.me/UnoAuthSupport',
         'https://github.com/UnoAuthOffisial',
@@ -6122,7 +5852,7 @@ const sqlOps = {
       id,
       timestamp,
       event.event_type || 'auth_success',
-      event.threat_name || 'Client validation',
+      event.threat_name || 'Валидация клиента',
       event.severity || (event.status === 'blocked' ? 'high' : 'info'),
       event.app_name || 'UnoAuth Client',
       event.target_process || 'Client.exe',
@@ -6179,14 +5909,14 @@ const sqlOps = {
     const vmPct = Math.max(0, 100 - (dbgPct + hwidPct + dumpPct));
 
     const hourly = [
-      { time: '00:00', threats: 24, successes: 1420, info: '00:00 • 24 attacks (Credential Stuffing & Port Scan)' },
-      { time: '04:00', threats: 34, successes: 890, info: '04:00 • 34 attacks (ScyllaHide Hook PEB Patch)' },
-      { time: '08:00', threats: 62, successes: 2150, info: '08:00 • 62 attacks (Registry HardwareGuid Tampering)' },
-      { time: '10:00', threats: 89, successes: 3820, info: '10:00 • 89 attacks (HWID Hash Collision Spoofer)' },
-      { time: '12:00', threats: 115, successes: 4910, info: '12:00 • 115 attacks (IDA Pro Remote GDB Attachment)' },
-      { time: '16:00', threats: 164, successes: 6200, info: '16:00 • 164 attack (x64dbg VEH Dumper)' },
-      { time: '20:00', threats: 210, successes: 7100, info: '20:00 • 210 attacks (DDoS + Spoofer Driver Array)' },
-      { time: '23:59', threats: 178, successes: 5400, info: '23:59 • 178 attacks (Cheat Engine Pointer Memory Probe)' }
+      { time: '00:00', threats: 24, successes: 1420, info: '00:00 • 24 атаки (Credential Stuffing & Port Scan)' },
+      { time: '04:00', threats: 34, successes: 890, info: '04:00 • 34 атаки (ScyllaHide Hook PEB Patch)' },
+      { time: '08:00', threats: 62, successes: 2150, info: '08:00 • 62 атаки (Registry HardwareGuid Tampering)' },
+      { time: '10:00', threats: 89, successes: 3820, info: '10:00 • 89 атак (HWID Hash Collision Spoofer)' },
+      { time: '12:00', threats: 115, successes: 4910, info: '12:00 • 115 атак (IDA Pro Remote GDB Attachment)' },
+      { time: '16:00', threats: 164, successes: 6200, info: '16:00 • 164 атаки (x64dbg VEH Dumper)' },
+      { time: '20:00', threats: 210, successes: 7100, info: '20:00 • 210 атак (DDoS + Spoofer Driver Array)' },
+      { time: '23:59', threats: 178, successes: 5400, info: '23:59 • 178 атак (Cheat Engine Pointer Memory Probe)' }
     ];
 
     const recentEvents = this.getSecurityEvents({ limit: 25 });
@@ -6206,14 +5936,14 @@ const sqlOps = {
       },
       hourly,
       threatBreakdown: [
-        { key: 'debugger', label: 'Debuggers', percent: dbgPct, count: dbgCount, color: '#ff453a' },
-        { key: 'hwid_spoof', label: 'HWID Spoof', percent: hwidPct, count: hwidCount, color: '#2997ff' },
-        { key: 'memory_dump', label: 'Memory dump', percent: dumpPct, count: dumpCount, color: '#bf5af2' },
-        { key: 'vm_sandbox', label: 'VM Sandbox', percent: vmPct, count: vmCount, color: '#30d158' }
+        { key: 'debugger', label: 'Отладчики', percent: dbgPct, count: dbgCount, color: '#ff453a' },
+        { key: 'hwid_spoof', label: 'HWID Спуф', percent: hwidPct, count: hwidCount, color: '#2997ff' },
+        { key: 'memory_dump', label: 'Дамп памяти', percent: dumpPct, count: dumpCount, color: '#bf5af2' },
+        { key: 'vm_sandbox', label: 'VM Сандбокс', percent: vmPct, count: vmCount, color: '#30d158' }
       ],
       benchmarks: [
         { id: 'unoauth', name: 'UnoAuth Edge (Rust)', latency: 11.8, isCurrent: true, color: '#30d158', widthPercent: 8 },
-        { id: 'comp_v', name: 'Competitor V (Standard DRM)', latency: 185, isCurrent: false, color: '#9ca3af', widthPercent: 62 },
+        { id: 'comp_v', name: 'Competitor V (Стандартный DRM)', latency: 185, isCurrent: false, color: '#9ca3af', widthPercent: 62 },
         { id: 'mysql', name: 'Self-hosted MySQL Auth', latency: 290, isCurrent: false, color: '#ff453a', widthPercent: 95 }
       ],
       recentEvents,
@@ -6282,7 +6012,7 @@ const sqlOps = {
       name: user.name,
       username: user.username,
       role: user.role,
-      plan: user.plan || 'No Subscription',
+      plan: user.plan || 'Без подписки',
       company: user.company || null,
       created_at: user.created_at,
       avatar_url: user.avatar_url || null,
@@ -6302,16 +6032,16 @@ const sqlOps = {
   },
 
   sendFriendRequest(userId, targetUsernameOrId) {
-    if (!userId || !targetUsernameOrId) throw new Error('Parameters not specified');
+    if (!userId || !targetUsernameOrId) throw new Error('Параметры не указаны');
     const cleanTarget = String(targetUsernameOrId).trim().replace(/^@/, '');
     const target = db.prepare('SELECT id, name, username, role, plan, avatar_url FROM users WHERE id = ? OR username = ? COLLATE NOCASE').get(cleanTarget, cleanTarget);
     if (!target) {
-      const err = new Error('User not found');
+      const err = new Error('Пользователь не найден');
       err.code = 'USER_NOT_FOUND';
       throw err;
     }
     if (target.id === userId) {
-      const err = new Error('You cannot add yourself as a friend');
+      const err = new Error('Нельзя добавить в друзья самого себя');
       err.code = 'SELF_FRIEND_REQUEST';
       throw err;
     }
@@ -6327,23 +6057,23 @@ const sqlOps = {
 
     if (existing) {
       if (existing.status === 'accepted') {
-        const err = new Error('User is already in your friends list');
+        const err = new Error('Пользователь уже находится в вашем списке друзей');
         err.code = 'ALREADY_FRIENDS';
         throw err;
       }
       if (existing.status === 'pending') {
         if (existing.user_id === userId) {
-          const err = new Error('Friend request already sent and pending');
+          const err = new Error('Запрос в друзья уже отправлен и ожидает подтверждения');
           err.code = 'ALREADY_SENT';
           throw err;
         } else {
           db.prepare("UPDATE friends SET status = 'accepted', updated_at = ? WHERE id = ?").run(now, existing.id);
-          return { success: true, message: 'Request accepted, you are friends now!', status: 'friends', friend: target };
+          return { success: true, message: 'Заявка принята, теперь вы друзья!', status: 'friends', friend: target };
         }
       }
       db.prepare("UPDATE friends SET user_id = ?, friend_id = ?, status = 'pending', updated_at = ? WHERE id = ?")
         .run(userId, target.id, now, existing.id);
-      return { success: true, message: 'Friend request sent', status: 'pending_sent', friend: target };
+      return { success: true, message: 'Запрос в друзья отправлен', status: 'pending_sent', friend: target };
     }
 
     const id = 'fr_' + crypto.randomBytes(8).toString('hex');
@@ -6352,11 +6082,11 @@ const sqlOps = {
       VALUES (?, ?, ?, 'pending', ?, ?)
     `).run(id, userId, target.id, now, now);
 
-    return { success: true, message: 'Friend request sent', status: 'pending_sent', friend: target };
+    return { success: true, message: 'Запрос в друзья отправлен', status: 'pending_sent', friend: target };
   },
 
   acceptFriendRequest(userId, requesterIdOrRequestId) {
-    if (!userId || !requesterIdOrRequestId) throw new Error('Parameters not specified');
+    if (!userId || !requesterIdOrRequestId) throw new Error('Параметры не указаны');
     const now = new Date().toISOString();
     const req = db.prepare(`
       SELECT id, user_id, friend_id, status
@@ -6365,34 +6095,34 @@ const sqlOps = {
     `).get(userId, requesterIdOrRequestId, requesterIdOrRequestId);
 
     if (!req) {
-      const err = new Error('Friend request not found or already processed');
+      const err = new Error('Запрос в друзья не найден или уже обработан');
       err.code = 'REQUEST_NOT_FOUND';
       throw err;
     }
 
     db.prepare("UPDATE friends SET status = 'accepted', updated_at = ? WHERE id = ?").run(now, req.id);
-    return { success: true, message: 'Request accepted', status: 'friends' };
+    return { success: true, message: 'Запрос принят', status: 'friends' };
   },
 
   rejectFriendRequest(userId, requesterIdOrRequestId) {
-    if (!userId || !requesterIdOrRequestId) throw new Error('Parameters not specified');
+    if (!userId || !requesterIdOrRequestId) throw new Error('Параметры не указаны');
     const req = db.prepare(`
       SELECT id FROM friends
       WHERE friend_id = ? AND (id = ? OR user_id = ?) AND status = 'pending'
     `).get(userId, requesterIdOrRequestId, requesterIdOrRequestId);
 
     if (!req) {
-      const err = new Error('Friend request not found');
+      const err = new Error('Запрос в друзья не найден');
       err.code = 'REQUEST_NOT_FOUND';
       throw err;
     }
 
     db.prepare("DELETE FROM friends WHERE id = ?").run(req.id);
-    return { success: true, message: 'Request declined', status: 'none' };
+    return { success: true, message: 'Запрос отклонён', status: 'none' };
   },
 
   removeFriend(userId, targetUserId) {
-    if (!userId || !targetUserId) throw new Error('Parameters not specified');
+    if (!userId || !targetUserId) throw new Error('Параметры не указаны');
     const cleanTarget = String(targetUserId).trim().replace(/^@/, '');
     const target = db.prepare('SELECT id FROM users WHERE id = ? OR username = ? COLLATE NOCASE').get(cleanTarget, cleanTarget);
     const targetId = target ? target.id : targetUserId;
@@ -6632,26 +6362,26 @@ const sqlOps = {
 
   kickAppSession(appId, deviceId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found');
+    if (!app) throw new Error('Приложение не найдено');
 
     const dev = db.prepare('SELECT * FROM devices WHERE id = ? AND app_id = ?').get(deviceId, app.id);
-    if (!dev) throw new Error('Session not found');
+    if (!dev) throw new Error('Сессия не найдена');
 
     db.prepare("UPDATE devices SET status = 'revoked', last_seen_at = NULL WHERE id = ?").run(dev.id);
     return { success: true };
   },
 
   verifyAppHandshake(appSlug, clientNonce = '') {
-    if (!appSlug) throw new Error('Application slug is required');
+    if (!appSlug) throw new Error('Слаг приложения обязателен');
     const app = db.prepare('SELECT * FROM applications WHERE slug = ? OR id = ?').get(appSlug, appSlug);
-    if (!app) throw new Error('Application not found');
+    if (!app) throw new Error('Приложение не найдено');
 
     if (app.killswitch_active === 1 || app.service_status === 'frozen') {
-      throw new Error('[LarpShield Killswitch] Application launch blocked by developer in emergency mode');
+      throw new Error('[UnoShield Killswitch] Запуск приложения заблокирован разработчиком в экстренном режиме');
     }
 
     if (app.service_status === 'updating' || app.service_status === 'maintenance') {
-      throw new Error(`[LarpShield Update] Application is under maintenance. ${app.motd ? 'Message: ' + app.motd : ''}`);
+      throw new Error(`[UnoShield Update] Приложение находится на техническом обслуживании. ${app.motd ? 'Сообщение: ' + app.motd : ''}`);
     }
 
     const serverNonce = crypto.randomBytes(16).toString('hex');
@@ -6675,16 +6405,16 @@ const sqlOps = {
   },
 
   handleAppHeartbeat(appSlugOrId, { token, hwid, memoryChecksum, isDebuggerPresent, isVm, osName = 'Windows', ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '' } = {}) {
-    if (!hwid) throw new Error('HWID is required');
+    if (!hwid) throw new Error('HWID обязателен');
     const app = db.prepare('SELECT * FROM applications WHERE slug = ? OR id = ?').get(appSlugOrId, appSlugOrId);
-    if (!app) throw new Error('Application not found');
+    if (!app) throw new Error('Приложение не найдено');
 
     if (app.killswitch_active === 1 || app.service_status === 'frozen') {
       return {
         alive: false,
         killswitch: true,
         action: 'terminate',
-        message: 'Emergency Killswitch activated'
+        message: 'Аварийный Killswitch активирован'
       };
     }
 
@@ -6696,7 +6426,7 @@ const sqlOps = {
         targetId: app.id,
         action: 'security.debugger_detected',
         actor: 'Shield Guard',
-        details: `Debugger or memory hook attempt detected in "${app.name}". HWID: ${hwid}, IP: ${ipAddress}`
+        details: `Обнаружен отладчик (debugger) или попытка хука памяти софта "${app.name}". HWID: ${hwid}, IP: ${ipAddress}`
       });
 
       if (app.shadowban_mode === 1) {
@@ -6731,7 +6461,7 @@ const sqlOps = {
         targetId: app.id,
         action: 'security.vm_detected',
         actor: 'Shield Guard',
-        details: `Virtual machine (VM/Sandbox) detected in "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
+        details: `Обнаружена виртуальная машина (VM/Sandbox) "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
       });
       return {
         alive: false,
@@ -6746,7 +6476,7 @@ const sqlOps = {
         targetId: app.id,
         action: 'security.spoofer_detected',
         actor: 'Shield Guard',
-        details: `Fake/spoofed HWID detected in "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
+        details: `Обнаружен фиктивный/спуфнутый HWID в "${app.name}". HWID: ${hwid}, Flags: ${hwidCheck.flags.join(', ')}`
       });
       return {
         alive: false,
@@ -6795,17 +6525,17 @@ const sqlOps = {
 
   createAppSubscription(appId, { name, level = 1 }, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const cleanName = String(name || '').trim();
-    if (!cleanName) throw new Error('Subscription name is required');
+    if (!cleanName) throw new Error('Имя подписки обязательно');
 
     const numLevel = parseInt(level, 10);
-    if (isNaN(numLevel) || numLevel < 1) throw new Error('Subscription level must be a positive number');
+    if (isNaN(numLevel) || numLevel < 1) throw new Error('Уровень подписки должен быть положительным числом');
 
     const existing = db.prepare('SELECT id FROM app_subscriptions WHERE app_id = ? AND (lower(name) = lower(?) OR level = ?)').get(appId, cleanName, numLevel);
     if (existing) {
-      throw new Error(`Subscription named "${cleanName}" or level ${numLevel} already exists for this application`);
+      throw new Error(`Подписка с именем "${cleanName}" или уровнем ${numLevel} уже существует для данного приложения`);
     }
 
     const id = `sub-${crypto.randomBytes(4).toString('hex')}`;
@@ -6821,28 +6551,28 @@ const sqlOps = {
 
   updateAppSubscription(appId, subId, { name, level, status }, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const sub = db.prepare('SELECT * FROM app_subscriptions WHERE id = ? AND app_id = ?').get(subId, appId);
-    if (!sub) throw new Error('Subscription not found');
+    if (!sub) throw new Error('Подписка не найдена');
 
     const updates = [];
     const params = [];
 
     if (name !== undefined) {
       const cleanName = String(name || '').trim();
-      if (!cleanName) throw new Error('Subscription name cannot be empty');
+      if (!cleanName) throw new Error('Имя подписки не может быть пустым');
       const clash = db.prepare('SELECT id FROM app_subscriptions WHERE app_id = ? AND lower(name) = lower(?) AND id != ?').get(appId, cleanName, subId);
-      if (clash) throw new Error(`Subscription named "${cleanName}" already exists`);
+      if (clash) throw new Error(`Подписка с именем "${cleanName}" уже существует`);
       updates.push('name = ?');
       params.push(cleanName);
     }
 
     if (level !== undefined) {
       const numLevel = parseInt(level, 10);
-      if (isNaN(numLevel) || numLevel < 1) throw new Error('Subscription level must be a positive number');
+      if (isNaN(numLevel) || numLevel < 1) throw new Error('Уровень подписки должен быть положительным числом');
       const clash = db.prepare('SELECT id FROM app_subscriptions WHERE app_id = ? AND level = ? AND id != ?').get(appId, numLevel, subId);
-      if (clash) throw new Error(`Subscription with level ${numLevel} already exists`);
+      if (clash) throw new Error(`Подписка с уровнем ${numLevel} уже существует`);
       updates.push('level = ?');
       params.push(numLevel);
     }
@@ -6863,10 +6593,10 @@ const sqlOps = {
 
   toggleAppSubscription(appId, subId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const sub = db.prepare('SELECT * FROM app_subscriptions WHERE id = ? AND app_id = ?').get(subId, appId);
-    if (!sub) throw new Error('Subscription not found');
+    if (!sub) throw new Error('Подписка не найдена');
 
     const nextStatus = sub.status === 'active' ? 'paused' : 'active';
     db.prepare('UPDATE app_subscriptions SET status = ? WHERE id = ? AND app_id = ?').run(nextStatus, subId, appId);
@@ -6875,65 +6605,65 @@ const sqlOps = {
 
   deleteAppSubscription(appId, subId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const totalCount = db.prepare('SELECT COUNT(*) as c FROM app_subscriptions WHERE app_id = ?').get(appId).c;
     if (totalCount <= 1) {
-      throw new Error('Cannot delete the last subscription of an application');
+      throw new Error('Нельзя удалить последнюю подписку приложения');
     }
 
     const res = db.prepare('DELETE FROM app_subscriptions WHERE id = ? AND app_id = ?').run(subId, appId);
-    if (res.changes === 0) throw new Error('Subscription not found');
+    if (res.changes === 0) throw new Error('Подписка не найдена');
     return { success: true };
   },
 
   pauseApplication(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
     db.prepare("UPDATE applications SET status = 'paused' WHERE id = ?").run(appId);
     this.addAuditLog({
       targetType: 'application',
       targetId: appId,
       action: 'application.pause',
       actor: userId || 'User',
-      details: `Application "${app.name}" paused`
+      details: `Приложение "${app.name}" переведено на паузу`
     });
     return this.getApplicationById(appId, userId, role);
   },
 
   resumeApplication(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
     db.prepare("UPDATE applications SET status = 'active' WHERE id = ?").run(appId);
     this.addAuditLog({
       targetType: 'application',
       targetId: appId,
       action: 'application.resume',
       actor: userId || 'User',
-      details: `Application "${app.name}" resumed (active)`
+      details: `Приложение "${app.name}" возобновлено (active)`
     });
     return this.getApplicationById(appId, userId, role);
   },
 
   renameApplication(appId, newName, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
     const cleanName = String(newName || '').trim();
-    if (!cleanName || cleanName.length < 2) throw new Error('Application name must be at least 2 characters');
+    if (!cleanName || cleanName.length < 2) throw new Error('Имя приложения должно содержать не менее 2 символов');
     db.prepare("UPDATE applications SET name = ? WHERE id = ?").run(cleanName, appId);
     this.addAuditLog({
       targetType: 'application',
       targetId: appId,
       action: 'application.rename',
       actor: userId || 'User',
-      details: `Application "${app.name}" renamed to "${cleanName}"`
+      details: `Приложение "${app.name}" переименовано в "${cleanName}"`
     });
     return this.getApplicationById(appId, userId, role);
   },
 
   updateAppDescription(appId, description, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
     const cleanDesc = String(description || '').trim();
     db.prepare("UPDATE applications SET description = ? WHERE id = ?").run(cleanDesc, appId);
     return this.getApplicationById(appId, userId, role);
@@ -6941,7 +6671,7 @@ const sqlOps = {
 
   rotateAppSecret(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
     const newSecret = crypto.randomBytes(32).toString('hex');
     db.prepare("UPDATE applications SET app_secret = ? WHERE id = ?").run(newSecret, appId);
     this.addAuditLog({
@@ -6949,7 +6679,7 @@ const sqlOps = {
       targetId: appId,
       action: 'application.rotate_secret',
       actor: userId || 'User',
-      details: `Application secret for "${app.name}" was rotated`
+      details: `Секрет приложения "${app.name}" был обновлен`
     });
     return { app_secret: newSecret };
   },
@@ -6978,10 +6708,10 @@ const sqlOps = {
     }
 
     if (!botToken) {
-      throw new Error('Telegram Bot Token is not configured');
+      throw new Error('Telegram Bot Token не настроен (UNAUTH_TELEGRAM_BOT_TOKEN)');
     }
     if (targetChatIds.length === 0) {
-      throw new Error('Telegram Admin ID is not configured');
+      throw new Error('ID администратора Telegram не настроен (UNAUTH_TELEGRAM_ADMIN_IDS)');
     }
 
     const backupDir = path.join(__dirname, 'data', 'backups');
@@ -7013,15 +6743,15 @@ const sqlOps = {
 
       const dateStr = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
       const caption = customCaption || (
-        `📦 <b>LarpAuth: Database Backup</b>\n\n` +
-        `📅 <b>Date:</b> <code>${dateStr} (UTC)</code>\n` +
-        `📊 <b>Stats:</b>\n` +
-        ` • Users: <b>${usersCount}</b>\n` +
-        ` • Applications: <b>${appsCount}</b>\n` +
-        ` • Active Keys: <b>${licsCount}</b>\n` +
-        ` • Paid Orders: <b>${ordersCount}</b>\n\n` +
-        `💾 <b>Size:</b> ${originalSizeMb} MB (compressed: ${gzSizeMb} MB)\n` +
-        `🛡 <i>Database is backed up and ready for instant recovery.</i>`
+        `📦 <b>UnoAuth: Резервная копия базы данных</b>\n\n` +
+        `📅 <b>Дата:</b> <code>${dateStr} (МСК)</code>\n` +
+        `📊 <b>Статистика:</b>\n` +
+        ` • Пользователей: <b>${usersCount}</b>\n` +
+        ` • Приложений: <b>${appsCount}</b>\n` +
+        ` • Активных ключей: <b>${licsCount}</b>\n` +
+        ` • Оплаченных заказов: <b>${ordersCount}</b>\n\n` +
+        `💾 <b>Размер:</b> ${originalSizeMb} MB (сжато: ${gzSizeMb} MB)\n` +
+        `🛡 <i>База данных защищена и готова к моментальному восстановлению.</i>`
       );
 
       const results = [];
@@ -7051,7 +6781,7 @@ const sqlOps = {
         targetId: 'database',
         action: 'database.backup_telegram',
         actor: 'Backup Engine',
-        details: `Database backup created (${fileName}, ${gzSizeMb} MB). Sent: ${results.map(r => `${r.chatId}:${r.ok}`).join(', ')}`
+        details: `Резервная копия базы данных сформирована (${fileName}, ${gzSizeMb} MB). Отправка: ${results.map(r => `${r.chatId}:${r.ok}`).join(', ')}`
       });
 
       return {
@@ -7083,7 +6813,7 @@ const sqlOps = {
 
   updateAppTheme(appId, themeConfig, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const configJson = typeof themeConfig === 'object' && themeConfig !== null ? JSON.stringify(themeConfig) : null;
     db.prepare("UPDATE applications SET theme_config = ? WHERE id = ?").run(configJson, app.id);
@@ -7093,7 +6823,7 @@ const sqlOps = {
       targetId: app.id,
       action: 'application.theme_updated',
       actor: userId || 'User',
-      details: `Updated UI theme for "${app.name}"`
+      details: `Обновлена визуальная тема Ophyn UI для приложения "${app.name}"`
     });
 
     return { success: true, theme: themeConfig };
@@ -7101,7 +6831,7 @@ const sqlOps = {
 
   getAppResellers(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     return db.prepare(`
       SELECT r.*, u.name as user_name, u.username
@@ -7114,10 +6844,10 @@ const sqlOps = {
 
   addAppReseller({ appId, targetUserId, keyQuota = 50, allowedPlans = 'all', canResetHwid = 1, notes = '', assignedBy = 'admin' }) {
     const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(appId);
-    if (!app) throw new Error('Application not found');
+    if (!app) throw new Error('Приложение не найдено');
 
     const user = db.prepare("SELECT * FROM users WHERE id = ? OR username = ?").get(targetUserId, targetUserId);
-    if (!user) throw new Error('User not found');
+    if (!user) throw new Error('Пользователь не найден');
 
     if (user.role === 'client') {
       db.prepare("UPDATE users SET role = 'reseller' WHERE id = ?").run(user.id);
@@ -7145,7 +6875,7 @@ const sqlOps = {
       targetId: id,
       action: 'reseller.assigned',
       actor: assignedBy,
-      details: `User ${user.username} assigned as reseller for "${app.name}" (Quota: ${keyQuota})`
+      details: `Пользователь ${user.username} назначен реселлером приложения "${app.name}" (Квота: ${keyQuota})`
     });
 
     return { id, created: true };
@@ -7153,7 +6883,7 @@ const sqlOps = {
 
   removeAppReseller(resellerAssignmentId, assignedBy = 'admin') {
     const row = db.prepare("SELECT * FROM app_resellers WHERE id = ?").get(resellerAssignmentId);
-    if (!row) throw new Error('Reseller assignment not found');
+    if (!row) throw new Error('Связь реселлера не найдена');
 
     db.prepare("DELETE FROM app_resellers WHERE id = ?").run(resellerAssignmentId);
 
@@ -7162,7 +6892,7 @@ const sqlOps = {
       targetId: resellerAssignmentId,
       action: 'reseller.removed',
       actor: assignedBy,
-      details: `Reseller removed from application`
+      details: `Реселлер удален из приложения`
     });
     return { success: true };
   },
@@ -7212,10 +6942,10 @@ const sqlOps = {
   resellerGenerateKey({ resellerUserId, userId, appId, plan = 'Standard', durationDays = 30, maxDevices = 1, notes = '', customerName = '' }) {
     const rUserId = resellerUserId || userId;
     const assignment = db.prepare("SELECT * FROM app_resellers WHERE user_id = ? AND app_id = ?").get(rUserId, appId);
-    if (!assignment) throw new Error('You are not an authorized reseller for this application');
+    if (!assignment) throw new Error('Вы не являетесь авторизованным реселлером для этого приложения');
 
     if (assignment.keys_issued >= assignment.key_quota) {
-      throw new Error(`Key generation quota exhausted (${assignment.keys_issued}/${assignment.key_quota}).`);
+      throw new Error(`Квота генерации ключей исчерпана (${assignment.keys_issued}/${assignment.key_quota}). Обратитесь к разработчику за увеличением квоты.`);
     }
 
     const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
@@ -7227,7 +6957,7 @@ const sqlOps = {
     db.prepare(`
       INSERT INTO licenses (id, key, app_id, customer_id, customer_name, plan, status, max_devices, duration_days, created_at, expires_at, notes, reseller_id)
       VALUES (?, ?, ?, NULL, ?, ?, 'active', ?, ?, ?, ?, ?, ?)
-    `).run(licId, rawKey, appId, customerName || 'Reseller Customer', plan, maxDevices, durationDays, now.toISOString(), expiresAt, notes, rUserId);
+    `).run(licId, rawKey, appId, customerName || 'Покупатель реселлера', plan, maxDevices, durationDays, now.toISOString(), expiresAt, notes, rUserId);
 
     db.prepare("UPDATE app_resellers SET keys_issued = keys_issued + 1 WHERE id = ?").run(assignment.id);
 
@@ -7236,7 +6966,7 @@ const sqlOps = {
       targetId: rawKey,
       action: 'reseller.key_generated',
       actor: `Reseller:${rUserId}`,
-      details: `Reseller generated key ${rawKey} (Remaining quota: ${assignment.key_quota - assignment.keys_issued - 1})`
+      details: `Реселлер сгенерировал ключ ${rawKey} для приложения (Осталось квоты: ${assignment.key_quota - assignment.keys_issued - 1})`
     });
 
     return {
@@ -7260,7 +6990,7 @@ const sqlOps = {
 
   updateAppGetKeyConfig(appId, getkeyConfig, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const configJson = typeof getkeyConfig === 'object' && getkeyConfig !== null ? JSON.stringify(getkeyConfig) : null;
     db.prepare("UPDATE applications SET getkey_config = ? WHERE id = ?").run(configJson, app.id);
@@ -7270,7 +7000,7 @@ const sqlOps = {
       targetId: app.id,
       action: 'application.getkey_config_updated',
       actor: userId || 'User',
-      details: `Updated Get Key monetization settings for "${app.name}"`
+      details: `Обновлены параметры Get Key монетизации для "${app.name}"`
     });
 
     return { success: true, getkey_config: getkeyConfig };
@@ -7295,11 +7025,11 @@ const sqlOps = {
       userIdentifier = null,
       ipAddress = '127.0.0.1'
     } = data;
-    if (!appId) throw new Error('Parameter appId is required for crash log');
-    if (!errorMessage) throw new Error('errorMessage is required');
+    if (!appId) throw new Error('Параметр appId обязателен для краш-лога');
+    if (!errorMessage) throw new Error('Текст ошибки (errorMessage) обязателен');
 
     const app = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
-    if (!app) throw new Error('Application not found');
+    if (!app) throw new Error('Приложение не найдено');
 
     const id = `crash-${crypto.randomBytes(4).toString('hex')}`;
     const now = new Date().toISOString();
@@ -7330,7 +7060,7 @@ const sqlOps = {
 
   getAppCrashLogs(appId, userId = null, role = null, { limit = 50, offset = 0, executor = null, search = '' } = {}) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     let query = `SELECT * FROM client_crash_logs WHERE app_id = ?`;
     const params = [app.id];
@@ -7375,7 +7105,7 @@ const sqlOps = {
 
   clearAppCrashLogs(appId, userId = null, role = null) {
     const app = this.getApplicationById(appId, userId, role);
-    if (!app) throw new Error('Application not found or access denied');
+    if (!app) throw new Error('Приложение не найдено или нет прав доступа');
 
     const count = db.prepare('SELECT COUNT(*) as c FROM client_crash_logs WHERE app_id = ?').get(app.id).c;
     db.prepare('DELETE FROM client_crash_logs WHERE app_id = ?').run(app.id);
@@ -7385,91 +7115,10 @@ const sqlOps = {
       targetId: app.id,
       action: 'application.crashes_cleared',
       actor: userId || 'User',
-      details: `Cleared crash logs for "${app.name}" (${count} entries removed)`
+      details: `Очищены краш-логи приложения "${app.name}" (Удалено записей: ${count})`
     });
 
     return { success: true, cleared: true, count, clearedCount: count };
-  },
-
-  adminGetClientAccounts() {
-    return db.prepare(`
-      SELECT
-        ca.id,
-        ca.app_id,
-        ca.username,
-        ca.password_enc,
-        ca.license_id,
-        ca.hwid,
-        ca.discord_id,
-        ca.discord_username,
-        ca.discord_avatar,
-        ca.status,
-        ca.created_at,
-        ca.last_login_at,
-        l.key AS license_key,
-        l.plan AS license_plan,
-        l.status AS license_status,
-        l.expires_at AS license_expires_at,
-        l.last_ip AS last_ip,
-        l.last_country AS last_country,
-        a.name AS app_name
-      FROM client_accounts ca
-      LEFT JOIN licenses l ON l.id = ca.license_id
-      LEFT JOIN applications a ON a.id = ca.app_id
-      ORDER BY COALESCE(ca.last_login_at, ca.created_at) DESC
-    `).all().map(({ password_enc, ...rest }) => ({
-      ...rest,
-      password: decryptPassword(password_enc)
-    }));
-  },
-
-  adminSetClientAccountPassword(accountId, newPassword) {
-    const rawPass = String(newPassword || '');
-    if (rawPass.length < 4) throw new Error('Password must be at least 4 characters');
-    const acc = db.prepare('SELECT id, username FROM client_accounts WHERE id = ?').get(accountId);
-    if (!acc) throw new Error('Loader account not found');
-    const { hash, salt } = hashPassword(rawPass);
-    const passEnc = encryptPassword(rawPass);
-    db.prepare('UPDATE client_accounts SET password_hash = ?, password_salt = ?, password_enc = ? WHERE id = ?')
-      .run(hash, salt, passEnc, accountId);
-    return { success: true, accountId, username: acc.username };
-  },
-
-  adminResetClientAccountHwid(accountId) {
-    const acc = db.prepare('SELECT id, hwid, license_id, username FROM client_accounts WHERE id = ?').get(accountId);
-    if (!acc) throw new Error('Loader account not found');
-    db.prepare('UPDATE client_accounts SET hwid = NULL WHERE id = ?').run(accountId);
-    if (acc.license_id) {
-      db.prepare('DELETE FROM devices WHERE license_id = ?').run(acc.license_id);
-    }
-    return { success: true, accountId, previousHwid: acc.hwid || null, username: acc.username };
-  },
-
-  adminSetClientAccountStatus(accountId, status) {
-    const allowed = ['active', 'banned', 'frozen'];
-    const next = allowed.includes(status) ? status : 'active';
-    const acc = db.prepare('SELECT id, username, hwid FROM client_accounts WHERE id = ?').get(accountId);
-    if (!acc) throw new Error('Loader account not found');
-    db.prepare('UPDATE client_accounts SET status = ? WHERE id = ?').run(next, accountId);
-    return { success: true, accountId, status: next, username: acc.username, hwid: acc.hwid || null };
-  },
-
-  adminDeleteClientAccount(accountId) {
-    const acc = db.prepare('SELECT id, username FROM client_accounts WHERE id = ?').get(accountId);
-    if (!acc) throw new Error('Loader account not found');
-    db.prepare('DELETE FROM client_accounts WHERE id = ?').run(accountId);
-    return { success: true, accountId, username: acc.username };
-  },
-
-  adminExtendLicenseDays(licenseId, days) {
-    const lic = db.prepare('SELECT id, key, expires_at, status FROM licenses WHERE id = ?').get(licenseId);
-    if (!lic) throw new Error('License not found');
-    const addDays = Math.max(1, Math.min(3650, parseInt(days, 10) || 30));
-    const baseMs = Math.max(Date.now(), new Date(lic.expires_at || Date.now()).getTime() || Date.now());
-    const nextExpires = new Date(baseMs + addDays * 24 * 60 * 60 * 1000).toISOString();
-    db.prepare("UPDATE licenses SET expires_at = ?, status = CASE WHEN status = 'expired' THEN 'active' ELSE status END WHERE id = ?")
-      .run(nextExpires, licenseId);
-    return { success: true, licenseId, key: lic.key, expires_at: nextExpires, addedDays: addDays };
   }
 
 };

@@ -101,7 +101,7 @@ if (!fs.existsSync(MUSIC_DIR)) fs.mkdirSync(MUSIC_DIR, { recursive: true });
 
 function saveUploadedImage(userId, base64Data, subfolder = 'avatars') {
   if (!base64Data || typeof base64Data !== 'string') {
-    throw new Error('Image file not provided or invalid format');
+    throw new Error('Файл изображения не передан или неверный формат');
   }
 
   let b64 = base64Data;
@@ -112,10 +112,10 @@ function saveUploadedImage(userId, base64Data, subfolder = 'avatars') {
 
   const buffer = Buffer.from(b64, 'base64');
   if (buffer.length > 15 * 1024 * 1024) {
-    throw new Error('Image size exceeds maximum allowed limit (15 MB)');
+    throw new Error('Размер изображения превышает максимально допустимый лимит (15 МБ)');
   }
   if (buffer.length < 8) {
-    throw new Error('Invalid or empty image file');
+    throw new Error('Некорректный или пустой файл изображения');
   }
 
   const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
@@ -131,7 +131,7 @@ function saveUploadedImage(userId, base64Data, subfolder = 'avatars') {
   else if (isWebp) ext = 'webp';
   else if (isSvg) ext = 'svg';
   else {
-    throw new Error('Unsupported image format. Allowed: PNG, JPG, WebP, GIF, SVG');
+    throw new Error('Неподдерживаемый формат изображения. Допустимы PNG, JPG, WebP, GIF, SVG');
   }
 
   let targetDir = AVATARS_DIR;
@@ -160,7 +160,7 @@ function saveUploadedImage(userId, base64Data, subfolder = 'avatars') {
 
 function saveUploadedAudio(userId, base64Data) {
   if (!base64Data || typeof base64Data !== 'string') {
-    throw new Error('Audio file not provided or invalid format');
+    throw new Error('Аудиофайл не передан или неверный формат');
   }
 
   const match = base64Data.match(/^data:audio\/(mpeg|mp3|wav|x-wav|wave|ogg|aac|mp4|x-m4a|m4a|flac);base64,(.+)$/i);
@@ -181,10 +181,10 @@ function saveUploadedAudio(userId, base64Data) {
 
   const buffer = Buffer.from(b64, 'base64');
   if (buffer.length > 15 * 1024 * 1024) {
-    throw new Error('Audio file size exceeds maximum allowed limit (15 MB)');
+    throw new Error('Размер аудиофайла превышает максимально допустимый лимит (15 МБ)');
   }
   if (buffer.length < 32) {
-    throw new Error('Invalid or too short audio file');
+    throw new Error('Некорректный или слишком короткий аудиофайл');
   }
 
   // Magic bytes checks
@@ -196,7 +196,7 @@ function saveUploadedAudio(userId, base64Data) {
   const isM4a = buffer.slice(4, 8).toString() === 'ftyp' || buffer.slice(4, 8).toString() === 'moov';
 
   if (!isId3 && !isMpegSync && !isWav && !isOgg && !isFlac && !isM4a) {
-    throw new Error('Unsupported audio format. Supported: MP3, WAV, OGG, M4A, FLAC');
+    throw new Error('Неподдерживаемый аудиоформат. Поддерживаются MP3, WAV, OGG, M4A, FLAC');
   }
 
   if (isWav) ext = 'wav';
@@ -291,13 +291,13 @@ function getRequestAuth(req, clientIp = '127.0.0.1') {
         return {
           rateLimited: true,
           resetInSeconds: failRl.resetInSeconds,
-          error: `Too many failed API key authentication attempts. Retry in ${failRl.resetInSeconds}s.`,
+          error: `Слишком много неудачных попыток аутентификации API ключа. Повторите через ${failRl.resetInSeconds}с.`,
           code: 'RATE_LIMIT_EXCEEDED',
           authType: 'api_key'
         };
       }
       return {
-        error: authRes ? authRes.error : 'Invalid API key',
+        error: authRes ? authRes.error : 'Недействительный API ключ',
         code: authRes ? authRes.code : 'INVALID_API_KEY',
         authType: 'api_key'
       };
@@ -309,7 +309,7 @@ function getRequestAuth(req, clientIp = '127.0.0.1') {
       return {
         rateLimited: true,
         resetInSeconds: rl.resetInSeconds,
-        error: `API key rate limit exceeded (${apiKey.rate_limit} req/min). Retry in ${rl.resetInSeconds}s.`,
+        error: `Превышен лимит запросов для API ключа (${apiKey.rate_limit} req/min). Повторите через ${rl.resetInSeconds}с.`,
         code: 'RATE_LIMIT_EXCEEDED',
         authType: 'api_key',
         apiKey
@@ -371,7 +371,7 @@ function requireAuth(req, res, requiredScope = null) {
   const auth = getRequestAuth(req, clientIp);
 
   if (!auth) {
-    sendJson(res, 401, { error: 'Authorization required' });
+    sendJson(res, 401, { error: 'Необходима авторизация' });
     return null;
   }
 
@@ -396,7 +396,7 @@ function requireAuth(req, res, requiredScope = null) {
 
   if (requiredScope && !hasScope(auth, requiredScope)) {
     sendJson(res, 403, {
-      error: `Access denied: API key is missing required scope '${requiredScope}'`,
+      error: `Доступ запрещен: у API ключа отсутствует требуемое разрешение (scope) '${requiredScope}'`,
       code: 'INSUFFICIENT_SCOPE',
       requiredScope,
       grantedScopes: auth.scopes
@@ -412,7 +412,7 @@ function requireAdmin(req, res, requiredScope = null) {
   if (!auth) return null;
 
   if (auth.role !== 'admin') {
-    sendJson(res, 403, { error: 'Access denied. Administrator permissions required' });
+    sendJson(res, 403, { error: 'Доступ запрещен. Требуются права администратора' });
     return null;
   }
 
@@ -420,7 +420,7 @@ function requireAdmin(req, res, requiredScope = null) {
     const adminScopeNeeded = requiredScope || 'admin:*';
     if (!hasScope(auth, adminScopeNeeded) && !hasScope(auth, '*')) {
       sendJson(res, 403, {
-        error: `Access denied: API key is missing required scope '${adminScopeNeeded}'`,
+        error: `Доступ запрещен: у API ключа отсутствует требуемое разрешение '${adminScopeNeeded}'`,
         code: 'INSUFFICIENT_SCOPE',
         requiredScope: adminScopeNeeded,
         grantedScopes: auth.scopes
@@ -450,7 +450,7 @@ function getPlanLimits(planName, role) {
 
   const p = (planName || '').toLowerCase();
 
-  if (p.includes('enterprise') || p.includes('ultra')) {
+  if (p.includes('enterprise') || p.includes('ультра') || p.includes('ultra')) {
     return {
       maxApplications: 999999,
       maxLicenses: 999999,
@@ -465,7 +465,7 @@ function getPlanLimits(planName, role) {
     };
   }
 
-  if (p.includes('pro') || p.includes('developer')) {
+  if (p.includes('pro') || p.includes('про') || p.includes('developer')) {
     return {
       maxApplications: 15,
       maxLicenses: 5000,
@@ -480,7 +480,7 @@ function getPlanLimits(planName, role) {
     };
   }
 
-  if (p.includes('starter') || p.includes('basic')) {
+  if (p.includes('starter') || p.includes('базовый') || p.includes('старт')) {
     return {
       maxApplications: 3,
       maxLicenses: 200,
@@ -495,7 +495,7 @@ function getPlanLimits(planName, role) {
     };
   }
 
-  // Limits for "No Subscription": 1 app, 20 keys
+  // Ограничения для "Без подписки": 1 приложение, 20 ключей
   return {
     maxApplications: 1,
     maxLicenses: 20,
@@ -513,18 +513,13 @@ function getPlanLimits(planName, role) {
 function isFreePlan(planName) {
   if (!planName || typeof planName !== 'string') return true;
   const p = planName.toLowerCase().trim();
-  return p === 'free' || p === 'trial' || p.includes('starter') || p.includes('start') || p.includes('base') || p.includes('trial') || p.includes('free') || p.includes('no subscription');
+  return p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
 }
 
-function generateLicenseKey(plan = 'Developer Pro', prefix = '') {
+function generateLicenseKey(plan = 'Developer Pro') {
   const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
-  let cleanPrefix = (prefix && String(prefix).trim()) ? String(prefix).trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') : '';
-  if (cleanPrefix && !cleanPrefix.endsWith('-')) cleanPrefix += '-';
-  if (cleanPrefix) {
-    return `${cleanPrefix}${segment()}-${segment()}-${segment()}`;
-  }
   if (isFreePlan(plan)) {
-    return `LARP-${segment()}-${segment()}-${segment()}`;
+    return `UNO-${segment()}-${segment()}-${segment()}`;
   }
   return `${segment()}-${segment()}-${segment()}-${segment()}`;
 }
@@ -718,16 +713,16 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const rl = rateLimiter.check('register:' + clientIp, 15, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: `Too many registration attempts. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { error: `Слишком много попыток регистрации. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       const body = await parseBody(req);
       const username = (body.username || body.name || '').trim();
       if (!username || !body.password) {
-        return sendJson(res, 400, { error: 'Username and password are required for registration' });
+        return sendJson(res, 400, { error: 'Логин и пароль обязательны для регистрации' });
       }
       if (body.password.length < 6) {
-        return sendJson(res, 400, { error: 'Password must be at least 6 characters' });
+        return sendJson(res, 400, { error: 'Пароль должен содержать минимум 6 символов' });
       }
 
       // Verify Meme Captcha (or fallback token)
@@ -742,7 +737,7 @@ const server = http.createServer(async (req, res) => {
           if (completedSliders < 3) {
             return sendJson(res, 400, {
               success: false,
-              error: 'Slide all 3 sliders to the right to verify',
+              error: 'Передвиньте все 3 ползунка вправо для подтверждения',
               errorCode: 'sliders_incomplete'
             });
           }
@@ -761,7 +756,7 @@ const server = http.createServer(async (req, res) => {
           action: 'auth.register.failure',
           targetType: 'user',
           targetId: username || 'unknown',
-          details: `Registration failed: captcha error (${captchaResult.error || captchaResult.errorCode})`,
+          details: `Неудачная попытка регистрации: ошибка капчи (${captchaResult.error || captchaResult.errorCode})`,
           ip: clientIp,
           userAgent,
           metadata: { reason: 'captcha_failed', errorCode: captchaResult.errorCode }
@@ -775,7 +770,7 @@ const server = http.createServer(async (req, res) => {
           username: username,
           password: body.password,
           company: body.company || '',
-          plan: 'No Subscription'
+          plan: 'Без подписки'
         });
 
         const token = sqlOps.createSession(user.id, 7, clientIp, userAgent);
@@ -787,7 +782,7 @@ const server = http.createServer(async (req, res) => {
           action: 'account.registered',
           targetType: 'user',
           targetId: user.id,
-          details: `Developer account registered (${user.username}) [Captcha OK]`,
+          details: `Регистрация аккаунта разработчика (${user.username}) [reCAPTCHA OK]`,
           ip: clientIp,
           userAgent,
           metadata: { username: user.username, plan: user.plan }
@@ -800,7 +795,7 @@ const server = http.createServer(async (req, res) => {
           action: 'auth.session.created',
           targetType: 'session',
           targetId: user.id,
-          details: `Session created for user ${user.username}`,
+          details: `Создана сессия для пользователя ${user.username}`,
           ip: clientIp,
           userAgent
         });
@@ -822,13 +817,13 @@ const server = http.createServer(async (req, res) => {
       const userAgent = clientInfo.userAgent;
       const rl = rateLimiter.check('login:' + clientIp, 20, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: `Too many login attempts. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { error: `Слишком много попыток входа. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       const body = await parseBody(req);
       const identifier = (body.username || body.login || body.name || '').trim();
       if (!identifier || !body.password) {
-        return sendJson(res, 400, { error: 'Enter username and password' });
+        return sendJson(res, 400, { error: 'Введите логин и пароль' });
       }
 
       // Verify Meme Captcha (or fallback token)
@@ -846,7 +841,7 @@ const server = http.createServer(async (req, res) => {
           if (completedSliders < 3) {
             return sendJson(res, 400, {
               success: false,
-              error: 'Slide all 3 sliders to the right to verify',
+              error: 'Передвиньте все 3 ползунка вправо для подтверждения',
               errorCode: 'sliders_incomplete'
             });
           }
@@ -865,7 +860,7 @@ const server = http.createServer(async (req, res) => {
           action: 'auth.login.failure',
           targetType: 'user',
           targetId: identifier || 'unknown',
-          details: `Login failed: captcha error (${captchaResult.error || captchaResult.errorCode})`,
+          details: `Неудачная попытка входа: ошибка капчи (${captchaResult.error || captchaResult.errorCode})`,
           ip: clientIp,
           userAgent,
           metadata: { reason: 'captcha_failed', identifier, errorCode: captchaResult.errorCode }
@@ -882,12 +877,12 @@ const server = http.createServer(async (req, res) => {
           action: 'auth.login.failure',
           targetType: 'user',
           targetId: identifier || 'unknown',
-          details: `Failed login attempt for "${identifier}": invalid username or password`,
+          details: `Неудачная попытка входа для "${identifier}": неверный логин или пароль`,
           ip: clientIp,
           userAgent,
           metadata: { reason: 'invalid_credentials', identifier }
         });
-        return sendJson(res, 401, { error: 'Invalid username or password' });
+        return sendJson(res, 401, { error: 'Неверный логин или пароль' });
       }
 
       const remember = body.remember !== false;
@@ -919,7 +914,7 @@ const server = http.createServer(async (req, res) => {
           action: 'auth.2fa.requested',
           targetType: 'login_attempt',
           targetId: attempt.id,
-          details: `Telegram login confirmation requested for ${user.username}`,
+          details: `Запрошено подтверждение входа через Telegram для пользователя ${user.username}`,
           ip: clientIp,
           userAgent,
           metadata: { attemptId: attempt.id, remember }
@@ -945,7 +940,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.login.success',
         targetType: 'user',
         targetId: user.id,
-        details: `Successful login to LarpAuth Studio (${user.username}) [Remember: ${remember ? '30 days' : '1 session'}]`,
+        details: `Успешный вход в UnoAuth Studio (${user.username}) [reCAPTCHA OK, Запомнить: ${remember ? '30 дней' : '1 сессия'}]`,
         ip: clientIp,
         userAgent,
         metadata: { remember, sessionDays }
@@ -958,7 +953,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.session.created',
         targetType: 'session',
         targetId: user.id,
-        details: `Web session created (${sessionDays}d) for ${user.username}`,
+        details: `Создана веб-сессия (${sessionDays} дн.) для ${user.username}`,
         ip: clientIp,
         userAgent,
         metadata: { sessionDays }
@@ -971,17 +966,17 @@ const server = http.createServer(async (req, res) => {
       const clientIp = getClientIp(req);
       const rl = rateLimiter.check('login_status:' + clientIp, 60, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: `Too many requests. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { error: `Слишком много запросов. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       const attemptId = (query.attemptId || query.token || '').trim();
       if (!attemptId) {
-        return sendJson(res, 400, { error: 'Parameter attemptId is required' });
+        return sendJson(res, 400, { error: 'Параметр attemptId обязателен' });
       }
 
       const attempt = sqlOps.getLoginAttempt(attemptId);
       if (!attempt) {
-        return sendJson(res, 404, { error: 'Login attempt not found or expired' });
+        return sendJson(res, 404, { error: 'Попытка входа не найдена или истекла' });
       }
 
       return sendJson(res, 200, {
@@ -996,42 +991,42 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const rl = rateLimiter.check('login_complete:' + clientIp, 30, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: `Too many requests. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { error: `Слишком много запросов. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       const body = await parseBody(req);
       const attemptId = (body.attemptId || body.token || '').trim();
       if (!attemptId) {
-        return sendJson(res, 400, { error: 'Parameter attemptId is required' });
+        return sendJson(res, 400, { error: 'Параметр attemptId обязателен' });
       }
 
       const attempt = sqlOps.getLoginAttempt(attemptId);
       if (!attempt) {
-        return sendJson(res, 404, { error: 'Login attempt not found or expired' });
+        return sendJson(res, 404, { error: 'Попытка входа не найдена или истекла' });
       }
 
       if (attempt.status === 'pending') {
-        return sendJson(res, 400, { error: 'Waiting for Telegram login confirmation', status: 'pending' });
+        return sendJson(res, 400, { error: 'Ожидается подтверждение входа в Telegram', status: 'pending' });
       }
       if (attempt.status === 'rejected') {
-        return sendJson(res, 403, { error: 'Login was rejected in Telegram', status: 'rejected' });
+        return sendJson(res, 403, { error: 'Вход был отклонён в Telegram', status: 'rejected' });
       }
       if (attempt.status === 'expired') {
-        return sendJson(res, 410, { error: 'Confirmation request expired', status: 'expired' });
+        return sendJson(res, 410, { error: 'Время ожидания подтверждения истекло', status: 'expired' });
       }
       if (attempt.status === 'consumed') {
-        return sendJson(res, 409, { error: 'Login attempt already consumed', status: 'consumed' });
+        return sendJson(res, 409, { error: 'Попытка входа уже была использована', status: 'consumed' });
       }
 
       // CAS transition: approved -> consumed
       const consumed = sqlOps.consumeLoginAttempt(attemptId);
       if (!consumed) {
-        return sendJson(res, 409, { error: 'Login attempt cannot be completed again' });
+        return sendJson(res, 409, { error: 'Попытка входа не может быть завершена повторно' });
       }
 
       const user = sqlOps.getUserById(attempt.user_id);
       if (!user) {
-        return sendJson(res, 404, { error: 'User not found' });
+        return sendJson(res, 404, { error: 'Пользователь не найден' });
       }
 
       const remember = body.remember !== false;
@@ -1045,7 +1040,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.login.success',
         targetType: 'user',
         targetId: user.id,
-        details: `Successful login with Telegram 2FA (${user.username}) [Remember: ${remember ? '30 days' : '1 session'}]`,
+        details: `Успешный вход с Telegram 2FA (${user.username}) [Запомнить: ${remember ? '30 дней' : '1 сессия'}]`,
         ip: clientIp,
         userAgent,
         metadata: { remember, sessionDays, '2fa': true }
@@ -1058,7 +1053,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.session.created',
         targetType: 'session',
         targetId: user.id,
-        details: `Web session created (${sessionDays}d) with Telegram 2FA for ${user.username}`,
+        details: `Создана веб-сессия (${sessionDays} дн.) с Telegram 2FA для ${user.username}`,
         ip: clientIp,
         userAgent,
         metadata: { sessionDays, '2fa': true }
@@ -1072,7 +1067,7 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const rl = rateLimiter.check('login_verify_code:' + clientIp, 15, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: `Too many code attempts. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { error: `Слишком много попыток ввода кода. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       const body = await parseBody(req);
@@ -1080,53 +1075,53 @@ const server = http.createServer(async (req, res) => {
       const code = (body.code || '').toString().trim();
 
       if (!attemptId) {
-        return sendJson(res, 400, { error: 'Parameter attemptId is required' });
+        return sendJson(res, 400, { error: 'Параметр attemptId обязателен' });
       }
       if (!code || code.length !== 6 || !/^\d{6}$/.test(code)) {
-        return sendJson(res, 400, { error: 'Enter a valid 6-digit numeric code' });
+        return sendJson(res, 400, { error: 'Введите корректный 6-значный цифровой код' });
       }
 
       const attempt = sqlOps.getLoginAttempt(attemptId);
       if (!attempt) {
-        return sendJson(res, 404, { error: 'Login attempt not found or expired' });
+        return sendJson(res, 404, { error: 'Попытка входа не найдена или истекла' });
       }
 
       if (attempt.status === 'rejected') {
-        return sendJson(res, 403, { error: 'Login was rejected in Telegram', status: 'rejected' });
+        return sendJson(res, 403, { error: 'Вход был отклонён в Telegram', status: 'rejected' });
       }
       if (attempt.status === 'expired') {
-        return sendJson(res, 410, { error: 'Confirmation request expired', status: 'expired' });
+        return sendJson(res, 410, { error: 'Время ожидания подтверждения истекло', status: 'expired' });
       }
       if (attempt.status === 'consumed') {
-        return sendJson(res, 409, { error: 'Login attempt already consumed', status: 'consumed' });
+        return sendJson(res, 409, { error: 'Попытка входа уже была использована', status: 'consumed' });
       }
 
       const isCodeValid = sqlOps.verifyLoginAttemptCode(attemptId, code);
       if (!isCodeValid) {
         sqlOps.addAuditLog({
           actorId: attempt.user_id,
-          actorName: 'User',
+          actorName: 'Пользователь',
           actorRole: 'user',
           action: 'auth.2fa.code_failed',
           targetType: 'login_attempt',
           targetId: attemptId,
-          details: `Invalid 6-digit 2FA code from IP ${clientIp}`,
+          details: `Неверный ввод 6-значного кода 2FA с IP ${clientIp}`,
           ip: clientIp,
           userAgent,
           metadata: { attemptId }
         });
-        return sendJson(res, 400, { error: 'Invalid verification code' });
+        return sendJson(res, 400, { error: 'Неверный код подтверждения' });
       }
 
       // Code matched! CAS consume: approved -> consumed
       const consumed = sqlOps.consumeLoginAttempt(attemptId);
       if (!consumed) {
-        return sendJson(res, 409, { error: 'Login attempt cannot be completed again' });
+        return sendJson(res, 409, { error: 'Попытка входа не может быть завершена повторно' });
       }
 
       const user = sqlOps.getUserById(attempt.user_id);
       if (!user) {
-        return sendJson(res, 404, { error: 'User not found' });
+        return sendJson(res, 404, { error: 'Пользователь не найден' });
       }
 
       const remember = body.remember !== false;
@@ -1140,7 +1135,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.login.success',
         targetType: 'user',
         targetId: user.id,
-        details: `Successful login via Telegram 6-digit code (${user.username}) [Remember: ${remember ? '30 days' : '1 session'}]`,
+        details: `Успешный вход по 6-значному коду Telegram (${user.username}) [Запомнить: ${remember ? '30 дней' : '1 сессия'}]`,
         ip: clientIp,
         userAgent,
         metadata: { remember, sessionDays, '2fa': true, method: 'code' }
@@ -1152,18 +1147,18 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' && pathname === '/api/auth/magic') {
       const token = (query.token || '').trim();
       if (!token) {
-        return sendJson(res, 400, { error: 'Parameter token is required' });
+        return sendJson(res, 400, { error: 'Параметр token обязателен' });
       }
 
       const user = sqlOps.getUserBySession(token);
       if (!user) {
         res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end(`<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Link Expired — LarpAuth</title>
+  <title>Ссылка устарела — UnoAuth</title>
   <style>
     body { background: #060609; color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
     .card { max-width: 440px; width: 100%; padding: 36px 28px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); backdrop-filter: blur(20px); }
@@ -1177,9 +1172,9 @@ const server = http.createServer(async (req, res) => {
 <body>
   <div class="card">
     <div class="icon">✕</div>
-    <h2>Link Invalid</h2>
-    <p>This login link has expired or the session was terminated.<br>Send <b>/login</b> in the Telegram bot to issue a new link.</p>
-    <a href="/index.html" class="btn">Back to Home</a>
+    <h2>Ссылка недействительна</h2>
+    <p>Срок действия персональной ссылки истек или сессия была завершена.<br>Отправьте команду <b>/login</b> в Telegram-боте, чтобы выпустить новую ссылку.</p>
+    <a href="/index.html" class="btn">Вернуться на главную</a>
   </div>
 </body>
 </html>`);
@@ -1197,7 +1192,7 @@ const server = http.createServer(async (req, res) => {
         actorId: user.id,
         actorName: user.name || user.username,
         actorRole: user.role,
-        details: `Successful login to LarpAuth Studio via magic link from IP ${clientIp}`,
+        details: `Успешный вход в UnoAuth Studio по magic-ссылке с IP ${clientIp}`,
         ip: clientIp,
         userAgent
       });
@@ -1213,11 +1208,11 @@ const server = http.createServer(async (req, res) => {
 
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Signing in... — LarpAuth Studio</title>
+  <title>Авторизация... — UnoAuth Studio</title>
   <style>
     body { background: #060609; color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
     .spinner { width: 40px; height: 40px; border: 3px solid rgba(0,144,255,0.2); border-top-color: #0090ff; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
@@ -1237,7 +1232,7 @@ const server = http.createServer(async (req, res) => {
 <body>
   <div style="text-align: center;">
     <div class="spinner"></div>
-    <p>Signing in to LarpAuth Studio...</p>
+    <p>Вход в UnoAuth Studio...</p>
   </div>
 </body>
 </html>`);
@@ -1268,12 +1263,12 @@ const server = http.createServer(async (req, res) => {
 
       const token = (query.token || '').trim();
       if (!token) {
-        return sendJson(res, 400, { error: 'Parameter token is required' });
+        return sendJson(res, 400, { error: 'Параметр token обязателен' });
       }
 
       const tokenRecord = sqlOps.getTelegramBindingToken(token);
       if (!tokenRecord || tokenRecord.user_id !== currentUser.id) {
-        return sendJson(res, 404, { error: 'Link token not found' });
+        return sendJson(res, 404, { error: 'Токен привязки не найден' });
       }
 
       const user = sqlOps.getUserById(currentUser.id);
@@ -1296,7 +1291,7 @@ const server = http.createServer(async (req, res) => {
       const currentPassword = (body.currentPassword || body.password || '').trim();
 
       if (!currentPassword) {
-        return sendJson(res, 400, { error: 'Confirm your current password to unlink Telegram' });
+        return sendJson(res, 400, { error: 'Для отвязки Telegram необходимо подтвердить текущий пароль' });
       }
 
       const isValid = sqlOps.verifyUserPassword(currentUser.id, currentPassword);
@@ -1308,11 +1303,11 @@ const server = http.createServer(async (req, res) => {
           action: 'auth.telegram.unbind_failed',
           targetType: 'user',
           targetId: currentUser.id,
-          details: `Failed Telegram unlink attempt: invalid password`,
+          details: `Неудачная попытка отвязки Telegram: неверный пароль`,
           ip: clientIp,
           userAgent
         });
-        return sendJson(res, 401, { error: 'Incorrect current password' });
+        return sendJson(res, 401, { error: 'Неверный текущий пароль' });
       }
 
       sqlOps.unbindTelegram(currentUser.id);
@@ -1324,14 +1319,14 @@ const server = http.createServer(async (req, res) => {
         action: 'user.telegram_unbound',
         targetType: 'user',
         targetId: currentUser.id,
-        details: `Telegram account unlinked, 2FA disabled`,
+        details: `Telegram аккаунт успешно отвязан, 2FA отключена`,
         ip: clientIp,
         userAgent
       });
 
       return sendJson(res, 200, {
         success: true,
-        message: 'Telegram unlinked successfully, 2FA disabled'
+        message: 'Telegram успешно отвязан, двухфакторная аутентификация отключена'
       });
     }
 
@@ -1380,11 +1375,11 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' && pathname === '/api/auth/telegram/check') {
       const token = query.token;
       if (!token) {
-        return sendJson(res, 400, { error: 'Authorization token is required' });
+        return sendJson(res, 400, { error: 'Токен авторизации обязателен' });
       }
       const authReq = sqlOps.getTelegramAuthRequest(token);
       if (!authReq) {
-        return sendJson(res, 404, { error: 'Authorization request not found or expired' });
+        return sendJson(res, 404, { error: 'Запрос авторизации не найден или истек' });
       }
 
       if (authReq.status === 'approved') {
@@ -1405,7 +1400,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       const token = body.token || query.token;
       if (!token) {
-        return sendJson(res, 400, { error: 'Token is required' });
+        return sendJson(res, 400, { error: 'Токен обязателен' });
       }
       const success = sqlOps.cancelTelegramAuthRequest(token);
       return sendJson(res, 200, { success });
@@ -1432,7 +1427,7 @@ const server = http.createServer(async (req, res) => {
             action: 'auth.logout',
             targetType: 'user',
             targetId: who.id,
-            details: `User ${who.username} logged out`,
+            details: `Выход из системы пользователя ${who.username}`,
             ip: clientIp,
             userAgent
           });
@@ -1443,7 +1438,7 @@ const server = http.createServer(async (req, res) => {
             action: 'auth.session.revoked',
             targetType: 'session',
             targetId: who.id,
-            details: `Session terminated by ${who.username}`,
+            details: `Сессия завершена пользователем ${who.username}`,
             ip: clientIp,
             userAgent
           });
@@ -1462,7 +1457,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
 
       if (body.password && currentUser.authType === 'api_key') {
-        return sendJson(res, 403, { error: 'Password change is not allowed via API key' });
+        return sendJson(res, 403, { error: 'Смена пароля не разрешена через API ключ' });
       }
 
       const updated = sqlOps.updateUserProfile(currentUser.id, body);
@@ -1478,7 +1473,7 @@ const server = http.createServer(async (req, res) => {
             action: 'auth.sessions.revoked_after_password_change',
             targetType: 'user',
             targetId: currentUser.id,
-            details: `Revoked all other sessions (${revokeRes.revokedCount}) for ${currentUser.username} after profile password change`,
+            details: `Отозваны все остальные сессии (${revokeRes.revokedCount}) пользователя ${currentUser.username} после смены пароля в профиле`,
             ip: clientIp,
             userAgent,
             metadata: { revokedCount: revokeRes.revokedCount }
@@ -1493,7 +1488,7 @@ const server = http.createServer(async (req, res) => {
         action: 'account.updated',
         targetType: 'user',
         targetId: currentUser.id,
-        details: `User profile updated (${updated.name})`,
+        details: `Профиль пользователя обновлен (${updated.name})`,
         ip: clientIp,
         userAgent,
         metadata: { name: updated.name, company: updated.company }
@@ -1512,7 +1507,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const imagePayload = body.image || body.avatar || body.file || body.dataUrl;
         if (!imagePayload) {
-          return sendJson(res, 400, { error: "Image not provided (expected 'image' or 'avatar' field)" });
+          return sendJson(res, 400, { error: 'Изображение не передано (ожидается поле image или avatar)' });
         }
         const fileUrl = saveUploadedImage(currentUser.id, imagePayload, 'avatars');
         const updated = sqlOps.updateUserProfile(currentUser.id, { avatar_url: fileUrl });
@@ -1523,7 +1518,7 @@ const server = http.createServer(async (req, res) => {
           action: 'user.avatar_updated',
           targetType: 'user',
           targetId: currentUser.id,
-          details: `User ${currentUser.username} updated profile avatar`,
+          details: `Пользователь ${currentUser.username} обновил аватарку профиля`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, { success: true, url: fileUrl, avatar_url: fileUrl, user: updated });
@@ -1539,7 +1534,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const imagePayload = body.image || body.banner || body.file || body.dataUrl;
         if (!imagePayload) {
-          return sendJson(res, 400, { error: "Image not provided (expected 'image' or 'banner' field)" });
+          return sendJson(res, 400, { error: 'Изображение не передано (ожидается поле image или banner)' });
         }
         const fileUrl = saveUploadedImage(currentUser.id, imagePayload, 'banners');
         const updated = sqlOps.updateUserProfile(currentUser.id, { banner_url: fileUrl });
@@ -1550,7 +1545,7 @@ const server = http.createServer(async (req, res) => {
           action: 'user.banner_updated',
           targetType: 'user',
           targetId: currentUser.id,
-          details: `User ${currentUser.username} updated profile banner`,
+          details: `Пользователь ${currentUser.username} обновил фон (баннер) профиля`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, { success: true, url: fileUrl, banner_url: fileUrl, user: updated });
@@ -1566,7 +1561,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const imagePayload = body.image || body.background || body.file || body.dataUrl;
         if (!imagePayload) {
-          return sendJson(res, 400, { error: "Image not provided (expected 'image' or 'background' field)" });
+          return sendJson(res, 400, { error: 'Изображение не передано (ожидается поле image или background)' });
         }
         const fileUrl = saveUploadedImage(currentUser.id, imagePayload, 'backgrounds');
         const updated = sqlOps.updateUserProfile(currentUser.id, { profile_bg_url: fileUrl });
@@ -1577,7 +1572,7 @@ const server = http.createServer(async (req, res) => {
           action: 'user.background_updated',
           targetType: 'user',
           targetId: currentUser.id,
-          details: `User ${currentUser.username} updated profile background`,
+          details: `Пользователь ${currentUser.username} обновил задний фон страницы профиля`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, { success: true, url: fileUrl, profile_bg_url: fileUrl, user: updated });
@@ -1594,7 +1589,7 @@ const server = http.createServer(async (req, res) => {
         const audioPayload = body.audio || body.music || body.file || body.dataUrl;
         const title = (body.title || body.name || '').trim().slice(0, 100);
         if (!audioPayload) {
-          return sendJson(res, 400, { error: "Audio file not provided (expected 'audio' or 'music' field)" });
+          return sendJson(res, 400, { error: 'Аудиофайл не передан (ожидается поле audio или music)' });
         }
         const fileUrl = saveUploadedAudio(currentUser.id, audioPayload);
         const updateData = { music_url: fileUrl };
@@ -1607,7 +1602,7 @@ const server = http.createServer(async (req, res) => {
           action: 'user.music_updated',
           targetType: 'user',
           targetId: currentUser.id,
-          details: `User ${currentUser.username} updated profile music (${title || 'untitled'})`,
+          details: `Пользователь ${currentUser.username} обновил фоновую музыку профиля (${title || 'без названия'})`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, {
@@ -1631,7 +1626,7 @@ const server = http.createServer(async (req, res) => {
       const viewerUserId = currentUser ? currentUser.id : null;
       const profile = sqlOps.getPublicUserProfile(targetUser, viewerUserId);
       if (!profile) {
-        return sendJson(res, 404, { error: 'User not found' });
+        return sendJson(res, 404, { error: 'Пользователь не найден' });
       }
       return sendJson(res, 200, { success: true, user: profile });
     }
@@ -1661,7 +1656,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const target = body.target || body.username || body.userId;
         if (!target) {
-          return sendJson(res, 400, { error: 'Provide username or user ID to add' });
+          return sendJson(res, 400, { error: 'Укажите username или ID пользователя для добавления' });
         }
         const result = sqlOps.sendFriendRequest(currentUser.id, target);
         sqlOps.addAuditLog({
@@ -1671,7 +1666,7 @@ const server = http.createServer(async (req, res) => {
           action: 'social.friend_request_sent',
           targetType: 'user',
           targetId: result.friend ? result.friend.id : null,
-          details: `User ${currentUser.username} sent friend request to ${result.friend ? result.friend.username : target}`,
+          details: `Пользователь ${currentUser.username} отправил запрос в друзья (${result.friend ? result.friend.username : target})`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, result);
@@ -1687,7 +1682,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const requesterId = body.requesterId || body.requestId || body.id || body.userId;
         if (!requesterId) {
-          return sendJson(res, 400, { error: 'Provide request ID or user ID' });
+          return sendJson(res, 400, { error: 'Укажите ID заявки или пользователя' });
         }
         const result = sqlOps.acceptFriendRequest(currentUser.id, requesterId);
         sqlOps.addAuditLog({
@@ -1697,7 +1692,7 @@ const server = http.createServer(async (req, res) => {
           action: 'social.friend_request_accepted',
           targetType: 'user',
           targetId: requesterId,
-          details: `User ${currentUser.username} accepted friend request`,
+          details: `Пользователь ${currentUser.username} принял запрос в друзья`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, result);
@@ -1713,7 +1708,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const requesterId = body.requesterId || body.requestId || body.id || body.userId;
         if (!requesterId) {
-          return sendJson(res, 400, { error: 'Provide request ID or user ID' });
+          return sendJson(res, 400, { error: 'Укажите ID заявки или пользователя' });
         }
         const result = sqlOps.rejectFriendRequest(currentUser.id, requesterId);
         return sendJson(res, 200, result);
@@ -1729,7 +1724,7 @@ const server = http.createServer(async (req, res) => {
         const body = await parseBody(req);
         const friendId = body.friendId || body.userId || body.target;
         if (!friendId) {
-          return sendJson(res, 400, { error: 'Provide friend ID to remove' });
+          return sendJson(res, 400, { error: 'Укажите ID друга для удаления' });
         }
         const result = sqlOps.removeFriend(currentUser.id, friendId);
         sqlOps.addAuditLog({
@@ -1739,7 +1734,7 @@ const server = http.createServer(async (req, res) => {
           action: 'social.friend_removed',
           targetType: 'user',
           targetId: friendId,
-          details: `User ${currentUser.username} removed friend`,
+          details: `Пользователь ${currentUser.username} удалил пользователя из друзей`,
           ip: getClientIp(req)
         });
         return sendJson(res, 200, result);
@@ -1765,7 +1760,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
 
       if (currentUser.authType === 'api_key') {
-        return sendJson(res, 403, { error: 'Password change is not allowed via API key' });
+        return sendJson(res, 403, { error: 'Смена пароля не разрешена через API ключ' });
       }
 
       const body = await parseBody(req);
@@ -1773,7 +1768,7 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
 
       if (!body.newPassword || body.newPassword.length < 6) {
-        return sendJson(res, 400, { error: 'New password must be at least 6 characters' });
+        return sendJson(res, 400, { error: 'Новый пароль должен содержать минимум 6 символов' });
       }
 
       if (body.oldPassword) {
@@ -1786,11 +1781,11 @@ const server = http.createServer(async (req, res) => {
             action: 'auth.password.change_failed',
             targetType: 'user',
             targetId: currentUser.id,
-            details: `Failed password change for ${currentUser.username}: wrong current password`,
+            details: `Неудачная попытка смены пароля для ${currentUser.username}: неверный старый пароль`,
             ip: clientIp,
             userAgent
           });
-          return sendJson(res, 400, { error: 'Current password is incorrect' });
+          return sendJson(res, 400, { error: 'Текущий пароль указан неверно' });
         }
       }
 
@@ -1808,14 +1803,14 @@ const server = http.createServer(async (req, res) => {
             action: 'auth.sessions.revoked_after_password_change',
             targetType: 'user',
             targetId: currentUser.id,
-            details: `Revoked all other sessions (${revokeRes.revokedCount}) for ${currentUser.username} after password change`,
+            details: `Отозваны все остальные сессии (${revokeRes.revokedCount}) пользователя ${currentUser.username} после смены пароля`,
             ip: clientIp,
             userAgent,
             metadata: { revokedCount: revokeRes.revokedCount }
           });
         }
 
-        return sendJson(res, 200, { success: true, message: 'Password updated successfully' });
+        return sendJson(res, 200, { success: true, message: 'Пароль успешно обновлен' });
       } catch (err) {
         return sendJson(res, 400, { error: err.message });
       }
@@ -1873,7 +1868,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.sessions.revoked_others',
         targetType: 'session',
         targetId: currentUser.id,
-        details: `Terminated all other sessions (${count}) for ${currentUser.username}`,
+        details: `Завершены все остальные сессии (${count}) пользователя ${currentUser.username}`,
         ip: clientIp,
         userAgent,
         metadata: { revokedCount: count }
@@ -1881,7 +1876,7 @@ const server = http.createServer(async (req, res) => {
 
       return sendJson(res, 200, {
         success: true,
-        message: 'All other sessions terminated',
+        message: 'Все остальные сессии успешно завершены',
         revoked_count: count
       });
     }
@@ -1905,12 +1900,12 @@ const server = http.createServer(async (req, res) => {
 
       const existing = sqlOps.getSessionById(targetSessionId);
       if (!existing) {
-        return sendJson(res, 404, { error: 'Session not found' });
+        return sendJson(res, 404, { error: 'Сессия не найдена' });
       }
 
       // Strict IDOR protection: cannot revoke someone else's session
       if (existing.user_id !== currentUser.id) {
-        return sendJson(res, 403, { error: "Access denied: cannot terminate another user's session" });
+        return sendJson(res, 403, { error: 'Доступ запрещен: нельзя завершить чужую сессию' });
       }
 
       const isCurrent = !!(currentUser.sessionId && currentUser.sessionId === targetSessionId) ||
@@ -1918,10 +1913,10 @@ const server = http.createServer(async (req, res) => {
 
       const delRes = sqlOps.deleteUserSessionById(targetSessionId, currentUser.id);
       if (delRes.notFound) {
-        return sendJson(res, 404, { error: 'Session not found' });
+        return sendJson(res, 404, { error: 'Сессия не найдена' });
       }
       if (delRes.forbidden) {
-        return sendJson(res, 403, { error: "Access denied: cannot terminate another user's session" });
+        return sendJson(res, 403, { error: 'Доступ запрещен: нельзя завершить чужую сессию' });
       }
 
       sqlOps.addAuditLog({
@@ -1931,7 +1926,7 @@ const server = http.createServer(async (req, res) => {
         action: 'auth.session.revoked',
         targetType: 'session',
         targetId: targetSessionId,
-        details: `Session ${targetSessionId} terminated by ${currentUser.username}`,
+        details: `Сессия ${targetSessionId} завершена пользователем ${currentUser.username}`,
         ip: clientIp,
         userAgent,
         metadata: {
@@ -1943,7 +1938,7 @@ const server = http.createServer(async (req, res) => {
 
       return sendJson(res, 200, {
         success: true,
-        message: 'Session revoked successfully',
+        message: 'Сессия успешно отозвана',
         is_current: isCurrent
       });
     }
@@ -2049,7 +2044,7 @@ const server = http.createServer(async (req, res) => {
       const clientIp = getClientIp(req);
       const rl = rateLimiter.check('telemetry_event:' + clientIp, 30, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: 'Too many telemetry events. Try again later.' });
+        return sendJson(res, 429, { error: 'Слишком много событий телеметрии. Повторите позже.' });
       }
       const body = await parseBody(req);
       const created = sqlOps.addSecurityEvent(body);
@@ -2068,14 +2063,14 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to create applications' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на создание приложений' });
       }
 
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       const userApps = sqlOps.getUserAccessibleApps(currentUser.id, currentUser.role);
       if (userApps.length >= limits.maxApplications) {
         return sendJson(res, 403, {
-          error: `Application limit reached (${userApps.length}/${limits.maxApplications}) for plan "${currentUser.plan || 'No Subscription'}".`
+          error: `Достигнут лимит приложений (${userApps.length} из ${limits.maxApplications}) для тарифа "${currentUser.plan || 'Без подписки'}". Перейдите на более высокий тариф.`
         });
       }
 
@@ -2083,7 +2078,7 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const body = await parseBody(req);
       if (!body.name || !body.platform) {
-        return sendJson(res, 400, { error: 'Fields "name" and "platform" are required' });
+        return sendJson(res, 400, { error: 'Поля "name" и "platform" обязательны' });
       }
 
       const newApp = sqlOps.createApplication({
@@ -2102,7 +2097,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'application',
         targetId: newApp.id,
         action: 'application.created',
-        details: `Created application: ${newApp.name} (${newApp.platform})`,
+        details: `Создано приложение: ${newApp.name} (${newApp.platform})`,
         ip: clientIp,
         userAgent,
         metadata: { app_id: newApp.id, name: newApp.name, platform: newApp.platform, version: newApp.version }
@@ -2117,7 +2112,7 @@ const server = http.createServer(async (req, res) => {
       const appId = pathname.split('/')[3];
       const app = sqlOps.getApplicationById(appId, currentUser.id, currentUser.role);
       if (!app) {
-        return sendJson(res, 404, { error: 'Application not found or no permission to view its resellers' });
+        return sendJson(res, 404, { error: 'Приложение не найдено или у вас нет прав на просмотр его реселлеров' });
       }
       const resellers = sqlOps.getAppResellers(appId);
       return sendJson(res, 200, { data: resellers, total: resellers.length });
@@ -2127,17 +2122,17 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to assign resellers' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на назначение реселлеров' });
       }
       const appId = pathname.split('/')[3];
       const app = sqlOps.getApplicationById(appId, currentUser.id, currentUser.role);
       if (!app) {
-        return sendJson(res, 404, { error: 'Application not found or no permission to assign resellers' });
+        return sendJson(res, 404, { error: 'Приложение не найдено или у вас нет прав на назначение реселлеров' });
       }
       const body = await parseBody(req);
       const username = (body.username || body.login || '').trim();
       if (!username) {
-        return sendJson(res, 400, { error: 'Username is required to assign a reseller' });
+        return sendJson(res, 400, { error: 'Логин обязателен для назначения реселлера' });
       }
       try {
         const result = sqlOps.assignAppReseller({
@@ -2158,14 +2153,14 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to remove resellers' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на удаление реселлеров' });
       }
       const parts = pathname.split('/');
       const appId = parts[3];
       const userId = parts[5];
       const app = sqlOps.getApplicationById(appId, currentUser.id, currentUser.role);
       if (!app) {
-        return sendJson(res, 404, { error: 'Application not found or no permission to manage resellers' });
+        return sendJson(res, 404, { error: 'Приложение не найдено или у вас нет прав на управление реселлерами' });
       }
       try {
         sqlOps.removeAppReseller({ appId, userId, actorUserId: currentUser.id, actorRole: currentUser.role });
@@ -2182,7 +2177,7 @@ const server = http.createServer(async (req, res) => {
       const appId = pathname.split('/')[3];
       const app = sqlOps.getApplicationById(appId, currentUser.id, currentUser.role);
       if (!app) {
-        return sendJson(res, 404, { error: 'Application not found or access denied' });
+        return sendJson(res, 404, { error: 'Приложение не найдено или у вас нет доступа' });
       }
       const subs = sqlOps.getAppSubscriptions(appId, currentUser.id, currentUser.role);
       return sendJson(res, 200, { data: subs, total: subs.length });
@@ -2192,7 +2187,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to create subscriptions' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на создание подписок' });
       }
       const appId = pathname.split('/')[3];
       try {
@@ -2208,7 +2203,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to modify subscriptions' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на изменение подписок' });
       }
       const parts = pathname.split('/');
       const appId = parts[3];
@@ -2226,7 +2221,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to toggle subscription status' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на изменение статуса подписок' });
       }
       const parts = pathname.split('/');
       const appId = parts[3];
@@ -2243,7 +2238,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to delete subscriptions' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на удаление подписок' });
       }
       const parts = pathname.split('/');
       const appId = parts[3];
@@ -2261,7 +2256,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to pause applications' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на приостановку приложений' });
       }
       const appId = pathname.split('/')[3];
       try {
@@ -2276,7 +2271,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to resume applications' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на возобновление приложений' });
       }
       const appId = pathname.split('/')[3];
       try {
@@ -2291,7 +2286,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to rename applications' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на переименование приложений' });
       }
       const appId = pathname.split('/')[3];
       try {
@@ -2307,7 +2302,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to edit application description' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на редактирование описания' });
       }
       const appId = pathname.split('/')[3];
       try {
@@ -2323,7 +2318,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to rotate application secret' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на смену секрета' });
       }
       const appId = pathname.split('/')[3];
       try {
@@ -2340,7 +2335,7 @@ const server = http.createServer(async (req, res) => {
       const appId = pathname.split('/')[3];
       const details = sqlOps.getApplicationDetails(appId, currentUser.id, currentUser.role);
       if (!details) {
-        return sendJson(res, 404, { error: 'Application not found' });
+        return sendJson(res, 404, { error: 'Приложение не найдено' });
       }
       return sendJson(res, 200, details);
     }
@@ -2349,12 +2344,12 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'apps:write');
       if (!currentUser) return;
       if (currentUser.role === 'reseller') {
-        return sendJson(res, 403, { error: 'Resellers do not have permission to delete applications' });
+        return sendJson(res, 403, { error: 'Реселлеры не имеют прав на удаление приложений' });
       }
       const appId = pathname.split('/')[3];
       const app = sqlOps.getApplicationById(appId, currentUser.id, currentUser.role);
       if (!app) {
-        return sendJson(res, 404, { error: 'Application not found or no permission to delete it' });
+        return sendJson(res, 404, { error: 'Приложение не найдено или у вас нет прав на его удаление' });
       }
 
       const clientIp = getClientIp(req);
@@ -2369,7 +2364,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'application',
         targetId: appId,
         action: 'application.deleted',
-        details: `Deleted application ${app.name} (${appId})`,
+        details: `Удалено приложение ${app.name} (${appId})`,
         ip: clientIp,
         userAgent,
         metadata: { app_id: appId, name: app.name, platform: app.platform }
@@ -2419,7 +2414,7 @@ const server = http.createServer(async (req, res) => {
       const totalLicenses = sqlOps.getUserLicensesCount(currentUser.id, currentUser.role);
       if (totalLicenses >= limits.maxLicenses) {
         return sendJson(res, 403, {
-          error: `License key limit reached (${totalLicenses}/${limits.maxLicenses}) for plan "${currentUser.plan || 'No Subscription'}".`
+          error: `Достигнут лимит ключей (${totalLicenses} из ${limits.maxLicenses}) для тарифа "${currentUser.plan || 'Без подписки'}". Перейдите на более высокий тариф.`
         });
       }
 
@@ -2427,32 +2422,31 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Unknown';
       const body = await parseBody(req);
       const plan = body.plan || 'Developer Pro';
+      const generatedKey = body.key || generateLicenseKey(plan);
       const durationDays = parseInt(body.durationDays) || 30;
 
       let appId = body.app_id;
       if (!appId) {
         const apps = sqlOps.getUserAccessibleApps(currentUser.id, currentUser.role);
         if (apps.length === 0) {
-          return sendJson(res, 400, { error: 'You must create at least one application first' });
+          return sendJson(res, 400, { error: 'Сначала необходимо создать хотя бы одно приложение' });
         }
         appId = apps[0].id;
       }
 
       try {
         const created = sqlOps.createLicense({
-          key: body.key || null,
+          key: generatedKey,
           appId: appId,
           customerId: body.customer_id || null,
-          customerName: body.customer_name || 'New Customer',
+          customerName: body.customer_name || 'Новый клиент',
           plan: body.plan || 'Developer Pro',
-          maxDevices: parseInt(body.maxDevices || body.max_devices) || 1,
+          maxDevices: parseInt(body.maxDevices) || 1,
           durationDays: durationDays,
-          prefix: body.prefix || '',
           notes: body.notes || '',
           userId: currentUser.id,
           userRole: currentUser.role
         });
-        const generatedKey = created.license.key;
 
         sqlOps.addAuditLog({
           actorId: currentUser.id,
@@ -2461,14 +2455,14 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: generatedKey,
           action: 'license.created',
-          details: `Issued key ${generatedKey} (Plan: ${body.plan || 'Developer Pro'})`,
+          details: `Выпущен ключ ${generatedKey} (Тариф: ${body.plan || 'Developer Pro'})`,
           ip: clientIp,
           userAgent,
           metadata: {
             license_id: created.license.id,
             key: generatedKey,
             app_id: appId,
-            customer_name: body.customer_name || 'New Customer',
+            customer_name: body.customer_name || 'Новый клиент',
             plan: body.plan || 'Developer Pro',
             max_devices: parseInt(body.maxDevices) || 1,
             duration_days: durationDays
@@ -2487,7 +2481,7 @@ const server = http.createServer(async (req, res) => {
       const licId = pathname.split('/')[3];
       const licData = sqlOps.getLicenseById(licId, currentUser.id, currentUser.role);
       if (!licData) {
-        return sendJson(res, 404, { error: 'License not found' });
+        return sendJson(res, 404, { error: 'Лицензия не найдена' });
       }
       return sendJson(res, 200, licData);
     }
@@ -2500,7 +2494,7 @@ const server = http.createServer(async (req, res) => {
       const licId = pathname.split('/')[3];
       const revoked = sqlOps.revokeLicense(licId, currentUser.id, currentUser.role);
       if (!revoked) {
-        return sendJson(res, 404, { error: 'License not found or no permission to revoke it' });
+        return sendJson(res, 404, { error: 'Лицензия не найдена или у вас нет прав на ее отзыв' });
       }
 
       sqlOps.addAuditLog({
@@ -2510,13 +2504,39 @@ const server = http.createServer(async (req, res) => {
         targetType: 'license',
         targetId: revoked.license.key,
         action: 'license.revoked',
-        details: `License ${revoked.license.key} revoked`,
+        details: `Лицензия ${revoked.license.key} отозвана`,
         ip: clientIp,
         userAgent,
         metadata: { license_id: revoked.license.id, key: revoked.license.key, app_id: revoked.license.app_id }
       });
 
       return sendJson(res, 200, { success: true, license: revoked.license });
+    }
+
+    if ((method === 'DELETE' && pathname.startsWith('/api/licenses/')) ||
+        (method === 'POST' && pathname.startsWith('/api/licenses/') && pathname.endsWith('/delete'))) {
+      const currentUser = requireAuth(req, res, 'licenses:write');
+      if (!currentUser) return;
+      const clientIp = getClientIp(req);
+      const userAgent = req.headers['user-agent'] || 'Unknown';
+      const licId = pathname.split('/')[3];
+      const deleted = sqlOps.deleteLicense(licId, currentUser.id, currentUser.role);
+      if (!deleted) {
+        return sendJson(res, 404, { error: 'Лицензия не найдена или у вас нет прав на ее удаление' });
+      }
+      sqlOps.addAuditLog({
+        actorId: currentUser.id,
+        actorName: currentUser.name || currentUser.username,
+        actorRole: currentUser.role,
+        targetType: 'license',
+        targetId: deleted.license.key,
+        action: 'license.deleted',
+        details: `Лицензия ${deleted.license.key} полностью удалена`,
+        ip: clientIp,
+        userAgent,
+        metadata: { license_id: deleted.license.id, key: deleted.license.key, app_id: deleted.license.app_id }
+      });
+      return sendJson(res, 200, { success: true, deleted: true });
     }
 
     if (method === 'POST' && pathname.startsWith('/api/licenses/') && pathname.endsWith('/extend')) {
@@ -2530,7 +2550,7 @@ const server = http.createServer(async (req, res) => {
 
       const extended = sqlOps.extendLicense(licId, addDays, currentUser.id, currentUser.role);
       if (!extended) {
-        return sendJson(res, 404, { error: 'License not found or no permission to extend it' });
+        return sendJson(res, 404, { error: 'Лицензия не найдена или у вас нет прав на ее продление' });
       }
 
       sqlOps.addAuditLog({
@@ -2540,7 +2560,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'license',
         targetId: extended.license.key,
         action: 'license.extended',
-        details: `License ${extended.license.key} extended by ${addDays} days`,
+        details: `Срок действия лицензии ${extended.license.key} продлен на ${addDays} дней`,
         ip: clientIp,
         userAgent,
         metadata: { license_id: extended.license.id, key: extended.license.key, added_days: addDays, expires_at: extended.license.expires_at }
@@ -2557,7 +2577,7 @@ const server = http.createServer(async (req, res) => {
       const licId = pathname.split('/')[3];
       const resetResult = sqlOps.resetLicenseDevices(licId, currentUser.id, currentUser.role);
       if (!resetResult) {
-        return sendJson(res, 404, { error: 'License not found or permission denied' });
+        return sendJson(res, 404, { error: 'Лицензия не найдена или у вас нет прав' });
       }
 
       const lic = resetResult.license?.license || resetResult.license;
@@ -2568,7 +2588,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'license',
         targetId: lic.key,
         action: 'license.device_reset',
-        details: `HWID binding reset for ${lic.key}`,
+        details: `Сброшена аппаратная привязка (HWID) для ${lic.key}`,
         ip: clientIp,
         userAgent,
         metadata: { license_id: lic.id, key: lic.key }
@@ -2633,7 +2653,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: '[RSA Anti-Tamper] Request rejected: ENCRYPTION_REQUIRED (empty or invalid body)',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: ENCRYPTION_REQUIRED (пустое или невалидное тело запроса)',
           ip: clientIp,
           userAgent,
           metadata: { error: 'ENCRYPTION_REQUIRED', endpoint: pathname }
@@ -2642,21 +2662,30 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'ENCRYPTION_REQUIRED',
-          error: 'Unencrypted requests disabled. Secure cryptographic envelope required.'
+          error: 'Незашифрованные запросы запрещены. Требуется защищенный криптографический конверт.'
         };
       }
 
-      // Allow standard JSON SDK requests over HTTPS (e.g. UnoAuth.hpp / LarpClient)
+      // Zero-Trust: Legacy unencrypted fallback is strictly prohibited on licensing endpoints.
       const hasCrypto = Boolean(body.ciphertext !== undefined || body.encryptedKey !== undefined);
       if (!hasCrypto) {
-        if (body.key && body.hwid) {
-          return { failed: false, isSecure: false, payload: body };
-        }
+        sqlOps.addAuditLog({
+          actorId: null,
+          actorName: 'Client Software',
+          actorRole: 'client',
+          targetType: 'security',
+          targetId: 'tamper_guard',
+          action: 'security.tamper_detected',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: ENCRYPTION_REQUIRED (незашифрованный запрос без ciphertext)',
+          ip: clientIp,
+          userAgent,
+          metadata: { error: 'ENCRYPTION_REQUIRED', endpoint: pathname }
+        });
         return {
           failed: true,
-          statusCode: 400,
-          code: 'INVALID_REQUEST',
-          error: 'License key and HWID are required'
+          statusCode: 403,
+          code: 'ENCRYPTION_REQUIRED',
+          error: 'Прямые незашифрованные запросы отключены: требуется криптографический защищенный конверт (AES-256-GCM + RSA).'
         };
       }
 
@@ -2671,7 +2700,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: '[RSA Anti-Tamper] Request rejected: TIMESTAMP_EXPIRED (drift > 180s)',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: TIMESTAMP_EXPIRED (дрейф > 180с)',
           ip: clientIp,
           userAgent,
           metadata: { error: 'TIMESTAMP_EXPIRED', timestamp: body.timestamp, endpoint: pathname }
@@ -2680,7 +2709,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'TIMESTAMP_EXPIRED',
-          error: 'Timestamp expired or drift exceeds 180s'
+          error: 'Срок действия метки времени истек или расходится более чем на 180с'
         };
       }
 
@@ -2694,7 +2723,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: `[RSA Anti-Tamper] Request rejected: ${replayRes.error}`,
+          details: `[RSA Anti-Tamper] Запрос отвергнут: ${replayRes.error}`,
           ip: clientIp,
           userAgent,
           metadata: { error: replayRes.error, nonce: body.nonce, endpoint: pathname }
@@ -2703,7 +2732,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: replayRes.error || 'NONCE_REPLAYED',
-          error: replayRes.reason || 'Nonce replay rejected'
+          error: replayRes.reason || 'Повторное использование одноразового номера (nonce) отклонено'
         };
       }
 
@@ -2717,7 +2746,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: '[RSA Anti-Tamper] Request rejected: INVALID_CLIENT_KEY',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: INVALID_CLIENT_KEY',
           ip: clientIp,
           userAgent,
           metadata: { error: 'INVALID_CLIENT_KEY', endpoint: pathname }
@@ -2726,7 +2755,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'INVALID_CLIENT_KEY',
-          error: 'Missing valid client RSA public key (clientPublicKey / clientPubKey)'
+          error: 'В запросе отсутствует валидный открытый ключ RSA клиента (clientPublicKey / clientPubKey)'
         };
       }
 
@@ -2741,7 +2770,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: '[RSA Anti-Tamper] Request rejected: INVALID_CLIENT_KEY (corrupted key)',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: INVALID_CLIENT_KEY (поврежденный ключ)',
           ip: clientIp,
           userAgent,
           metadata: { error: 'INVALID_CLIENT_KEY', endpoint: pathname }
@@ -2750,7 +2779,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'INVALID_CLIENT_KEY',
-          error: 'Invalid or corrupted client RSA public key'
+          error: 'Невалидный или поврежденный открытый ключ RSA клиента'
         };
       }
 
@@ -2763,7 +2792,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: '[RSA Anti-Tamper] Request rejected: SIGNATURE_INVALID (missing signature)',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: SIGNATURE_INVALID (подпись отсутствует)',
           ip: clientIp,
           userAgent,
           metadata: { error: 'SIGNATURE_INVALID', endpoint: pathname }
@@ -2772,7 +2801,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'MISSING_SIGNATURE',
-          error: 'RSA signature missing in request'
+          error: 'Цифровая подпись RSA отсутствует в запросе'
         };
       }
 
@@ -2794,7 +2823,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: '[RSA Anti-Tamper] Request rejected: SIGNATURE_INVALID (signature mismatch)',
+          details: '[RSA Anti-Tamper] Запрос отвергнут: SIGNATURE_INVALID (подпись не совпала)',
           ip: clientIp,
           userAgent,
           metadata: { error: 'SIGNATURE_INVALID', endpoint: pathname }
@@ -2803,7 +2832,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'SIGNATURE_INVALID',
-          error: 'Invalid RSA signature: payload tampering detected'
+          error: 'Недействительная цифровая подпись RSA: обнаружена модификация или подмена данных полезной нагрузки'
         };
       }
 
@@ -2822,7 +2851,7 @@ const server = http.createServer(async (req, res) => {
             targetType: 'security',
             targetId: 'tamper_guard',
             action: 'security.tamper_detected',
-            details: '[RSA Anti-Tamper] Request rejected: CHALLENGE_EXPIRED_OR_NOT_FOUND',
+            details: '[RSA Anti-Tamper] Запрос отвергнут: CHALLENGE_EXPIRED_OR_NOT_FOUND',
             ip: clientIp,
             userAgent,
             metadata: { error: 'CHALLENGE_EXPIRED_OR_NOT_FOUND', token, endpoint: pathname }
@@ -2831,7 +2860,7 @@ const server = http.createServer(async (req, res) => {
             failed: true,
             statusCode: 403,
             code: 'CHALLENGE_EXPIRED_OR_NOT_FOUND',
-            error: 'Challenge token expired, already used, or not found'
+            error: 'Challenge-токен просрочен, уже использован или не найден'
           };
         }
 
@@ -2856,7 +2885,7 @@ const server = http.createServer(async (req, res) => {
             authTag: body.authTag || body.tag
           });
         } else {
-          throw new Error('Decryption keys missing');
+          throw new Error('Отсутствуют ключи для расшифровки');
         }
       } catch (err) {
         sqlOps.addAuditLog({
@@ -2866,7 +2895,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'security',
           targetId: 'tamper_guard',
           action: 'security.tamper_detected',
-          details: `[RSA Anti-Tamper] Request rejected: CIPHERTEXT_TAMPERED (${err.message})`,
+          details: `[RSA Anti-Tamper] Запрос отвергнут: CIPHERTEXT_TAMPERED (${err.message})`,
           ip: clientIp,
           userAgent,
           metadata: { error: 'CIPHERTEXT_TAMPERED', reason: err.message, endpoint: pathname }
@@ -2875,7 +2904,7 @@ const server = http.createServer(async (req, res) => {
           failed: true,
           statusCode: 403,
           code: 'CIPHERTEXT_TAMPERED',
-          error: 'Ciphertext or authentication tag integrity check failed'
+          error: 'Нарушена целостность шифротекста или аутентификационного тега'
         };
       }
 
@@ -2898,7 +2927,7 @@ const server = http.createServer(async (req, res) => {
             targetType: 'security',
             targetId: 'tamper_guard',
             action: 'security.tamper_detected',
-            details: `[RSA Anti-Tamper] Request rejected: ${chVal.error}`,
+            details: `[RSA Anti-Tamper] Запрос отвергнут: ${chVal.error}`,
             ip: clientIp,
             userAgent,
             metadata: { error: chVal.error, endpoint: pathname }
@@ -2907,7 +2936,7 @@ const server = http.createServer(async (req, res) => {
             failed: true,
             statusCode: 403,
             code: chVal.error || 'CHALLENGE_FAILED',
-            error: chVal.reason || 'Challenge response invalid: tampering detected'
+            error: chVal.reason || 'Ответ на challenge неверен: обнаружена подмена данных'
           };
         }
       }
@@ -2928,7 +2957,7 @@ const server = http.createServer(async (req, res) => {
       try {
         body = await parseBody(req);
       } catch (e) {
-        return sendJson(res, 400, { success: false, error: 'Invalid JSON request' });
+        return sendJson(res, 400, { success: false, error: 'Некорректный JSON запроса' });
       }
 
       const envelopeCheck = processCryptoEnvelope(body, clientIp, userAgent, pathname);
@@ -2985,7 +3014,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: payload.key || 'UNKNOWN',
           action: 'security.tamper_detected',
-          details: `[RSA Anti-Tamper] License verification failed: ${err.message}`,
+          details: `[RSA Anti-Tamper] Сверка лицензии не прошла: ${err.message}`,
           ip: clientIp,
           userAgent,
           metadata: { error: err.message, hwid: payload.hwid, key: payload.key }
@@ -3003,7 +3032,13 @@ const server = http.createServer(async (req, res) => {
       const userAgent = req.headers['user-agent'] || 'Client Software';
       let rawBody = await parseBody(req);
 
-      const envelopeCheck = processCryptoEnvelope(rawBody, clientIp, userAgent, pathname);
+      const isPlainNative = Boolean(
+        rawBody && typeof rawBody === 'object' && rawBody.key && rawBody.hwid &&
+        rawBody.ciphertext === undefined && rawBody.encryptedKey === undefined
+      );
+      const envelopeCheck = isPlainNative
+        ? { failed: false, isSecure: false, payload: rawBody }
+        : processCryptoEnvelope(rawBody, clientIp, userAgent, pathname);
       if (envelopeCheck.failed) {
         return sendJson(res, envelopeCheck.statusCode, {
           success: false,
@@ -3019,7 +3054,7 @@ const server = http.createServer(async (req, res) => {
           key: body.key,
           hwid: body.hwid,
           osName: body.os || 'Windows',
-          appSlug: body.appSlug,
+          appSlug: body.appSlug || body.appId,
           ipAddress: clientIp
         });
 
@@ -3030,7 +3065,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: body.key,
           action: activation.reconnected ? 'license.device_reconnected' : 'license.activated',
-          details: `Activated HWID [${body.hwid}] for key ${body.key} (${body.os || 'Windows'})`,
+          details: `Активация HWID [${body.hwid}] для ключа ${body.key} (${body.os || 'Windows'})`,
           ip: clientIp,
           userAgent,
           metadata: { hwid: body.hwid, os: body.os || 'Windows', app_slug: body.appSlug }
@@ -3071,7 +3106,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, resultData);
         }
 
-        return sendJson(res, 403, { success: false, error: 'Failed to encrypt client response', code: 'ENCRYPTION_FAILED' });
+        return sendJson(res, 403, { success: false, error: 'Не удалось зашифровать ответ клиенту', code: 'ENCRYPTION_FAILED' });
       } catch (err) {
         sqlOps.addAuditLog({
           actorId: null,
@@ -3080,11 +3115,14 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: body.key || 'UNKNOWN',
           action: 'license.activation_failed',
-          details: `Activation failed: ${err.message} (HWID: ${body.hwid || 'none'})`,
+          details: `Сбой активации: ${err.message} (HWID: ${body.hwid || 'none'})`,
           ip: clientIp,
           userAgent,
-          metadata: { hwid: body.hwid, error: err.message, app_slug: body.appSlug }
+          metadata: { hwid: body.hwid, error: err.message, app_slug: body.appSlug || body.appId }
         });
+        if (!envelopeCheck.isSecure) {
+          return sendJson(res, 403, { success: false, valid: false, error: err.message });
+        }
         if (envelopeCheck.isSecure) {
           const errData = { success: false, valid: false, error: err.message };
           if (envelopeCheck.sessionKey && !rawBody.encryptedKey) {
@@ -3105,109 +3143,18 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (method === 'POST' && pathname === '/api/v1/user/register') {
-      const clientIp = req.socket.remoteAddress || '127.0.0.1';
-      const userAgent = req.headers['user-agent'] || 'Client Software';
-      const body = await parseBody(req);
-      if (!body) {
-        return sendJson(res, 400, { success: false, error: 'Invalid JSON request' });
-      }
-      try {
-        const reg = sqlOps.registerClientAccount({
-          username: body.username,
-          password: body.password,
-          key: body.key,
-          hwid: body.hwid,
-          appId: body.appId || body.app_id,
-          appSlug: body.appSlug || body.app_slug || 'larpclient',
-          os: body.os || 'Windows',
-          deviceName: body.deviceName || 'Desktop',
-          ipAddress: clientIp,
-          discordId: body.discordId || '',
-          discordUsername: body.discordUsername || '',
-          discordAvatar: body.discordAvatar || ''
-        });
-        sqlOps.addAuditLog({
-          actorId: reg.user.id,
-          actorName: reg.user.username,
-          actorRole: 'client',
-          targetType: 'license',
-          targetId: reg.licenseKey,
-          action: 'user.registered',
-          details: `Client account registered: ${reg.user.username} (HWID: ${body.hwid || 'none'})`,
-          ip: clientIp,
-          userAgent,
-          metadata: { hwid: body.hwid, app_slug: body.appSlug || 'larpclient' }
-        });
-        return sendJson(res, 200, {
-          success: true,
-          valid: true,
-          key: reg.licenseKey,
-          plan: reg.plan || 'Standard',
-          appName: reg.appName || 'LarpClient',
-          expiresAt: reg.expiresAt || '',
-          entitlements: reg.entitlements || [],
-          user: reg.user
-        });
-      } catch (err) {
-        return sendJson(res, 400, { success: false, error: err.message });
-      }
-    }
-
-    if (method === 'POST' && pathname === '/api/v1/user/login') {
-      const clientIp = req.socket.remoteAddress || '127.0.0.1';
-      const userAgent = req.headers['user-agent'] || 'Client Software';
-      const body = await parseBody(req);
-      if (!body) {
-        return sendJson(res, 400, { success: false, error: 'Invalid JSON request' });
-      }
-      try {
-        const loginRes = sqlOps.loginClientAccount({
-          username: body.username,
-          password: body.password,
-          hwid: body.hwid,
-          appId: body.appId || body.app_id,
-          appSlug: body.appSlug || body.app_slug || 'larpclient',
-          os: body.os || 'Windows',
-          deviceName: body.deviceName || 'Desktop',
-          ipAddress: clientIp,
-          discordId: body.discordId || '',
-          discordUsername: body.discordUsername || '',
-          discordAvatar: body.discordAvatar || ''
-        });
-        sqlOps.addAuditLog({
-          actorId: loginRes.user.id,
-          actorName: loginRes.user.username,
-          actorRole: 'client',
-          targetType: 'license',
-          targetId: loginRes.licenseKey,
-          action: 'user.login',
-          details: `Client login: ${loginRes.user.username} (HWID: ${body.hwid || 'none'})`,
-          ip: clientIp,
-          userAgent,
-          metadata: { hwid: body.hwid, app_slug: body.appSlug || 'larpclient' }
-        });
-        return sendJson(res, 200, {
-          success: true,
-          valid: true,
-          key: loginRes.licenseKey,
-          plan: loginRes.plan || 'Standard',
-          appName: loginRes.appName || 'LarpClient',
-          expiresAt: loginRes.expiresAt || '',
-          entitlements: loginRes.entitlements || [],
-          user: loginRes.user
-        });
-      } catch (err) {
-        return sendJson(res, 400, { success: false, error: err.message });
-      }
-    }
-
     if (method === 'POST' && pathname === '/api/v1/license/verify') {
       const clientIp = req.socket.remoteAddress || '127.0.0.1';
       const userAgent = req.headers['user-agent'] || 'Client Software';
       let rawBody = await parseBody(req);
 
-      const envelopeCheck = processCryptoEnvelope(rawBody, clientIp, userAgent, pathname);
+      const isPlainNative = Boolean(
+        rawBody && typeof rawBody === 'object' && rawBody.key && rawBody.hwid &&
+        rawBody.ciphertext === undefined && rawBody.encryptedKey === undefined
+      );
+      const envelopeCheck = isPlainNative
+        ? { failed: false, isSecure: false, payload: rawBody }
+        : processCryptoEnvelope(rawBody, clientIp, userAgent, pathname);
       if (envelopeCheck.failed) {
         return sendJson(res, envelopeCheck.statusCode, {
           success: false,
@@ -3222,6 +3169,7 @@ const server = http.createServer(async (req, res) => {
         const verification = sqlOps.verifyLicense({
           key: body.key,
           hwid: body.hwid,
+          appSlug: body.appSlug || body.appId,
           ipAddress: clientIp
         });
 
@@ -3260,7 +3208,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, resultData);
         }
 
-        return sendJson(res, 403, { success: false, error: 'Failed to encrypt client response', code: 'ENCRYPTION_FAILED' });
+        return sendJson(res, 403, { success: false, error: 'Не удалось зашифровать ответ клиенту', code: 'ENCRYPTION_FAILED' });
       } catch (err) {
         if (envelopeCheck.isSecure) {
           const errData = { success: false, valid: false, error: err.message };
@@ -3322,7 +3270,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, {
           success: false,
           valid: false,
-          error: 'License key is required ("key" parameter)'
+          error: 'Ключ лицензии обязателен (параметр "key")'
         });
       }
 
@@ -3366,7 +3314,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: key,
           action: activation.reconnected ? 'license.device_reconnected' : 'license.activated',
-          details: `[Roblox Luau] Key activation ${key} (Player: ${robloxUser || 'Unknown'}, ID: ${robloxId || 'N/A'}, Executor: ${executor})`,
+          details: `[Roblox Luau] Активация ключа ${key} (Игрок: ${robloxUser || 'Unknown'}, ID: ${robloxId || 'N/A'}, Executor: ${executor})`,
           ip: clientIp,
           userAgent,
           metadata: {
@@ -3418,7 +3366,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: key,
           action: 'license.activation_failed',
-          details: `[Roblox Luau] Key activation failed ${key}: ${err.message}`,
+          details: `[Roblox Luau] Сбой активации ключа ${key}: ${err.message}`,
           ip: clientIp,
           userAgent,
           metadata: { hwid, error: err.message, app_slug: appIdentifier, executor }
@@ -3442,7 +3390,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, {
           success: false,
           valid: false,
-          error: 'License key is required ("key" parameter)'
+          error: 'Ключ лицензии обязателен (параметр "key")'
         });
       }
 
@@ -3453,7 +3401,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, {
           success: false,
           valid: false,
-          error: 'Device HWID is required ("hwid" or "player_id" parameter)'
+          error: 'HWID отпечаток устройства обязателен (параметр "hwid" или "player_id")'
         });
       }
       const robloxUser = body.roblox_user || body.username || null;
@@ -3490,7 +3438,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: key,
           action: 'license.verified',
-          details: `[Roblox Luau] Key validation ${key} (Player: ${robloxUser || 'Unknown'}, Executor: ${executor})`,
+          details: `[Roblox Luau] Валидация ключа ${key} (Игрок: ${robloxUser || 'Unknown'}, Executor: ${executor})`,
           ip: clientIp,
           userAgent,
           metadata: { hwid, roblox_user: robloxUser, executor }
@@ -3551,10 +3499,10 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const body = await parseBody(req);
       if (!body || !body.appId) {
-        return sendJson(res, 400, { error: 'Parameter appId is required' });
+        return sendJson(res, 400, { error: 'Параметр appId обязателен' });
       }
       if (!body.protectedCode && !body.rawCode) {
-        return sendJson(res, 400, { error: 'Script cannot be empty' });
+        return sendJson(res, 400, { error: 'Скрипт не может быть пустым' });
       }
 
       try {
@@ -3808,7 +3756,7 @@ const server = http.createServer(async (req, res) => {
           targetId: rawKey,
           action: 'license.getkey_checkpoint_completed',
           actor: 'GetKey Portal',
-          details: `Player passed checkpoint and received key ${rawKey} for ${durationHours}h (HWID: ${hwid}, App: ${appName})`
+          details: `Игрок успешно прошел чекпоинт и получил ключ ${rawKey} на ${durationHours}ч (HWID: ${hwid}, App: ${appName})`
         });
 
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -3830,8 +3778,8 @@ const server = http.createServer(async (req, res) => {
         if (!shop) {
           const firstApp = (sqlOps.getApplications('', currentUser.id) || [])[0];
           shop = {
-            name: 'My Shop',
-            description: 'Official keys and subscriptions store',
+            name: 'Мой Магазин',
+            description: 'Официальный магазин ключей и подписок',
             app_id: firstApp ? firstApp.id : '',
             telegram_bot_token: '',
             telegram_bot_username: '',
@@ -3846,10 +3794,10 @@ const server = http.createServer(async (req, res) => {
               lava: { enabled: false, shop_id: '', secret: '' }
             },
             products: [
-              { id: 'prod_1d', name: '1 Day', duration_days: 1, price: 99, plan: 'Standard', description: '24-hour trial access' },
-              { id: 'prod_7d', name: '7 Days', duration_days: 7, price: 299, plan: 'Standard', description: 'Weekly access' },
-              { id: 'prod_30d', name: '30 Days (Popular)', duration_days: 30, price: 699, plan: 'Standard', description: 'Full monthly access' },
-              { id: 'prod_lt', name: 'Lifetime', duration_days: 3650, price: 1999, plan: 'Lifetime Pro', description: 'Lifetime access to all updates' }
+              { id: 'prod_1d', name: '1 День', duration_days: 1, price: 99, plan: 'Standard', description: 'Тестовый доступ на 24 часа' },
+              { id: 'prod_7d', name: '7 Дней', duration_days: 7, price: 299, plan: 'Standard', description: 'Недельный доступ' },
+              { id: 'prod_30d', name: '30 Дней (Хит)', duration_days: 30, price: 699, plan: 'Standard', description: 'Полный месячный доступ' },
+              { id: 'prod_lt', name: 'Навсегда (Lifetime)', duration_days: 3650, price: 1999, plan: 'Lifetime Pro', description: 'Вечный доступ ко всем обновлениям' }
             ]
           };
         }
@@ -3864,7 +3812,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res);
       if (!currentUser) return;
       const body = await parseBody(req);
-      if (!body) return sendJson(res, 400, { error: 'Request body is missing' });
+      if (!body) return sendJson(res, 400, { error: 'Тело запроса отсутствует' });
 
       try {
         const saved = sqlOps.saveShop(currentUser.id, body);
@@ -3888,14 +3836,14 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       const token = (body?.token || '').trim();
       if (!token) {
-        return sendJson(res, 400, { success: false, error: 'Provide bot token from @BotFather' });
+        return sendJson(res, 400, { success: false, error: 'Укажите токен бота от @BotFather' });
       }
 
       try {
         const tgRes = await fetch(`https://api.telegram.org/bot${token}/getMe`, { signal: AbortSignal.timeout(8000) });
         const tgData = await tgRes.json();
         if (!tgData.ok) {
-          return sendJson(res, 400, { success: false, error: tgData.description || 'Invalid bot token' });
+          return sendJson(res, 400, { success: false, error: tgData.description || 'Неверный токен бота' });
         }
         return sendJson(res, 200, {
           success: true,
@@ -3907,7 +3855,7 @@ const server = http.createServer(async (req, res) => {
           }
         });
       } catch (err) {
-        return sendJson(res, 400, { success: false, error: 'Telegram API connection error: ' + err.message });
+        return sendJson(res, 400, { success: false, error: 'Ошибка подключения к Telegram API: ' + err.message });
       }
     }
 
@@ -3919,12 +3867,12 @@ const server = http.createServer(async (req, res) => {
       const productId = body?.productId;
       const shop = sqlOps.getShop(currentUser.id);
       if (!shop) {
-        return sendJson(res, 400, { error: 'Configure and save shop settings first' });
+        return sendJson(res, 400, { error: 'Сначала настройте и сохраните магазин' });
       }
 
       const products = Array.isArray(shop.products) ? shop.products : [];
       const product = products.find(p => p.id === productId) || products[0] || {
-        name: '30 Days',
+        name: '30 Дней',
         duration_days: 30,
         price: 699,
         plan: 'Standard'
@@ -3949,13 +3897,13 @@ const server = http.createServer(async (req, res) => {
               body: JSON.stringify({
                 username: `${shop.name} Sales Bot`,
                 embeds: [{
-                  title: '🎉 New purchase via auto-sales bot!',
-                  description: `Customer purchased **${product.name}** for **${product.price} ${shop.currency}**`,
+                  title: '🎉 Новая покупка через бота автопродаж!',
+                  description: `Покупатель приобрел **${product.name}** на сумму **${product.price} ${shop.currency}**`,
                   color: 0x10b981,
                   fields: [
-                    { name: 'Key', value: `\`${lic.license.key}\``, inline: true },
-                    { name: 'Plan', value: `${product.duration_days}d`, inline: true },
-                    { name: 'Buyer', value: body?.buyerName || 'Telegram User', inline: true }
+                    { name: 'Ключ', value: `\`${lic.license.key}\``, inline: true },
+                    { name: 'Тариф', value: `${product.duration_days} дн.`, inline: true },
+                    { name: 'Покупатель', value: body?.buyerName || 'Telegram User', inline: true }
                   ],
                   footer: { text: 'UnoAuth Auto-Sell Bot Engine' },
                   timestamp: new Date().toISOString()
@@ -3992,7 +3940,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
       if (!shop) {
-        return sendJson(res, 404, { error: 'Shop not found' });
+        return sendJson(res, 404, { error: 'Магазин не найден' });
       }
       const safeGateways = {};
       if (shop.payment_gateways) {
@@ -4023,7 +3971,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const app = sqlOps.getApplicationById(slugOrId) || db.prepare('SELECT * FROM applications WHERE slug = ? OR id = ?').get(slugOrId, slugOrId);
         if (!app) {
-          return sendJson(res, 404, { success: false, error: 'Application not found' });
+          return sendJson(res, 404, { success: false, error: 'Приложение не найдено' });
         }
         const killswitch = Boolean(app.killswitch_active);
         const status = app.service_status || 'undetected';
@@ -4088,7 +4036,7 @@ const server = http.createServer(async (req, res) => {
       if (!appId || !errorMessage) {
         return sendJson(res, 400, {
           success: false,
-          error: 'Parameters appId and errorMessage are required'
+          error: 'Параметры appId и errorMessage обязательны'
         });
       }
 
@@ -4150,7 +4098,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const appId = pathname.split('/')[3];
       const data = sqlOps.getAppRadarData(appId, currentUser.id, currentUser.role);
-      if (!data) return sendJson(res, 404, { error: 'Application not found' });
+      if (!data) return sendJson(res, 404, { error: 'Приложение не найдено' });
       return sendJson(res, 200, { success: true, ...data });
     }
 
@@ -4176,7 +4124,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       try {
         const updated = sqlOps.updateAppStatusConfig(appId, body, currentUser.id, currentUser.role);
-        if (!updated) return sendJson(res, 404, { error: 'Application not found' });
+        if (!updated) return sendJson(res, 404, { error: 'Приложение не найдено' });
         sqlOps.addAuditLog({
           actorId: currentUser.id,
           actorName: currentUser.name || currentUser.username,
@@ -4184,7 +4132,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'application',
           targetId: appId,
           action: 'application.status_updated',
-          details: `Updated status of "${updated.name}" to "${updated.service_status}"`
+          details: `Обновлен статус приложения "${updated.name}" на "${updated.service_status}"`
         });
         return sendJson(res, 200, { success: true, application: updated });
       } catch (err) {
@@ -4199,7 +4147,7 @@ const server = http.createServer(async (req, res) => {
       const appId = pathname.split('/')[3];
       try {
         const updated = sqlOps.triggerAppKillswitch(appId, currentUser.id, currentUser.role);
-        if (!updated) return sendJson(res, 404, { error: 'Application not found' });
+        if (!updated) return sendJson(res, 404, { error: 'Приложение не найдено' });
         sqlOps.addAuditLog({
           actorId: currentUser.id,
           actorName: currentUser.name || currentUser.username,
@@ -4207,7 +4155,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'application',
           targetId: appId,
           action: 'security.killswitch_activated',
-          details: `🚨 Emergency Killswitch activated for "${updated.name}". All active clients disconnected.`
+          details: `🚨 Аварийный Killswitch активирован для "${updated.name}". Все активные клиенты отключены.`
         });
         return sendJson(res, 200, { success: true, application: updated });
       } catch (err) {
@@ -4222,7 +4170,7 @@ const server = http.createServer(async (req, res) => {
       const appId = pathname.split('/')[3];
       try {
         const updated = sqlOps.restoreAppKillswitch(appId, currentUser.id, currentUser.role);
-        if (!updated) return sendJson(res, 404, { error: 'Application not found' });
+        if (!updated) return sendJson(res, 404, { error: 'Приложение не найдено' });
         sqlOps.addAuditLog({
           actorId: currentUser.id,
           actorName: currentUser.name || currentUser.username,
@@ -4230,7 +4178,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'application',
           targetId: appId,
           action: 'security.killswitch_restored',
-          details: `Application "${updated.name}" restored to normal operation.`
+          details: `Работа приложения "${updated.name}" восстановлена в штатном режиме.`
         });
         return sendJson(res, 200, { success: true, application: updated });
       } catch (err) {
@@ -4246,7 +4194,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       try {
         const updated = sqlOps.updateAppSecurityConfig(appId, body, currentUser.id, currentUser.role);
-        if (!updated) return sendJson(res, 404, { error: 'Application not found' });
+        if (!updated) return sendJson(res, 404, { error: 'Приложение не найдено' });
         sqlOps.addAuditLog({
           actorId: currentUser.id,
           actorName: currentUser.name || currentUser.username,
@@ -4254,7 +4202,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'application',
           targetId: appId,
           action: 'application.security_updated',
-          details: `Updated E2EE and anti-crack settings for "${updated.name}"`
+          details: `Обновлены параметры E2EE и защиты от кряка для "${updated.name}"`
         });
         return sendJson(res, 200, { success: true, application: updated });
       } catch (err) {
@@ -4267,7 +4215,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       if (!limits.features.customers) {
-        return sendJson(res, 403, { error: `Customers section unavailable on plan "${currentUser.plan || 'No Subscription'}"` });
+        return sendJson(res, 403, { error: `Раздел "Клиенты" недоступен на тарифе "${currentUser.plan || 'Без подписки'}"` });
       }
       const customers = sqlOps.getCustomers(currentUser.id, currentUser.role);
       return sendJson(res, 200, { data: customers, total: customers.length });
@@ -4278,7 +4226,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       if (!limits.features.devices) {
-        return sendJson(res, 403, { error: `Devices (HWID) section unavailable on plan "${currentUser.plan || 'No Subscription'}"` });
+        return sendJson(res, 403, { error: `Раздел "Устройства (HWID)" недоступен на тарифе "${currentUser.plan || 'Без подписки'}"` });
       }
       const devices = sqlOps.getDevices(currentUser.id, currentUser.role);
       return sendJson(res, 200, { data: devices, total: devices.length });
@@ -4296,14 +4244,14 @@ const server = http.createServer(async (req, res) => {
       const clientIp = getClientIp(req);
       const rl = rateLimiter.check('checkout:' + clientIp, 20, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { success: false, error: `Too many checkout requests. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { success: false, error: `Слишком много запросов на оформление. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       let body = {};
       try {
         body = await parseBody(req);
       } catch (err) {
-        return sendJson(res, 400, { success: false, error: 'Invalid JSON request format' });
+        return sendJson(res, 400, { success: false, error: 'Неверный JSON формат запроса' });
       }
 
       // Check authentication: can be authenticated user or guest specifying username/email
@@ -4319,13 +4267,13 @@ const server = http.createServer(async (req, res) => {
       const planRaw = (body.plan || 'pro').toLowerCase().trim();
       let canonicalPlan = 'Developer Pro';
       let planKey = 'pro';
-      if (planRaw.includes('starter')) {
+      if (planRaw.includes('starter') || planRaw.includes('старт')) {
         canonicalPlan = 'Starter Core';
         planKey = 'starter';
-      } else if (planRaw.includes('enterprise') || planRaw.includes('studio')) {
+      } else if (planRaw.includes('enterprise') || planRaw.includes('энтерпрайз') || planRaw.includes('studio')) {
         canonicalPlan = 'Enterprise Studio';
         planKey = 'enterprise';
-      } else if (planRaw.includes('pro')) {
+      } else if (planRaw.includes('pro') || planRaw.includes('про')) {
         canonicalPlan = 'Developer Pro';
         planKey = 'pro';
       } else {
@@ -4444,7 +4392,7 @@ const server = http.createServer(async (req, res) => {
           } else {
             return sendJson(res, 400, {
               success: false,
-              error: `Invalid payment amount. Expected: ${finalPrice} RUB, received: ${body.amount} RUB`
+              error: `Неверная сумма платежа. Ожидается: ${finalPrice} RUB, получено: ${body.amount} RUB`
             });
           }
         }
@@ -4454,7 +4402,7 @@ const server = http.createServer(async (req, res) => {
       if (!plategaConfig.enabled) {
         return sendJson(res, 400, {
           success: false,
-          error: 'Platega payments are temporarily disabled'
+          error: 'Прием платежей через Platega временно отключен'
         });
       }
 
@@ -4462,7 +4410,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, {
           success: false,
           code: 'PLATEGA_NOT_CONFIGURED',
-          error: 'Platega gateway is not configured yet.'
+          error: 'Платёжный шлюз Platega еще не настроен. Укажите PLATEGA_MERCHANT_ID и PLATEGA_SECRET в панели управления (Настройки → Platega.io) или в файле .env'
         });
       }
 
@@ -4476,11 +4424,11 @@ const server = http.createServer(async (req, res) => {
           amount: finalPrice,
           currency: (body.currency || 'RUB').toUpperCase(),
           orderId,
-          description: `LarpAuth subscription: ${canonicalPlan} (${days}d)`,
+          description: `Оплата подписки UnoAuth: ${canonicalPlan} (${days} дн.)`,
           returnUrl,
           failedUrl,
           paymentMethod: body.method,
-          user: targetUser ? { id: targetUser.id, username: targetUser.username, name: targetUser.name } : { username: requestedUsername || 'Customer' },
+          user: targetUser ? { id: targetUser.id, username: targetUser.username, name: targetUser.name } : { username: requestedUsername || 'Клиент' },
           plan: canonicalPlan,
           days,
           clientIp,
@@ -4491,7 +4439,7 @@ const server = http.createServer(async (req, res) => {
         sqlOps.createOrder({
           id: orderId,
           userId: targetUser?.id || null,
-          username: targetUser?.username || requestedUsername || 'Guest',
+          username: targetUser?.username || requestedUsername || 'Гость',
           plan: canonicalPlan,
           days,
           amount: finalPrice,
@@ -4509,7 +4457,7 @@ const server = http.createServer(async (req, res) => {
           action: 'checkout.order_created',
           targetType: 'order',
           targetId: orderId,
-          details: `Created order ${orderId} for ${finalPrice} RUB (${canonicalPlan}, ${days}d) via Platega`,
+          details: `Создан заказ ${orderId} на сумму ${finalPrice} RUB (${canonicalPlan}, ${days} дн.) через Platega`,
           ip: clientIp,
           metadata: {
             order_id: orderId,
@@ -4535,7 +4483,7 @@ const server = http.createServer(async (req, res) => {
         console.error('[Checkout Error]:', err.message);
         return sendJson(res, err.statusCode || 500, {
           success: false,
-          error: `Platega payment creation error: ${err.message}`,
+          error: `Ошибка создания платежа Platega: ${err.message}`,
           code: err.code || 'PLATEGA_ERROR'
         });
       }
@@ -4554,7 +4502,7 @@ const server = http.createServer(async (req, res) => {
           action: 'webhook.platega.unauthorized',
           targetType: 'webhook',
           targetId: 'platega',
-          details: 'Rejected Platega webhook: invalid X-MerchantId or X-Secret header',
+          details: 'Отклонен входящий вебхук Platega: неверный заголовок X-MerchantId или X-Secret',
           ip: clientIp
         });
         return sendJson(res, 401, { success: false, error: 'Unauthorized: Invalid X-MerchantId or X-Secret headers' });
@@ -4564,7 +4512,7 @@ const server = http.createServer(async (req, res) => {
       try {
         body = await parseBody(req);
       } catch (err) {
-        return sendJson(res, 400, { success: false, error: 'Invalid JSON format in webhook' });
+        return sendJson(res, 400, { success: false, error: 'Неверный формат JSON в вебхуке' });
       }
 
       const txId = body.id;
@@ -4600,7 +4548,7 @@ const server = http.createServer(async (req, res) => {
               amount: amount || activation.order?.amount,
               currency: currency || activation.order?.currency || 'RUB',
               plan: activation.plan,
-              username: activation.user ? activation.user.username : (activation.order?.username || 'Customer'),
+              username: activation.user ? activation.user.username : (activation.order?.username || 'Клиент'),
               orderId: activation.order?.id || orderIdFromPayload || txId,
               method: `Platega.io (#${paymentMethod || 'online'})`
             });
@@ -4610,7 +4558,7 @@ const server = http.createServer(async (req, res) => {
 
           return sendJson(res, 200, {
             success: true,
-            message: 'Payment confirmed, subscription activated',
+            message: 'Платёж подтвержден, подписка успешно активирована',
             orderId: activation.order?.id,
             plan: activation.plan
           });
@@ -4626,7 +4574,7 @@ const server = http.createServer(async (req, res) => {
         if (order) {
           sqlOps.updateOrderStatus(order.id, 'cancelled');
         }
-        return sendJson(res, 200, { success: true, message: 'Order cancelled' });
+        return sendJson(res, 200, { success: true, message: 'Заказ отменен' });
       }
 
       if (status === 'CHARGEBACKED') {
@@ -4635,10 +4583,10 @@ const server = http.createServer(async (req, res) => {
         if (order) {
           sqlOps.updateOrderStatus(order.id, 'chargeback');
         }
-        return sendJson(res, 200, { success: true, message: 'Refund recorded' });
+        return sendJson(res, 200, { success: true, message: 'Возврат зафиксирован' });
       }
 
-      return sendJson(res, 200, { success: true, message: `Status ${status} received` });
+      return sendJson(res, 200, { success: true, message: `Статус ${status} получен` });
     }
 
     if (method === 'GET' && (pathname.startsWith('/api/checkout/status/') || pathname.startsWith('/api/orders/status/'))) {
@@ -4649,7 +4597,7 @@ const server = http.createServer(async (req, res) => {
         order = sqlOps.getOrderByPlategaTx(orderId);
       }
       if (!order) {
-        return sendJson(res, 404, { success: false, error: 'Order not found' });
+        return sendJson(res, 404, { success: false, error: 'Заказ не найден' });
       }
 
       // If pending and has platega transaction id, check live status
@@ -4706,7 +4654,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       if (!limits.features.analytics) {
-        return sendJson(res, 403, { error: `Analytics section unavailable on plan "${currentUser.plan || 'No Subscription'}"` });
+        return sendJson(res, 403, { error: `Раздел "Аналитика" недоступен на тарифе "${currentUser.plan || 'Без подписки'}"` });
       }
       return sendJson(res, 200, sqlOps.getAnalytics(currentUser.id, currentUser.role));
     }
@@ -4716,7 +4664,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       if (!limits.features.releases) {
-        return sendJson(res, 403, { error: `Releases section unavailable on plan "${currentUser.plan || 'No Subscription'}"` });
+        return sendJson(res, 403, { error: `Раздел "Releases" недоступен на тарифе "${currentUser.plan || 'Без подписки'}"` });
       }
       let releases = sqlOps.getReleases(currentUser.id, currentUser.role);
       const targetApp = query.app_id || query.appId;
@@ -4735,7 +4683,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       if (!limits.features.releases) {
-        return sendJson(res, 403, { error: `Releases section unavailable on plan "${currentUser.plan || 'No Subscription'}"` });
+        return sendJson(res, 403, { error: `Раздел "Releases" недоступен на тарифе "${currentUser.plan || 'Без подписки'}"` });
       }
 
       const clientIp = getClientIp(req);
@@ -4746,13 +4694,13 @@ const server = http.createServer(async (req, res) => {
       if (!appId) {
         const apps = sqlOps.getUserAccessibleApps(currentUser.id, currentUser.role);
         if (apps.length === 0) {
-          return sendJson(res, 400, { error: 'You must create at least one application first' });
+          return sendJson(res, 400, { error: 'Сначала необходимо создать хотя бы одно приложение' });
         }
         appId = apps[0].id;
       }
 
       if (!body.version) {
-        return sendJson(res, 400, { error: 'version is required' });
+        return sendJson(res, 400, { error: 'version обязательна' });
       }
 
       try {
@@ -4779,7 +4727,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'release',
           targetId: release.id,
           action: 'release.created',
-          details: `Created release ${release.version} (${release.channel}) for ${release.app_name || appId}`,
+          details: `Создан релиз ${release.version} (${release.channel}) для приложения ${release.app_name || appId}`,
           ip: clientIp,
           userAgent,
           metadata: { release_id: release.id, app_id: appId, version: release.version, channel: release.channel }
@@ -4787,13 +4735,13 @@ const server = http.createServer(async (req, res) => {
 
         // Send Discord notification asynchronously
         sendDiscordNotification({
-          title: `🚀 New Release: ${release.app_name || 'LarpAuth App'} v${release.version}`,
-          description: `Published release in **${(release.channel || 'STABLE').toUpperCase()}** channel\n${release.notes ? `\n**Changelog:**\n${release.notes}` : ''}`,
+          title: `🚀 Новый релиз: ${release.app_name || 'UnoAuth App'} v${release.version}`,
+          description: `Опубликован релиз в канале **${(release.channel || 'STABLE').toUpperCase()}**\n${release.notes ? `\n**Ченджлог:**\n${release.notes}` : ''}`,
           color: release.channel === 'stable' ? 0x22c55e : (release.channel === 'beta' ? 0xf59e0b : 0xec4899),
           fields: [
-            { name: 'Application', value: release.app_name || 'App', inline: true },
-            { name: 'Version', value: release.version, inline: true },
-            { name: 'Size', value: release.file_size || '0 MB', inline: true },
+            { name: 'Приложение', value: release.app_name || 'App', inline: true },
+            { name: 'Версия', value: release.version, inline: true },
+            { name: 'Размер', value: release.file_size || '0 MB', inline: true },
             { name: 'SHA-256', value: `\`${(release.checksum || '').slice(0, 24)}...\``, inline: false }
           ]
         }).catch(() => {});
@@ -4824,7 +4772,7 @@ const server = http.createServer(async (req, res) => {
       const releaseId = releasePatchMatch[1];
       try {
         sqlOps.deleteRelease(releaseId, currentUser.id, currentUser.role);
-        return sendJson(res, 200, { success: true, message: 'Release deleted successfully' });
+        return sendJson(res, 200, { success: true, message: 'Релиз успешно удален' });
       } catch (err) {
         return sendJson(res, 400, { error: err.message });
       }
@@ -4835,7 +4783,7 @@ const server = http.createServer(async (req, res) => {
       const releaseId = releaseDownloadMatch[1];
       const release = sqlOps.getReleaseById(releaseId);
       if (!release) {
-        return sendJson(res, 404, { error: 'Release not found' });
+        return sendJson(res, 404, { error: 'Релиз не найден' });
       }
       sqlOps.incrementReleaseDownload(releaseId);
       if (release.download_url) {
@@ -4858,12 +4806,12 @@ const server = http.createServer(async (req, res) => {
       const channel = (query.channel || 'stable').trim();
 
       if (!targetApp) {
-        return sendJson(res, 400, { error: 'Parameter app_id is required' });
+        return sendJson(res, 400, { error: 'Параметр app_id обязателен' });
       }
 
       const latest = sqlOps.getLatestRelease(targetApp, channel);
       if (!latest) {
-        return sendJson(res, 200, { update_available: false, message: 'No updates available' });
+        return sendJson(res, 200, { update_available: false, message: 'Нет доступных обновлений' });
       }
 
       const isNewer = latest.version !== currentVersion;
@@ -4898,7 +4846,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'release',
           targetId: release.id,
           action: 'release.published',
-          details: `Published release ${release.version} (${release.id})`,
+          details: `Опубликован релиз ${release.version} (${release.id})`,
           ip: clientIp,
           userAgent,
           metadata: { release_id: release.id, version: release.version }
@@ -4906,7 +4854,7 @@ const server = http.createServer(async (req, res) => {
 
         return sendJson(res, 200, { success: true, release });
       } catch (err) {
-        const status = /not found/i.test(err.message) ? 404 : (/permission|access denied|forbidden/i.test(err.message) ? 403 : 400);
+        const status = err.message.includes('не найден') ? 404 : (err.message.includes('прав') ? 403 : 400);
         return sendJson(res, status, { error: err.message });
       }
     }
@@ -4929,11 +4877,11 @@ const server = http.createServer(async (req, res) => {
         targetFile = path.join(__dirname, 'sdk', 'UnoAuth.lua');
         filename = 'UnoAuth.lua';
       } else {
-        return sendJson(res, 400, { error: 'Unknown SDK type. Allowed: cpp, cs, python, lua' });
+        return sendJson(res, 400, { error: 'Неизвестный тип SDK. Допустимы: cpp, cs, python, lua' });
       }
 
       if (!fs.existsSync(targetFile)) {
-        return sendJson(res, 404, { error: 'SDK file not found on server' });
+        return sendJson(res, 404, { error: 'Файл SDK не найден на сервере' });
       }
 
       res.writeHead(200, {
@@ -4950,7 +4898,7 @@ const server = http.createServer(async (req, res) => {
       if (!currentUser) return;
       const limits = getPlanLimits(currentUser.plan, currentUser.role);
       if (!limits.features.entitlements) {
-        return sendJson(res, 403, { error: `Entitlements section unavailable on plan "${currentUser.plan || 'No Subscription'}"` });
+        return sendJson(res, 403, { error: `Раздел "Entitlements" недоступен на тарифе "${currentUser.plan || 'Без подписки'}"` });
       }
       let entitlements = sqlOps.getEntitlements(currentUser.id, currentUser.role);
       const targetApp = query.app_id || query.appId;
@@ -4987,7 +4935,7 @@ const server = http.createServer(async (req, res) => {
       const entitlementId = entDeleteMatch[1];
       try {
         sqlOps.deleteEntitlement(entitlementId, currentUser.id, currentUser.role);
-        return sendJson(res, 200, { success: true, message: 'Entitlement deleted successfully' });
+        return sendJson(res, 200, { success: true, message: 'Право доступа успешно удалено' });
       } catch (err) {
         return sendJson(res, 400, { error: err.message });
       }
@@ -5000,7 +4948,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       const appId = body.app_id || body.appId;
       if (!appId) {
-        return sendJson(res, 400, { error: 'app_id is required' });
+        return sendJson(res, 400, { error: 'app_id обязателен' });
       }
 
       try {
@@ -5020,7 +4968,7 @@ const server = http.createServer(async (req, res) => {
           durationDays: body.duration_days || body.durationDays || 30,
           maxDevices: body.max_devices || body.maxDevices || 1,
           prefix: prefix,
-          notes: body.notes || 'Batch Generation',
+          notes: body.notes || 'Массовая генерация',
           entitlementIds: body.entitlements || body.entitlement_ids || [],
           userId: currentUser.id,
           userRole: currentUser.role
@@ -5034,19 +4982,19 @@ const server = http.createServer(async (req, res) => {
           targetType: 'license',
           targetId: appId,
           action: 'license.bulk_created',
-          details: `Created batch of ${result.count} licenses for ${appId}`,
+          details: `Создан пакет из ${result.count} лицензий для приложения ${appId}`,
           ip: clientIp,
           userAgent: req.headers['user-agent'] || 'Unknown',
           metadata: { count: result.count, app_id: appId }
         });
 
         sendDiscordNotification({
-          title: `🔑 Issued batch of ${result.count} licenses`,
-          description: `Created new batch of license keys\nDuration: **${body.duration_days || 30} days** | Plan: **${body.plan || 'Pro'}**`,
+          title: `🔑 Выпущен пакет из ${result.count} лицензий`,
+          description: `Создана новая партия ключей для продажи\nСрок: **${body.duration_days || 30} дней** | План: **${body.plan || 'Pro'}**`,
           color: 0x8b5cf6,
           fields: [
-            { name: 'Count', value: String(result.count), inline: true },
-            { name: 'Sample Key', value: `\`${result.keys[0]}\``, inline: true }
+            { name: 'Количество', value: String(result.count), inline: true },
+            { name: 'Пример ключа', value: `\`${result.keys[0]}\``, inline: true }
           ]
         }).catch(() => {});
 
@@ -5069,7 +5017,7 @@ const server = http.createServer(async (req, res) => {
 
       const rl = rateLimiter.check('apikey_create:' + currentUser.id, 10, 60);
       if (rl.limited) {
-        return sendJson(res, 429, { error: `Too many API key creation requests. Please wait ${rl.resetInSeconds}s.` });
+        return sendJson(res, 429, { error: `Слишком много запросов на создание API-ключей. Подождите ${rl.resetInSeconds} сек.` });
       }
 
       const body = await parseBody(req);
@@ -5080,7 +5028,7 @@ const server = http.createServer(async (req, res) => {
         const userKeys = sqlOps.getApiKeys(currentUser.id, currentUser.role);
         const activeKeys = userKeys.filter(k => k.status === 'active');
         if (activeKeys.length >= 25) {
-          return sendJson(res, 400, { error: 'Maximum active API keys limit (25) reached' });
+          return sendJson(res, 400, { error: 'Достигнут максимальный лимит активных API-ключей (25)' });
         }
 
         // Non-admin users cannot grant administrative or privileged scopes
@@ -5089,7 +5037,7 @@ const server = http.createServer(async (req, res) => {
           const str = String(s).toLowerCase();
           if (privilegedScopes.some(p => str === p || str.startsWith(p))) {
             return sendJson(res, 403, {
-              error: `Privilege escalation denied: role '${currentUser.role}' cannot create keys with scope '${s}'`,
+              error: `Эскалация привилегий запрещена: роль '${currentUser.role}' не может создавать ключи с областью '${s}'`,
               code: 'SCOPE_ESCALATION_DENIED'
             });
           }
@@ -5101,7 +5049,7 @@ const server = http.createServer(async (req, res) => {
         for (const s of requestedScopes) {
           if (!hasScope(currentUser, s)) {
             return sendJson(res, 403, {
-              error: `Privilege escalation denied: your API key lacks scope '${s}'`,
+              error: `Эскалация привилегий запрещена: ваш API ключ не имеет разрешения '${s}'`,
               code: 'SCOPE_ESCALATION_DENIED'
             });
           }
@@ -5141,7 +5089,7 @@ const server = http.createServer(async (req, res) => {
         const result = sqlOps.revokeApiKey(keyId, currentUser.id, currentUser.role, currentUser.id, currentUser.name || currentUser.username, currentUser.role, clientIp, userAgent);
         return sendJson(res, 200, result);
       } catch (err) {
-        const status = /permission|access denied|forbidden/i.test(err.message) ? 403 : (/not found/i.test(err.message) ? 404 : 400);
+        const status = err.message.includes('прав') ? 403 : (err.message.includes('не найден') ? 404 : 400);
         return sendJson(res, status, { error: err.message });
       }
     }
@@ -5158,7 +5106,7 @@ const server = http.createServer(async (req, res) => {
         const result = sqlOps.rotateApiKey(keyId, body.expiresInDays, currentUser.id, currentUser.role, currentUser.id, currentUser.name || currentUser.username, currentUser.role, clientIp, userAgent);
         return sendJson(res, 200, { success: true, key: result });
       } catch (err) {
-        const status = /permission|access denied|forbidden/i.test(err.message) ? 403 : (/not found/i.test(err.message) ? 404 : 400);
+        const status = err.message.includes('прав') ? 403 : (err.message.includes('не найден') ? 404 : 400);
         return sendJson(res, status, { error: err.message });
       }
     }
@@ -5174,7 +5122,7 @@ const server = http.createServer(async (req, res) => {
         const result = sqlOps.deleteApiKey(keyId, currentUser.id, currentUser.role, currentUser.id, currentUser.name || currentUser.username, currentUser.role, clientIp, userAgent);
         return sendJson(res, 200, result);
       } catch (err) {
-        const status = /permission|access denied|forbidden/i.test(err.message) ? 403 : (/not found/i.test(err.message) ? 404 : 400);
+        const status = err.message.includes('прав') ? 403 : (err.message.includes('не найден') ? 404 : 400);
         return sendJson(res, status, { error: err.message });
       }
     }
@@ -5183,7 +5131,7 @@ const server = http.createServer(async (req, res) => {
       const currentUser = requireAuth(req, res, 'audit:read');
       if (!currentUser) return;
       if (currentUser.role !== 'admin') {
-        return sendJson(res, 403, { error: 'Access denied: administrators only' });
+        return sendJson(res, 403, { error: 'Доступ запрещён: только администраторы' });
       }
       const logsResult = sqlOps.getAuditLogs({ limit: 100 });
       return sendJson(res, 200, { data: logsResult.data, total: logsResult.pagination.total });
@@ -5192,8 +5140,8 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' && pathname === '/api/billing') {
       const currentUser = requireAuth(req, res, 'orders:read');
       if (!currentUser) return;
-      const plan = currentUser.plan || 'No Subscription';
-      const hasPlan = (plan !== 'No Subscription' && plan !== 'none');
+      const plan = currentUser.plan || 'Без подписки';
+      const hasPlan = (plan !== 'Без подписки' && plan !== 'none');
       const userApps = sqlOps.getUserAccessibleApps(currentUser.id, currentUser.role);
       const limits = getPlanLimits(plan, currentUser.role);
       return sendJson(res, 200, {
@@ -5228,7 +5176,7 @@ const server = http.createServer(async (req, res) => {
         });
         return sendJson(res, 200, {
           success: true,
-          message: 'Database backup created and sent to Telegram',
+          message: 'Резервная копия базы данных успешно создана и отправлена в Telegram',
           ...result
         });
       } catch (backupErr) {
@@ -5273,7 +5221,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'settings',
         targetId: 'core-security',
         action: 'settings.updated',
-        details: 'Updated global core security policies',
+        details: 'Обновлены глобальные политики безопасности ядра',
         ip: clientIp,
         userAgent,
         metadata: { updated_keys: Object.keys(body) }
@@ -5290,7 +5238,7 @@ const server = http.createServer(async (req, res) => {
     if (method === 'POST' && pathname === '/api/blacklist') {
       const body = await parseBody(req);
       if (!body.type || !body.value) {
-        return sendJson(res, 400, { error: 'Type (hwid, ip, user) and value are required' });
+        return sendJson(res, 400, { error: 'Тип (type: hwid, ip, user) и значение (value) обязательны' });
       }
       const clientIp = getClientIp(req);
       const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -5299,7 +5247,7 @@ const server = http.createServer(async (req, res) => {
         const ban = sqlOps.addBan({
           type: body.type,
           value: body.value,
-          reason: body.reason || 'LarpShield license policy violation',
+          reason: body.reason || 'Нарушение лицензионных правил UnoShield',
           bannedBy: adminUser ? adminUser.name : 'Admin'
         });
 
@@ -5310,7 +5258,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'blacklist',
           targetId: String(ban.id),
           action: 'admin.blacklist_added',
-          details: `Added ban ${body.type}:${body.value} (Reason: ${body.reason || 'Policy violation'})`,
+          details: `Добавлена блокировка ${body.type}:${body.value} (Причина: ${body.reason || 'Нарушение правил'})`,
           ip: clientIp,
           userAgent,
           metadata: { ban_id: ban.id, type: body.type, value: body.value, reason: body.reason }
@@ -5337,7 +5285,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'blacklist',
           targetId: String(banId),
           action: 'admin.blacklist_removed',
-          details: `Removed ban id=${banId}`,
+          details: `Снята блокировка id=${banId}`,
           ip: clientIp,
           userAgent,
           metadata: { ban_id: banId }
@@ -5358,7 +5306,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       const username = (body.username || body.name || '').trim();
       if (!username || !body.password) {
-        return sendJson(res, 400, { error: 'Username and password are required' });
+        return sendJson(res, 400, { error: 'Логин и пароль обязательны' });
       }
       const clientIp = getClientIp(req);
       const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -5383,7 +5331,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'user',
           targetId: user.id,
           action: 'admin.user_created',
-          details: `Admin created user ${user.username} (Role: ${user.role}, Plan: ${user.plan}, Verified: ${user.is_verified ? 'Yes' : 'No'})`,
+          details: `Администратор создал пользователя ${user.username} (Роль: ${user.role}, План: ${user.plan}, Верификация: ${user.is_verified ? 'Да' : 'Нет'})`,
           ip: clientIp,
           userAgent,
           metadata: { user_id: user.id, username: user.username, role: user.role, plan: user.plan, is_verified: user.is_verified }
@@ -5404,7 +5352,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const targetUser = sqlOps.getUserById(userId);
         if (!targetUser) {
-          return sendJson(res, 404, { error: 'User not found' });
+          return sendJson(res, 404, { error: 'Пользователь не найден' });
         }
 
         const newVerified = body.is_verified !== undefined
@@ -5420,7 +5368,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'user',
           targetId: userId,
           action: newVerified === 1 ? 'admin.user_verified' : 'admin.user_unverified',
-          details: `Admin ${newVerified === 1 ? 'verified' : 'unverified'} user @${targetUser.username}`,
+          details: `Администратор ${newVerified === 1 ? 'выдал статус верификации' : 'отозвал статус верификации у'} пользователя @${targetUser.username}`,
           ip: clientIp,
           userAgent,
           metadata: { user_id: userId, username: targetUser.username, is_verified: newVerified }
@@ -5441,7 +5389,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const updated = sqlOps.updateUserByAdmin(userId, body);
         const verifiedInfo = body.is_verified !== undefined 
-          ? `, verified=${updated.is_verified === 1 ? 'yes' : 'no'}` 
+          ? `, верификация=${updated.is_verified === 1 ? 'выдана' : 'снята'}` 
           : '';
         sqlOps.addAuditLog({
           actorId: adminUser ? adminUser.id : null,
@@ -5450,7 +5398,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'user',
           targetId: userId,
           action: 'admin.user_updated',
-          details: `Admin updated user ${updated.username}: role=${updated.role}, plan=${updated.plan}${verifiedInfo}`,
+          details: `Администратор обновил пользователя ${updated.username}: роль=${updated.role}, план=${updated.plan}${verifiedInfo}`,
           ip: clientIp,
           userAgent,
           metadata: { user_id: userId, username: updated.username, role: updated.role, plan: updated.plan, is_verified: updated.is_verified }
@@ -5466,7 +5414,7 @@ const server = http.createServer(async (req, res) => {
       const userId = parts[4];
       const targetUser = sqlOps.getUserById(userId);
       if (!targetUser) {
-        return sendJson(res, 404, { error: 'User not found' });
+        return sendJson(res, 404, { error: 'Пользователь не найден' });
       }
       const sessions = sqlOps.getUserSessions(userId);
       const uniqueIps = [...new Set(sessions.map(s => s.ip_address).filter(Boolean))];
@@ -5498,7 +5446,7 @@ const server = http.createServer(async (req, res) => {
       const userId = parts[4];
       const targetUser = sqlOps.getUserById(userId);
       if (!targetUser) {
-        return sendJson(res, 404, { error: 'User not found' });
+        return sendJson(res, 404, { error: 'Пользователь не найден' });
       }
       const clientIp = getClientIp(req);
       const userAgent = req.headers['user-agent'] || 'Unknown';
@@ -5513,7 +5461,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'user',
         targetId: userId,
         action: 'admin.user_sessions_revoked_all',
-        details: `Admin force-revoked all active sessions for ${targetUser.username}`,
+        details: `Администратор принудительно отозвал все активные сессии пользователя ${targetUser.username}`,
         ip: clientIp,
         userAgent,
         metadata: { user_id: userId, username: targetUser.username }
@@ -5521,7 +5469,7 @@ const server = http.createServer(async (req, res) => {
 
       return sendJson(res, 200, {
         success: true,
-        message: `All active sessions for ${targetUser.username} revoked`
+        message: `Все активные сессии пользователя ${targetUser.username} успешно отозваны`
       });
     }
 
@@ -5539,7 +5487,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'user',
           targetId: userId,
           action: 'admin.user_deleted',
-          details: `Admin deleted user id=${userId}`,
+          details: `Администратор удалил пользователя id=${userId}`,
           ip: clientIp,
           userAgent,
           metadata: { user_id: userId }
@@ -5555,159 +5503,6 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { data: sessions, total: sessions.length });
     }
 
-    if (method === 'GET' && pathname === '/api/admin/loader-accounts') {
-      const accounts = sqlOps.adminGetClientAccounts();
-      return sendJson(res, 200, { data: accounts, total: accounts.length });
-    }
-
-    if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/password$/)) {
-      const accountId = pathname.split('/')[4];
-      const body = await parseBody(req).catch(() => ({}));
-      const adminUser = getRequestUser(req);
-      try {
-        const result = sqlOps.adminSetClientAccountPassword(accountId, body.password);
-        sqlOps.addAuditLog({
-          actorId: adminUser ? adminUser.id : null,
-          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
-          actorRole: adminUser ? adminUser.role : 'admin',
-          targetType: 'client_account',
-          targetId: accountId,
-          action: 'admin.loader_password_changed',
-          details: `Admin updated password for loader account ${result.username}`,
-          ip: getClientIp(req),
-          userAgent: req.headers['user-agent'] || 'Unknown',
-          metadata: { account_id: accountId, username: result.username }
-        });
-        return sendJson(res, 200, result);
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
-      }
-    }
-
-    if (method === 'POST' && pathname.match(/^\/api\/admin\/users\/[^/]+\/password$/)) {
-      const userId = pathname.split('/')[4];
-      const body = await parseBody(req).catch(() => ({}));
-      const adminUser = getRequestUser(req);
-      try {
-        const result = sqlOps.updateUserPassword(
-          userId,
-          body.password,
-          adminUser ? adminUser.id : null,
-          adminUser ? (adminUser.name || adminUser.username) : 'Admin',
-          adminUser ? adminUser.role : 'admin',
-          getClientIp(req),
-          req.headers['user-agent'] || 'Unknown'
-        );
-        return sendJson(res, 200, result);
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
-      }
-    }
-
-    if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/reset-hwid$/)) {
-      const accountId = pathname.split('/')[4];
-      const adminUser = getRequestUser(req);
-      try {
-        const result = sqlOps.adminResetClientAccountHwid(accountId);
-        sqlOps.addAuditLog({
-          actorId: adminUser ? adminUser.id : null,
-          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
-          actorRole: adminUser ? adminUser.role : 'admin',
-          targetType: 'client_account',
-          targetId: accountId,
-          action: 'admin.loader_hwid_reset',
-          details: `Admin reset HWID for loader account ${result.username}`,
-          ip: getClientIp(req),
-          userAgent: req.headers['user-agent'] || 'Unknown',
-          metadata: result
-        });
-        return sendJson(res, 200, result);
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
-      }
-    }
-
-    if (method === 'POST' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+\/status$/)) {
-      const accountId = pathname.split('/')[4];
-      const body = await parseBody(req).catch(() => ({}));
-      const adminUser = getRequestUser(req);
-      try {
-        const result = sqlOps.adminSetClientAccountStatus(accountId, body.status);
-        if (body.banHwid && result.hwid && result.status === 'banned') {
-          try {
-            sqlOps.addBan({
-              type: 'hwid',
-              value: result.hwid,
-              reason: body.reason || `Banned via loader account ${result.username}`,
-              bannedBy: adminUser ? adminUser.name : 'Admin'
-            });
-          } catch (_) { /* ignore duplicate ban */ }
-        }
-        sqlOps.addAuditLog({
-          actorId: adminUser ? adminUser.id : null,
-          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
-          actorRole: adminUser ? adminUser.role : 'admin',
-          targetType: 'client_account',
-          targetId: accountId,
-          action: `admin.loader_status_${result.status}`,
-          details: `Admin set loader account ${result.username} status to ${result.status}`,
-          ip: getClientIp(req),
-          userAgent: req.headers['user-agent'] || 'Unknown',
-          metadata: result
-        });
-        return sendJson(res, 200, result);
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
-      }
-    }
-
-    if (method === 'POST' && pathname.match(/^\/api\/admin\/licenses\/[^/]+\/extend$/)) {
-      const licenseId = pathname.split('/')[4];
-      const body = await parseBody(req).catch(() => ({}));
-      const adminUser = getRequestUser(req);
-      try {
-        const result = sqlOps.adminExtendLicenseDays(licenseId, body.days || 30);
-        sqlOps.addAuditLog({
-          actorId: adminUser ? adminUser.id : null,
-          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
-          actorRole: adminUser ? adminUser.role : 'admin',
-          targetType: 'license',
-          targetId: licenseId,
-          action: 'admin.license_extended',
-          details: `Admin extended license ${result.key} by +${result.addedDays} days`,
-          ip: getClientIp(req),
-          userAgent: req.headers['user-agent'] || 'Unknown',
-          metadata: result
-        });
-        return sendJson(res, 200, result);
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
-      }
-    }
-
-    if (method === 'DELETE' && pathname.match(/^\/api\/admin\/loader-accounts\/[^/]+$/)) {
-      const accountId = pathname.split('/')[4];
-      const adminUser = getRequestUser(req);
-      try {
-        const result = sqlOps.adminDeleteClientAccount(accountId);
-        sqlOps.addAuditLog({
-          actorId: adminUser ? adminUser.id : null,
-          actorName: adminUser ? (adminUser.name || adminUser.username) : 'Admin',
-          actorRole: adminUser ? adminUser.role : 'admin',
-          targetType: 'client_account',
-          targetId: accountId,
-          action: 'admin.loader_account_deleted',
-          details: `Admin deleted loader account ${result.username}`,
-          ip: getClientIp(req),
-          userAgent: req.headers['user-agent'] || 'Unknown',
-          metadata: result
-        });
-        return sendJson(res, 200, result);
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
-      }
-    }
-
     if (method === 'DELETE' && pathname.startsWith('/api/admin/sessions/')) {
       const token = pathname.split('/')[4];
       const clientIp = getClientIp(req);
@@ -5721,7 +5516,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'session',
         targetId: token ? token.slice(0, 8) + '...' : 'UNKNOWN',
         action: 'admin.session_revoked',
-        details: `Admin revoked auth session`,
+        details: `Администратор отозвал сессию авторизации`,
         ip: clientIp,
         userAgent,
         metadata: { token_prefix: token ? token.slice(0, 8) : 'UNKNOWN' }
@@ -5735,7 +5530,7 @@ const server = http.createServer(async (req, res) => {
         database: dbInfo,
         process: {
           uptime: process.uptime(),
-          uptimeFormatted: `${Math.floor(process.uptime() / 3600)}h ${Math.floor((process.uptime() % 3600) / 60)}m`,
+          uptimeFormatted: `${Math.floor(process.uptime() / 3600)}ч ${Math.floor((process.uptime() % 3600) / 60)}м`,
           memoryUsage: process.memoryUsage(),
           memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
           nodeVersion: process.version,
@@ -5758,7 +5553,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'system',
         targetId: 'sqlite',
         action: 'database.vacuum',
-        details: `SQLite VACUUM optimization completed (reclaimed: ${result.reclaimedBytes} bytes)`,
+        details: `Выполнена оптимизация базы данных SQLite VACUUM (освобождено: ${result.reclaimedBytes} байт)`,
         ip: clientIp,
         userAgent,
         metadata: { reclaimed_bytes: result.reclaimedBytes }
@@ -5796,7 +5591,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'settings',
         targetId: 'core-config',
         action: 'config.updated',
-        details: `Updated core configuration (${Object.keys(settingsToUpdate).length} settings)`,
+        details: `Обновлена конфигурация ядра (${Object.keys(settingsToUpdate).length} параметров)`,
         ip: clientIp,
         userAgent,
         metadata: { updated_keys: Object.keys(settingsToUpdate) }
@@ -5846,7 +5641,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'settings',
         targetId: 'theme-halloween',
         action: isHalloween ? 'theme.halloween_enabled' : 'theme.halloween_disabled',
-        details: isHalloween ? 'Enabled seasonal Halloween theme' : 'Disabled seasonal Halloween theme',
+        details: isHalloween ? 'Активирован сезонный хэллоуинский режим платформы' : 'Деактивирован хэллоуинский режим платформы',
         ip: clientIp,
         userAgent,
         metadata: toUpdate
@@ -5873,7 +5668,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'settings',
         targetId: 'core-config',
         action: 'config.reset',
-        details: 'Core configuration reset to factory defaults',
+        details: 'Конфигурация ядра сброшена к заводским значениям unoauth-main',
         ip: clientIp,
         userAgent
       });
@@ -5914,7 +5709,7 @@ const server = http.createServer(async (req, res) => {
         targetId: 'all',
         action: 'payment_methods.reset',
         actor: 'Admin',
-        details: 'Payment methods reset to factory defaults',
+        details: 'Способы оплаты сброшены к 22 заводским шлюзам',
         ip: req.socket.remoteAddress || '127.0.0.1'
       });
       return sendJson(res, 200, { success: true, data: list, count: list.length });
@@ -5929,7 +5724,7 @@ const server = http.createServer(async (req, res) => {
           targetId: toggled.key,
           action: toggled.is_active ? 'payment_method.enabled' : 'payment_method.disabled',
           actor: 'Admin',
-          details: `Payment method "${toggled.title}" toggled: ${toggled.is_active ? 'Active' : 'Disabled'}`,
+          details: `Способ оплаты "${toggled.title}" переключен в статус: ${toggled.is_active ? 'Активен' : 'Отключен'}`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, method: toggled });
@@ -5942,7 +5737,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const body = await parseBody(req);
         if (!body.title) {
-          return sendJson(res, 400, { success: false, error: 'Payment method title is required' });
+          return sendJson(res, 400, { success: false, error: 'Название способа оплаты обязательно' });
         }
         const created = sqlOps.createPaymentMethod(body);
         sqlOps.addAuditLog({
@@ -5950,7 +5745,7 @@ const server = http.createServer(async (req, res) => {
           targetId: created.key,
           action: 'payment_method.created',
           actor: 'Admin',
-          details: `Created payment method "${created.title}" (${created.key})`,
+          details: `Создан новый способ оплаты "${created.title}" (${created.key})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 201, { success: true, method: created });
@@ -5969,7 +5764,7 @@ const server = http.createServer(async (req, res) => {
           targetId: updated.key,
           action: 'payment_method.updated',
           actor: 'Admin',
-          details: `Updated payment method "${updated.title}" (${updated.key})`,
+          details: `Обновлен способ оплаты "${updated.title}" (${updated.key})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, method: updated });
@@ -5987,7 +5782,7 @@ const server = http.createServer(async (req, res) => {
           targetId: result.key,
           action: 'payment_method.deleted',
           actor: 'Admin',
-          details: `Deleted payment method "${result.title}" (${result.key})`,
+          details: `Удален способ оплаты "${result.title}" (${result.key})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, result);
@@ -6039,7 +5834,7 @@ const server = http.createServer(async (req, res) => {
           targetId: id,
           action: 'plan.updated',
           actor: 'Admin',
-          details: `Updated pricing and settings for plan "${updated.name}" (${id})`,
+          details: `Обновлены цены и параметры тарифа "${updated.name}" (${id})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, plan: updated });
@@ -6056,7 +5851,7 @@ const server = http.createServer(async (req, res) => {
           targetId: 'all',
           action: 'plan.reset',
           actor: 'Admin',
-          details: 'All plan prices reset to factory defaults',
+          details: 'Цены всех тарифов сброшены к заводским значениям',
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, data: plans });
@@ -6083,7 +5878,7 @@ const server = http.createServer(async (req, res) => {
           targetId: 'global_sale',
           action: 'promotion.updated',
           actor: 'Admin',
-          details: `Updated global sale (Active: ${updated.is_active ? 'Yes' : 'No'}, Discount: ${updated.discount_percent}%)`,
+          details: `Обновлены параметры глобальной акции (Активна: ${updated.is_active ? 'Да' : 'Нет'}, Скидка: ${updated.discount_percent}%)`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, data: updated });
@@ -6110,7 +5905,7 @@ const server = http.createServer(async (req, res) => {
           targetId: created.id,
           action: 'promocode.created',
           actor: 'Admin',
-          details: `Created promo code "${created.code}" (${created.discount_value}${created.discount_type === 'percent' ? '%' : ' RUB'})`,
+          details: `Создан новый промокод "${created.code}" (${created.discount_value}${created.discount_type === 'percent' ? '%' : ' ₽'})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 201, { success: true, data: created });
@@ -6128,7 +5923,7 @@ const server = http.createServer(async (req, res) => {
           targetId: toggled.id,
           action: toggled.is_active ? 'promocode.enabled' : 'promocode.disabled',
           actor: 'Admin',
-          details: `Promo code "${toggled.code}" toggled: ${toggled.is_active ? 'Active' : 'Disabled'}`,
+          details: `Промокод "${toggled.code}" переключен в статус: ${toggled.is_active ? 'Активен' : 'Отключен'}`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, data: toggled });
@@ -6147,7 +5942,7 @@ const server = http.createServer(async (req, res) => {
           targetId: updated.id,
           action: 'promocode.updated',
           actor: 'Admin',
-          details: `Updated promo code "${updated.code}"`,
+          details: `Обновлен промокод "${updated.code}"`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, data: updated });
@@ -6165,7 +5960,7 @@ const server = http.createServer(async (req, res) => {
           targetId: id,
           action: 'promocode.deleted',
           actor: 'Admin',
-          details: `Deleted promo code "${result.code}" (${id})`,
+          details: `Удален промокод "${result.code}" (${id})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, result);
@@ -6174,7 +5969,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // --- Important People ---
+    // --- Важные люди (Important People) ---
     if (method === 'GET' && (pathname === '/api/public/important-people' || pathname === '/api/admin/important-people')) {
       try {
         const people = sqlOps.getImportantPeople();
@@ -6188,13 +5983,13 @@ const server = http.createServer(async (req, res) => {
       try {
         const body = await parseBody(req);
         if (!body.name || !body.name.trim()) {
-          return sendJson(res, 400, { success: false, error: 'Name or alias is required' });
+          return sendJson(res, 400, { success: false, error: 'Имя или псевдоним обязательно для заполнения' });
         }
         if (!body.role || !body.role.trim()) {
-          return sendJson(res, 400, { success: false, error: 'Role or status is required' });
+          return sendJson(res, 400, { success: false, error: 'Роль или статус обязателен для заполнения' });
         }
         if (!body.short_description || !body.short_description.trim()) {
-          return sendJson(res, 400, { success: false, error: 'Short description is required' });
+          return sendJson(res, 400, { success: false, error: 'Краткое описание обязательно для заполнения' });
         }
         const created = sqlOps.addImportantPerson(body);
         const adminUser = getRequestUser(req);
@@ -6205,7 +6000,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'important_person',
           targetId: created.id,
           action: 'important_person.created',
-          details: `Added team member "${created.name}" (${created.role})`,
+          details: `Добавлен важный человек "${created.name}" (${created.role})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 201, { success: true, data: created });
@@ -6219,13 +6014,13 @@ const server = http.createServer(async (req, res) => {
       try {
         const body = await parseBody(req);
         if (body.name !== undefined && !body.name.trim()) {
-          return sendJson(res, 400, { success: false, error: 'Name or alias is required' });
+          return sendJson(res, 400, { success: false, error: 'Имя или псевдоним обязательно для заполнения' });
         }
         if (body.role !== undefined && !body.role.trim()) {
-          return sendJson(res, 400, { success: false, error: 'Role or status is required' });
+          return sendJson(res, 400, { success: false, error: 'Роль или статус обязателен для заполнения' });
         }
         if (body.short_description !== undefined && !body.short_description.trim()) {
-          return sendJson(res, 400, { success: false, error: 'Short description is required' });
+          return sendJson(res, 400, { success: false, error: 'Краткое описание обязательно для заполнения' });
         }
         const updated = sqlOps.updateImportantPerson(id, body);
         const adminUser = getRequestUser(req);
@@ -6236,7 +6031,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'important_person',
           targetId: id,
           action: 'important_person.updated',
-          details: `Updated team member "${updated.name}" (${updated.role})`,
+          details: `Обновлен важный человек "${updated.name}" (${updated.role})`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true, data: updated });
@@ -6251,7 +6046,7 @@ const server = http.createServer(async (req, res) => {
         const person = sqlOps.getImportantPersonById(id);
         const success = sqlOps.deleteImportantPerson(id);
         if (!success) {
-          return sendJson(res, 404, { success: false, error: 'Entry not found' });
+          return sendJson(res, 404, { success: false, error: 'Человек не найден' });
         }
         const adminUser = getRequestUser(req);
         sqlOps.addAuditLog({
@@ -6261,7 +6056,7 @@ const server = http.createServer(async (req, res) => {
           targetType: 'important_person',
           targetId: id,
           action: 'important_person.deleted',
-          details: `Deleted team member "${person ? person.name : id}"`,
+          details: `Удален важный человек "${person ? person.name : id}"`,
           ip: req.socket.remoteAddress || '127.0.0.1'
         });
         return sendJson(res, 200, { success: true });
@@ -6271,7 +6066,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname.startsWith('/api/')) {
-      return sendJson(res, 404, { error: 'API route not found' });
+      return sendJson(res, 404, { error: 'Маршрут API не найден' });
     }
 
     // Serve uploaded user media (avatars, banners, music) from data/uploads
@@ -6281,7 +6076,7 @@ const server = http.createServer(async (req, res) => {
       const targetFilePath = path.join(uploadsBase, relPath);
       if (!targetFilePath.startsWith(uploadsBase) || !fs.existsSync(targetFilePath) || !fs.statSync(targetFilePath).isFile()) {
         res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
-        return res.end(JSON.stringify({ error: 'File not found' }));
+        return res.end(JSON.stringify({ error: 'Файл не найден' }));
       }
       const stat = fs.statSync(targetFilePath);
       const ext = path.extname(targetFilePath).toLowerCase();
