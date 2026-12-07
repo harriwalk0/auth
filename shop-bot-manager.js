@@ -37,7 +37,7 @@ function calculateStarsPrice(price, currency = 'RUB') {
 }
 
 async function callTelegramApi(token, method, body = {}, customSignal = null) {
-  if (!token) throw new Error('Telegram Bot Token не указан');
+  if (!token) throw new Error('Telegram Bot Token not specified');
   const url = `https://api.telegram.org/bot${token}/${method}`;
   let signal = AbortSignal.timeout(35000);
   if (customSignal) {
@@ -103,16 +103,16 @@ async function sendShopDiscordNotification(shop, data = {}) {
     const payload = {
       username: `${shop.name || 'UnoAuth'} Sales Bot`,
       embeds: [{
-        title: data.title || '🎉 Новая покупка в магазине!',
-        description: data.description || `Покупатель приобрел **${data.productName || 'Товар'}**`,
+        title: data.title || '🎉 New purchase in the shop!',
+        description: data.description || `The buyer purchased **${data.productName || 'Product'}**`,
         color: 0x10b981,
         fields: [
-          { name: '📦 Товар', value: String(data.productName || 'Подписка'), inline: true },
-          { name: '💰 Стоимость', value: `${data.price || 0} ${shop.currency || 'RUB'}`, inline: true },
-          { name: '⏳ Срок', value: `${data.durationDays || '—'} дн.`, inline: true },
-          { name: '🔑 Ключ', value: `\`${data.key || '—'}\``, inline: false },
-          { name: '👤 Покупатель', value: String(data.buyer || 'Telegram User'), inline: true },
-          { name: '⚡ Метод оплаты', value: String(data.method || 'Telegram Bot'), inline: true }
+          { name: '📦 Product', value: String(data.productName || 'Subscription'), inline: true },
+          { name: '💰 Price', value: `${data.price || 0} ${shop.currency || 'RUB'}`, inline: true },
+          { name: '⏳ Term', value: `${data.durationDays || '—'} days`, inline: true },
+          { name: '🔑 Key', value: `\`${data.key || '—'}\``, inline: false },
+          { name: '👤 Buyer', value: String(data.buyer || 'Telegram User'), inline: true },
+          { name: '⚡ Payment method', value: String(data.method || 'Telegram Bot'), inline: true }
         ],
         footer: { text: `UnoAuth Cloud Shop Engine • ${shop.name || 'Store'}` },
         timestamp: new Date().toISOString()
@@ -145,8 +145,8 @@ function buildCatalogKeyboard(shop) {
   }
 
   rows.push([
-    { text: '🔑 Мои покупки', callback_data: 'my_keys' },
-    { text: 'ℹ️ О магазине', callback_data: 'shop_info' }
+    { text: '🔑 My purchases', callback_data: 'my_keys' },
+    { text: 'ℹ️ About the shop', callback_data: 'shop_info' }
   ]);
 
   return { inline_keyboard: rows };
@@ -155,9 +155,9 @@ function buildCatalogKeyboard(shop) {
 function buildCatalogText(shop) {
   const greeting = shop.description && shop.description.trim()
     ? escapeHtml(shop.description.trim())
-    : 'Выберите подходящий тариф подписки ниже.\nЛицензионный ключ выдается моментально сразу после подтверждения оплаты.';
+    : 'Choose a suitable subscription plan below.\nThe licence key is issued instantly right after payment confirmation.';
 
-  return `👋 <b>Добро пожаловать в официальный магазин ${escapeHtml(shop.name)}!</b>\n\n${greeting}`;
+  return `👋 <b>Welcome to the official shop ${escapeHtml(shop.name)}!</b>\n\n${greeting}`;
 }
 
 async function handleShopStart(shop, chatId, text, from) {
@@ -204,32 +204,32 @@ async function handleMyKeys(shop, chatId, from, messageId = null) {
 
   let text;
   if (!rows || rows.length === 0) {
-    text = `🔑 <b>Ваши покупки в магазине «${escapeHtml(shop.name)}»:</b>\n\n` +
-      `У вас пока нет купленных лицензий для приложения <b>${escapeHtml(shop.name)}</b>.\n\n` +
-      `<i>Нажмите кнопку ниже, чтобы открыть каталог и выбрать тариф.</i>`;
+    text = `🔑 <b>Your purchases in the shop “${escapeHtml(shop.name)}»:</b>\n\n` +
+      `You have no purchased licences for the application yet <b>${escapeHtml(shop.name)}</b>.\n\n` +
+      `<i>Press the button below to open the catalogue and choose a plan.</i>`;
   } else {
     const lines = [
-      `🔑 <b>Ваши приобретенные лицензии («${escapeHtml(shop.name)}»):</b>\n`
+      `🔑 <b>Your purchased licences (“${escapeHtml(shop.name)}»):</b>\n`
     ];
     rows.forEach((lic, i) => {
       const isExpired = lic.expires_at && new Date(lic.expires_at) < new Date();
       const statusIcon = lic.status === 'active' && !isExpired ? '🟢' : '🔴';
-      const statusText = lic.status === 'active' && !isExpired ? 'Активна' : (isExpired ? 'Истекла' : lic.status);
-      const expiresStr = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('ru-RU') : 'Бессрочно';
+      const statusText = lic.status === 'active' && !isExpired ? 'Active' : (isExpired ? 'Expired' : lic.status);
+      const expiresStr = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('ru-RU') : 'Lifetime';
 
       lines.push(
-        `<b>${i + 1}. Тариф:</b> ${escapeHtml(lic.plan)} (${statusIcon} ${statusText})\n` +
-        `🔑 <b>Ключ:</b> <code>${escapeHtml(lic.key)}</code>\n` +
-        `⏳ <b>Действует до:</b> ${expiresStr}\n`
+        `<b>${i + 1}. Plan:</b> ${escapeHtml(lic.plan)} (${statusIcon} ${statusText})\n` +
+        `🔑 <b>Key:</b> <code>${escapeHtml(lic.key)}</code>\n` +
+        `⏳ <b>Valid until:</b> ${expiresStr}\n`
       );
     });
-    lines.push('<i>Нажмите на ключ выше, чтобы скопировать его в буфер обмена.</i>');
+    lines.push('<i>Tap the key above to copy it to the clipboard.</i>');
     text = lines.join('\n');
   }
 
   const keyboard = {
     inline_keyboard: [
-      [{ text: '🛒 Каталог товаров', callback_data: 'catalog' }]
+      [{ text: '🛒 Product catalogue', callback_data: 'catalog' }]
     ]
   };
 
@@ -247,17 +247,17 @@ async function handleProductSelected(shop, chatId, messageId, product, from) {
 
   const text = 
     `💎 <b>${escapeHtml(product.name)}</b>\n\n` +
-    `📝 ${escapeHtml(product.description || 'Лицензионный доступ к приложению')}\n` +
-    `⏳ <b>Срок действия:</b> <b>${product.duration_days} дней</b>\n` +
-    `💰 <b>Стоимость:</b> <b>${product.price} ${escapeHtml(curr)}</b>\n\n` +
-    `<i>Выберите удобный способ оплаты. После оплаты ключ выдается моментально:</i>`;
+    `📝 ${escapeHtml(product.description || 'Licence access to the application')}\n` +
+    `⏳ <b>Validity:</b> <b>${product.duration_days} days</b>\n` +
+    `💰 <b>Price:</b> <b>${product.price} ${escapeHtml(curr)}</b>\n\n` +
+    `<i>Choose a convenient payment method. After payment the key is issued instantly:</i>`;
 
   const inlineKeyboard = [];
 
   // Telegram Stars (default & zero-config in Telegram)
   if (gateways.telegram_stars?.enabled !== false) {
     inlineKeyboard.push([
-      { text: `⭐️ Оплатить Telegram Stars (${starsAmount} ⭐️)`, callback_data: `pay_stars_${product.id}` }
+      { text: `⭐️ Pay with Telegram Stars (${starsAmount} ⭐️)`, callback_data: `pay_stars_${product.id}` }
     ]);
   }
 
@@ -270,12 +270,12 @@ async function handleProductSelected(shop, chatId, messageId, product, from) {
 
   // Instant / Test / Demo payment option
   inlineKeyboard.push([
-    { text: `⚡ Быстрая выдача ключа (Тест / СБП)`, callback_data: `pay_instant_${product.id}` }
+    { text: `⚡ Instant key issue (Test / SBP)`, callback_data: `pay_instant_${product.id}` }
   ]);
 
   // Back button
   inlineKeyboard.push([
-    { text: `⬅️ Назад в каталог`, callback_data: 'catalog' }
+    { text: `⬅️ Back to catalogue`, callback_data: 'catalog' }
   ]);
 
   const keyboard = { inline_keyboard: inlineKeyboard };
@@ -313,14 +313,14 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
     await answerShopCallbackQuery(token, id);
     const products = Array.isArray(shop.products) ? shop.products : [];
     const infoText = 
-      `ℹ️ <b>О магазине «${escapeHtml(shop.name)}»</b>\n\n` +
-      `📦 <b>Приложение:</b> ${escapeHtml(shop.name)}\n` +
-      `⚡ <b>Доступно тарифов:</b> ${products.length}\n` +
-      `🛡️ <b>Защита UnoAuth:</b> Активна (Zero-Trust Cloud)\n\n` +
-      `<i>Все лицензионные ключи генерируются сертифицированным ядром UnoAuth в реальном времени.</i>`;
+      `ℹ️ <b>About the shop “${escapeHtml(shop.name)}»</b>\n\n` +
+      `📦 <b>Application:</b> ${escapeHtml(shop.name)}\n` +
+      `⚡ <b>Plans available:</b> ${products.length}\n` +
+      `🛡️ <b>UnoAuth protection:</b> Active (Zero-Trust Cloud)\n\n` +
+      `<i>All licence keys are generated by the certified UnoAuth core in real time.</i>`;
     const keyboard = {
       inline_keyboard: [
-        [{ text: '🛒 В каталог', callback_data: 'catalog' }]
+        [{ text: '🛒 To catalogue', callback_data: 'catalog' }]
       ]
     };
     return editShopMessageText(token, chatId, messageId, infoText, keyboard);
@@ -333,7 +333,7 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
     const product = products.find(p => p.id === prodId) || products[0];
 
     if (!product) {
-      await answerShopCallbackQuery(token, id, 'Товар не найден', true);
+      await answerShopCallbackQuery(token, id, 'Product not found', true);
       return;
     }
 
@@ -348,18 +348,18 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
     const product = products.find(p => p.id === prodId) || products[0];
 
     if (!product) {
-      await answerShopCallbackQuery(token, id, 'Товар не найден', true);
+      await answerShopCallbackQuery(token, id, 'Product not found', true);
       return;
     }
 
     const starsAmount = calculateStarsPrice(product.price, shop.currency);
-    await answerShopCallbackQuery(token, id, 'Формируем счет Telegram Stars...');
+    await answerShopCallbackQuery(token, id, 'Creating a Telegram Stars invoice...');
 
     try {
       await callTelegramApi(token, 'sendInvoice', {
         chat_id: chatId,
         title: `${shop.name}: ${product.name}`,
-        description: product.description || `Подписка на ${product.duration_days} дн. Ключ выдается моментально.`,
+        description: product.description || `Subscription to ${product.duration_days} days. The key is issued instantly.`,
         payload: JSON.stringify({
           shopId: shop.id,
           appId: shop.app_id,
@@ -372,7 +372,7 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
       });
     } catch (err) {
       console.error('[Shop Bot Manager] Failed to send Stars invoice:', err.message);
-      await sendShopMessage(token, chatId, `⚠️ Ошибка выставления счета Telegram Stars: ${escapeHtml(err.message)}`);
+      await sendShopMessage(token, chatId, `⚠️ Telegram Stars invoice error: ${escapeHtml(err.message)}`);
     }
     return;
   }
@@ -385,11 +385,11 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
 
     const cryptoToken = shop.payment_gateways?.cryptobot?.token;
     if (!cryptoToken) {
-      await answerShopCallbackQuery(token, id, 'Оплата CryptoBot настраивается владельцем. Выберите Telegram Stars или быструю выдачу.', true);
+      await answerShopCallbackQuery(token, id, 'CryptoBot payment is configured by the owner. Choose Telegram Stars or instant issue.', true);
       return;
     }
 
-    await answerShopCallbackQuery(token, id, 'Создаем счет CryptoBot...');
+    await answerShopCallbackQuery(token, id, 'Creating a CryptoBot invoice...');
     try {
       const cryptoRes = await fetch('https://pay.crypt.bot/api/createInvoice', {
         method: 'POST',
@@ -411,23 +411,23 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
         await sendShopMessage(
           token,
           chatId,
-          `💎 <b>Счет в CryptoBot готов к оплате!</b>\n\n` +
-          `📦 <b>Товар:</b> ${escapeHtml(product.name)}\n` +
-          `💰 <b>Сумма:</b> <b>${cryptoData.result.amount} ${cryptoData.result.asset}</b>\n\n` +
-          `<i>После завершения оплаты в CryptoBot бот моментально пришлет ваш лицензионный ключ.</i>`,
+          `💎 <b>CryptoBot invoice is ready for payment!</b>\n\n` +
+          `📦 <b>Product:</b> ${escapeHtml(product.name)}\n` +
+          `💰 <b>Amount:</b> <b>${cryptoData.result.amount} ${cryptoData.result.asset}</b>\n\n` +
+          `<i>After payment is completed in CryptoBot, the bot sends your licence key instantly.</i>`,
           {
             inline_keyboard: [
-              [{ text: '💳 Оплатить в @CryptoBot ↗', url: cryptoData.result.bot_invoice_url }],
-              [{ text: '⬅️ Назад в каталог', callback_data: 'catalog' }]
+              [{ text: '💳 Pay in @CryptoBot ↗', url: cryptoData.result.bot_invoice_url }],
+              [{ text: '⬅️ Back to catalogue', callback_data: 'catalog' }]
             ]
           }
         );
       } else {
-        throw new Error(cryptoData.description || 'Не удалось создать счет в CryptoBot');
+        throw new Error(cryptoData.description || 'Failed to create a CryptoBot invoice');
       }
     } catch (err) {
       console.warn('[Shop Bot Manager] CryptoBot API error:', err.message);
-      await sendShopMessage(token, chatId, `⚠️ Не удалось связаться с CryptoBot: ${escapeHtml(err.message)}. Попробуйте оплатить через Telegram Stars.`);
+      await sendShopMessage(token, chatId, `⚠️ Failed to reach CryptoBot: ${escapeHtml(err.message)}. Try paying via Telegram Stars.`);
     }
     return;
   }
@@ -439,11 +439,11 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
     const product = products.find(p => p.id === prodId) || products[0];
 
     if (!product) {
-      await answerShopCallbackQuery(token, id, 'Товар не найден', true);
+      await answerShopCallbackQuery(token, id, 'Product not found', true);
       return;
     }
 
-    await answerShopCallbackQuery(token, id, 'Генерируем лицензионный ключ...');
+    await answerShopCallbackQuery(token, id, 'Generating the licence key...');
 
     try {
       const owner = db.prepare('SELECT role FROM users WHERE id = ?').get(shop.user_id);
@@ -452,7 +452,7 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
         plan: product.plan || 'Standard',
         durationDays: Number(product.duration_days) || 30,
         customerName: `@${from.username || from.id} (TG: ${from.id})`,
-        notes: `Выдано через Telegram-бота магазина "${shop.name}" (@${from.username || from.id})`,
+        notes: `Issued via the shop Telegram bot "${shop.name}" (@${from.username || from.id})`,
         userId: shop.user_id,
         userRole: owner?.role || 'admin'
       });
@@ -462,33 +462,33 @@ async function handleShopCallbackQuery(shop, callbackQuery) {
       await sendShopMessage(
         token,
         chatId,
-        `🎉 <b>Ключ успешно сформирован!</b>\n\n` +
-        `📦 <b>Товар:</b> ${escapeHtml(product.name)}\n` +
-        `⏳ <b>Срок действия:</b> <b>${product.duration_days} дней</b>\n\n` +
-        `🔑 <b>Ваш лицензионный ключ:</b>\n` +
+        `🎉 <b>Key generated successfully!</b>\n\n` +
+        `📦 <b>Product:</b> ${escapeHtml(product.name)}\n` +
+        `⏳ <b>Validity:</b> <b>${product.duration_days} days</b>\n\n` +
+        `🔑 <b>Your licence key:</b>\n` +
         `<code>${key}</code>\n\n` +
-        `<i>Нажмите на ключ выше, чтобы скопировать его. Спасибо за использование UnoAuth!</i>`,
+        `<i>Tap the key above to copy it. Thank you for using UnoAuth!</i>`,
         {
           inline_keyboard: [
-            [{ text: '🔑 Мои покупки', callback_data: 'my_keys' }],
-            [{ text: '🛒 Каталог товаров', callback_data: 'catalog' }]
+            [{ text: '🔑 My purchases', callback_data: 'my_keys' }],
+            [{ text: '🛒 Product catalogue', callback_data: 'catalog' }]
           ]
         }
       );
 
       // Trigger Discord notification
       sendShopDiscordNotification(shop, {
-        title: '🎉 Новая выдача ключа в магазине!',
+        title: '🎉 New key issue in the shop!',
         productName: product.name,
         price: product.price,
         durationDays: product.duration_days,
         key,
         buyer: `@${from.username || from.id} (ID: ${from.id})`,
-        method: 'Быстрая выдача / Telegram Bot'
+        method: 'Instant issue / Telegram Bot'
       });
     } catch (err) {
       console.error('[Shop Bot Manager] Instant license generation error:', err.message);
-      await sendShopMessage(token, chatId, `❌ Ошибка генерации ключа: ${escapeHtml(err.message)}`);
+      await sendShopMessage(token, chatId, `❌ Key generation error: ${escapeHtml(err.message)}`);
     }
   }
 }
@@ -514,7 +514,7 @@ async function processShopUpdate(shop, update) {
       const prodId = payloadObj.productId || payloadObj.product_id;
       const products = Array.isArray(shop.products) ? shop.products : [];
       const product = products.find(p => p.id === prodId) || products[0] || {
-        name: 'Подписка',
+        name: 'Subscription',
         duration_days: 30,
         plan: 'Standard'
       };
@@ -526,7 +526,7 @@ async function processShopUpdate(shop, update) {
           plan: product.plan || 'Standard',
           durationDays: Number(product.duration_days) || 30,
           customerName: `@${from.username || from.id} (TG: ${from.id})`,
-          notes: `Telegram Stars (${payment.total_amount} XTR, charge_id: ${payment.telegram_payment_charge_id}) в магазине "${shop.name}"`,
+          notes: `Telegram Stars (${payment.total_amount} XTR, charge_id: ${payment.telegram_payment_charge_id}) in the shop "${shop.name}"`,
           userId: shop.user_id,
           userRole: owner?.role || 'admin'
         });
@@ -536,22 +536,22 @@ async function processShopUpdate(shop, update) {
         await sendShopMessage(
           token,
           chatId,
-          `🎉 <b>Оплата Telegram Stars успешно получена!</b>\n\n` +
-          `📦 <b>Товар:</b> ${escapeHtml(product.name)}\n` +
-          `⏳ <b>Срок подписки:</b> <b>${product.duration_days} дней</b>\n\n` +
-          `🔑 <b>Ваш лицензионный ключ:</b>\n` +
+          `🎉 <b>Telegram Stars payment received successfully!</b>\n\n` +
+          `📦 <b>Product:</b> ${escapeHtml(product.name)}\n` +
+          `⏳ <b>Subscription term:</b> <b>${product.duration_days} days</b>\n\n` +
+          `🔑 <b>Your licence key:</b>\n` +
           `<code>${key}</code>\n\n` +
-          `<i>Нажмите на ключ выше, чтобы скопировать. Спасибо за покупку!</i>`,
+          `<i>Tap the key above to copy it. Thank you for your purchase!</i>`,
           {
             inline_keyboard: [
-              [{ text: '🔑 Мои покупки', callback_data: 'my_keys' }],
-              [{ text: '🛒 Каталог товаров', callback_data: 'catalog' }]
+              [{ text: '🔑 My purchases', callback_data: 'my_keys' }],
+              [{ text: '🛒 Product catalogue', callback_data: 'catalog' }]
             ]
           }
         );
 
         sendShopDiscordNotification(shop, {
-          title: '⭐️ Оплата Telegram Stars получена!',
+          title: '⭐️ Telegram Stars payment received!',
           productName: product.name,
           price: `${payment.total_amount} XTR`,
           durationDays: product.duration_days,
@@ -561,7 +561,7 @@ async function processShopUpdate(shop, update) {
         });
       } catch (err) {
         console.error('[Shop Bot Manager] Error creating license on successful Stars payment:', err.message);
-        await sendShopMessage(token, chatId, `⚠️ Оплата получена, но возникла ошибка выпуска ключа: ${escapeHtml(err.message)}. Свяжитесь с поддержкой.`);
+        await sendShopMessage(token, chatId, `⚠️ Payment received, but a key issue error occurred: ${escapeHtml(err.message)}. Contact support.`);
       }
       return;
     }
@@ -579,14 +579,14 @@ async function processShopUpdate(shop, update) {
       }
       if (cmd === '/help') {
         const text = 
-          `ℹ️ <b>Магазин «${escapeHtml(shop.name)}»</b>\n\n` +
-          `• <b>/start</b> — Открыть каталог товаров и тарифов\n` +
-          `• <b>/mykeys</b> — Список ваших активных лицензионных ключей\n` +
-          `• <b>/help</b> — Справка по работе с ботом\n\n` +
-          `<i>Все ключи выдаются автоматически после подтверждения оплаты.</i>`;
+          `ℹ️ <b>Shop “${escapeHtml(shop.name)}»</b>\n\n` +
+          `• <b>/start</b> — Open the product and plan catalogue\n` +
+          `• <b>/mykeys</b> — List your active licence keys\n` +
+          `• <b>/help</b> — Help with the bot\n\n` +
+          `<i>All keys are issued automatically after payment confirmation.</i>`;
         return sendShopMessage(token, chatId, text, {
           inline_keyboard: [
-            [{ text: '🛒 Открыть каталог', callback_data: 'catalog' }]
+            [{ text: '🛒 Open catalogue', callback_data: 'catalog' }]
           ]
         });
       }
@@ -629,12 +629,12 @@ async function startShopBot(shop) {
   let botInfo = null;
   try {
     botInfo = await callTelegramApi(shop.telegram_bot_token, 'getMe');
-    console.log(`[Shop Bot Manager] 🚀 Запущен бот для магазина "${shop.name}" (@${botInfo.username})`);
+    console.log(`[Shop Bot Manager] 🚀 Bot started for shop "${shop.name}" (@${botInfo.username})`);
     try {
       await callTelegramApi(shop.telegram_bot_token, 'deleteWebhook', { drop_pending_updates: false });
     } catch (_) {}
   } catch (err) {
-    console.warn(`[Shop Bot Manager] ❌ Ошибка проверки токена бота для магазина "${shop.name}":`, err.message);
+    console.warn(`[Shop Bot Manager] ❌ Bot token check error for shop "${shop.name}":`, err.message);
     if (err.errorCode === 401 || err.message.includes('Unauthorized') || err.message.includes('Not Found')) {
       sqlOps.updateShopBotStatus(shop.id, 'error');
     }
@@ -676,7 +676,7 @@ async function startShopBot(shop) {
               const freshShop = sqlOps.getShopById(shop.id) || shop;
               await processShopUpdate(freshShop, update);
             } catch (procErr) {
-              console.error(`[Shop Bot Manager] Ошибка обработки обновления (${shop.name}):`, procErr.message);
+              console.error(`[Shop Bot Manager] Update handling error (${shop.name}):`, procErr.message);
             }
           }
         }
@@ -684,7 +684,7 @@ async function startShopBot(shop) {
         if (loopSignal.aborted || err.name === 'AbortError') break;
 
         if (err.errorCode === 401 || err.message.includes('Unauthorized')) {
-          console.warn(`[Shop Bot Manager] 401 Unauthorized для магазина "${shop.name}". Остановка бота.`);
+          console.warn(`[Shop Bot Manager] 401 Unauthorized for shop "${shop.name}". Stopping the bot.`);
           sqlOps.updateShopBotStatus(shop.id, 'error');
           stopShop(shop.id);
           break;
@@ -705,7 +705,7 @@ function stopShop(shopId) {
       state.abortController.abort();
     } catch (_) {}
     activeBots.delete(shopId);
-    console.log(`[Shop Bot Manager] 🛑 Остановлен бот для магазина ID: ${shopId}`);
+    console.log(`[Shop Bot Manager] 🛑 Bot stopped for shop ID: ${shopId}`);
   }
 }
 
@@ -720,16 +720,16 @@ async function startOrRestartShop(shopId) {
 
 async function startAll() {
   const runningShops = sqlOps.getRunningShops();
-  console.log(`[Shop Bot Manager] Инициализация ботов автопродаж (настроено в базе: ${runningShops.length})`);
+  console.log(`[Shop Bot Manager] Initialising sales bots (configured in the database: ${runningShops.length})`);
   for (const shop of runningShops) {
     startShopBot(shop).catch(err => {
-      console.warn(`[Shop Bot Manager] Ошибка запуска бота для магазина "${shop.name}":`, err.message);
+      console.warn(`[Shop Bot Manager] Bot start error for shop "${shop.name}":`, err.message);
     });
   }
 }
 
 function stopAll() {
-  console.log(`[Shop Bot Manager] Остановка всех активных ботов (${activeBots.size})...`);
+  console.log(`[Shop Bot Manager] Stopping all active bots (${activeBots.size})...`);
   for (const [id] of activeBots) {
     stopShop(id);
   }

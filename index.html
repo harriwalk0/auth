@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS CDN для мгновенной отрисовки всех служебных классов и сброса стилей -->
+  <!-- Tailwind CSS CDN for instant rendering of all utility classes and style reset -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="halloween.css">
 </head>
 <body class="bg-[#000000] text-[#f5f5f7] antialiased selection:bg-[#2997ff] selection:text-white">
-  <!-- Глобальный баннер распродажи -->
+  <!-- Global sale banner -->
   <div id="global-sale-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-brand-blue/90 to-accent-purple/90 text-white text-xs py-2 px-4 text-center font-medium shadow-lg backdrop-blur-md flex items-center justify-center gap-3">
     <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider" id="sale-banner-badge">SALE</span>
     <span id="sale-banner-text">Special Offer</span>
@@ -50,16 +50,16 @@
   </div>
 
 
-  <!-- Фоновый динамический свет от курсора (Ambient Cursor Spotlight) -->
+  <!-- Ambient light driven by the cursor (Ambient Cursor Spotlight) -->
   <div id="ambient-glow" class="pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 opacity-60" aria-hidden="true"></div>
 
-  <!-- Тонкая фоновая сетка Apple Pro Grid -->
+  <!-- Thin background grid Apple Pro Grid -->
   <div class="fixed inset-0 z-0 bg-grid-pattern opacity-25 pointer-events-none" aria-hidden="true"></div>
 
-  <!-- Верхняя панель навигации (Apple Frosted Glass Capsule) -->
+  <!-- Top navigation bar (Apple Frosted Glass Capsule) -->
   <header id="main-header" class="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none" role="banner">
     <nav class="nav-glass relative flex items-center justify-between w-full max-w-5xl px-4 sm:px-6 py-2.5 sm:py-3 rounded-full pointer-events-auto" aria-label="Primary Navigation">
-      <!-- Логотип -->
+      <!-- Logo -->
       <a href="#" id="nav-brand" class="nav-brand flex items-center gap-2 group flex-shrink-0" aria-label="LarpAuth Home">
         <span class="nav-logo-text font-bold text-base sm:text-lg tracking-tight text-white select-none">LarpAuth</span>
       </a>
@@ -105,9 +105,9 @@
   </header>
 
   <main id="main-content" class="relative z-10 pb-24 overflow-hidden">
-    <!-- Секция HERO (Apple Keynote Style) с фоновым видео Play1.mp4 -->
+    <!-- Section HERO (Apple Keynote Style) with background video Play1.mp4 -->
     <section id="hero" class="hero-section relative w-full pt-32 sm:pt-36 pb-16 sm:pb-24 overflow-hidden">
-      <!-- Фоновое видео контейнер в границах Hero секции -->
+      <!-- Background video container inside the Hero section -->
       <div class="hero-video-container pointer-events-none select-none" aria-hidden="true">
         <video 
           id="hero-bg-video"
@@ -122,15 +122,15 @@
           <source src="media/Play1.mp4" type="video/mp4">
           <source src="Play1.mp4" type="video/mp4">
         </video>
-        <!-- Премиальный оверлей и плавное растворение в черный фон -->
+        <!-- Premium overlay and smooth dissolve into the black background -->
         <div class="hero-video-overlay"></div>
         <div class="hero-video-fade-top"></div>
         <div class="hero-video-fade-bottom"></div>
       </div>
 
-      <!-- Контент HERO (Поверх видео слоя, z-10) -->
+      <!-- Content HERO (Above the video layer, z-10) -->
       <div class="hero-content relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-5xl">
-        <!-- Версионный бейдж -->
+        <!-- Version badge -->
         <div class="hero-badge-blur inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md mb-8">
           <span class="flex h-2 w-2 relative">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-security opacity-75"></span>
@@ -144,7 +144,7 @@
           </span>
         </div>
 
-        <!-- Главный дисплейный заголовок с BlurText анимацией -->
+        <!-- Main display heading with BlurText animation -->
         <h1 class="hero-title text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08] mb-6 select-none">
           <span class="blur-word" style="--delay: 100ms;">Impenetrable</span>
           <span class="blur-word" style="--delay: 190ms;">armor</span>
@@ -193,7 +193,7 @@
           </a>
         </div>
 
-        <!-- Метрики доверия (Trust Metric Strip) с BlurFade анимацией -->
+        <!-- Trust metrics (Trust Metric Strip) with BlurFade animation -->
         <div class="metric-strip grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-xl">
           <div class="hero-metric-card p-3 text-center" style="--delay: 1700ms;">
             <div class="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white tabular-nums">99.99%</div>
@@ -283,10 +283,10 @@
     </div>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ И РЕГИСТРАЦИИ (Apple Frosted Sheet) -->
+  <!-- SIGN-IN AND SIGN-UP MODAL (Apple Frosted Sheet) -->
   <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="auth-card relative w-full max-w-md p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14]/95 shadow-2xl max-h-[92vh] overflow-y-auto custom-scrollbar">
-      <!-- Кнопка закрытия окна -->
+      <!-- Window close button -->
       <button id="auth-close-btn" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="18" y1="6" x2="6" y2="18"/>
@@ -399,7 +399,7 @@
         </button>
       </form>
 
-      <!-- ФОРМА РЕГИСТРАЦИИ -->
+      <!-- SIGN-UP FORM -->
       <form id="form-register" class="space-y-4 hidden">
         <div>
           <label for="reg-name" class="block text-xs font-medium text-secondary mb-1.5">Name or Studio Name</label>
@@ -421,9 +421,9 @@
           </div>
         </div>
 
-        <!-- Проверка безопасности -->
+        <!-- Security check -->
         <div id="reg-meme-captcha" class="LarpShield-captcha-box rounded-2xl p-3.5 my-2.5 space-y-3 border border-white/10 bg-white/[0.02]">
-          <!-- Хедер виджета -->
+          <!-- Widget header -->
           <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <div class="flex flex-col">
               <span class="text-[10px] uppercase tracking-wider text-white/50 font-medium">Confirmation</span>
@@ -441,14 +441,14 @@
             </button>
           </div>
 
-          <!-- Выбор изображения -->
+          <!-- Image selection -->
           <div>
             <div id="reg-captcha-grid" class="grid grid-cols-4 gap-2">
-              <!-- 4 карточки -->
+              <!-- 4 card -->
             </div>
           </div>
 
-          <!-- Ползунки -->
+          <!-- Sliders -->
           <div class="pt-2 border-t border-white/[0.06] space-y-2">
             <div class="text-[11px] text-white/60 font-medium">
               Slide the sliders to the right
@@ -484,9 +484,9 @@
         </button>
       </form>
 
-      <!-- 2FA КОНТЕЙНЕР -->
+      <!-- 2FA CONTAINER -->
       <div id="login-2fa-container" class="hidden text-center py-4 space-y-4">
-        <!-- View 1: Ожидание в Telegram боте -->
+        <!-- View 1: Waiting in Telegram bot -->
         <div id="login-2fa-tg-view" class="space-y-4">
           <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-blue/20 border border-brand-blue/30 flex items-center justify-center text-brand-blue">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -515,7 +515,7 @@
           </div>
         </div>
 
-        <!-- View 2: Ввод 6-значного кода CodeSlots -->
+        <!-- View 2: 6-digit code entry CodeSlots -->
         <div id="login-2fa-code-view" class="hidden space-y-4">
           <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -606,7 +606,7 @@
   <div id="payment-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md hidden" role="dialog" aria-modal="true">
     <div class="relative w-full max-w-[960px] rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-[#0c0e18] text-white flex flex-col animate-in fade-in zoom-in-95 duration-200">
 
-      <!-- Хедер модального окна в стиле LarpAuth -->
+      <!-- Modal header in the style of LarpAuth -->
       <div class="px-6 py-4 border-b border-white/[0.08] bg-[#111322] flex items-center justify-between select-none">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center text-brand-blue text-sm shadow-glow-sm">
@@ -627,7 +627,7 @@
 
       <div class="flex flex-col md:flex-row flex-1 overflow-y-auto md:overflow-hidden max-h-[85vh]">
 
-        <!-- Левая колонка: выбор способов оплаты -->
+        <!-- Left column: payment method selection -->
         <div class="w-full md:w-[54%] p-5 sm:p-6 bg-[#080911]/90 border-b md:border-b-0 md:border-r border-white/[0.08] overflow-y-auto custom-scrollbar flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3.5">
@@ -648,7 +648,7 @@
           </div>
         </div>
 
-        <!-- Правая колонка: параметры заказа -->
+        <!-- Right column: order parameters -->
         <div class="w-full md:w-[46%] p-5 sm:p-7 flex flex-col justify-between bg-[#0d0f19] overflow-y-auto custom-scrollbar">
 
           <div id="pay-view-form">
@@ -656,7 +656,7 @@
               Purchase «Developer Pro (30 days)»
             </h3>
 
-            <!-- Выбор периода -->
+            <!-- Period selection -->
             <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#141624] border border-white/10 mb-5 select-none" role="tablist">
               <button type="button" class="pay-period-btn active text-center cursor-pointer" data-days="30" data-label="for 30 days">
                 30 days
@@ -669,7 +669,7 @@
               </button>
             </div>
 
-            <!-- Привязка к аккаунту -->
+            <!-- Account binding -->
             <div class="mb-4">
               <div id="pay-user-box" class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs">
                 <span class="text-secondary">Link to account:</span>
@@ -685,7 +685,7 @@
               </div>
             </div>
 
-            <!-- Стоимость -->
+            <!-- Price -->
             <div class="text-lg font-bold text-white mb-4 flex items-baseline gap-2.5">
               <span class="text-secondary font-normal">Total:</span>
               <span id="pay-modal-price" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums">1 990</span>
@@ -693,7 +693,7 @@
               <span id="pay-discount-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">-15%</span>
             </div>
 
-            <!-- Промокод -->
+            <!-- Promo code -->
             <div class="mb-4">
               <div class="relative">
                 <input 
@@ -711,7 +711,7 @@
 
             <div id="pay-error-banner" class="hidden mb-3 p-3 rounded-xl bg-accent-crimson/15 border border-accent-crimson/30 text-accent-crimson text-xs font-bold text-center font-mono"></div>
 
-            <!-- SlideCommit: Слайдер подтверждения оплаты (Slide to pay) -->
+            <!-- SlideCommit: Payment confirmation slider (Slide to pay) -->
             <div id="slide-commit" class="slide-commit-container w-full mb-3" style="--track-color: #151726; --handle-color: #ffffff; --success-color: #22c55e; --danger-color: #e5484d;">
               <div 
                 id="slide-commit-track" 
@@ -723,10 +723,10 @@
                 aria-valuemax="100"
                 aria-valuenow="0"
               >
-                <!-- Заливка прогресса (Fill Track) -->
+                <!-- Progress fill (Fill Track) -->
                 <div id="slide-commit-fill" class="slide-commit-fill absolute left-0 top-0 bottom-0 pointer-events-none rounded-[28px]"></div>
 
-                <!-- Лейбл слайдера с анимацией мерцания (Shimmer) -->
+                <!-- Slider label with shimmer animation (Shimmer) -->
                 <div id="slide-commit-label" class="slide-commit-label absolute inset-0 flex items-center justify-center pointer-events-none text-xs sm:text-sm font-semibold tracking-wide text-white/90 pl-14 pr-4">
                   <span class="slide-shimmer-text flex items-center gap-2">
                     <span id="slide-label-text">Slide to pay</span>
@@ -735,7 +735,7 @@
                   </span>
                 </div>
 
-                <!-- Ползунок слайдера (Handle) -->
+                <!-- Slider handle (Handle) -->
                 <div id="slide-commit-handle" class="slide-commit-handle absolute left-1 top-1 bottom-1 w-[48px] h-[48px] rounded-full flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing z-10">
                   <svg id="slide-icon-lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="2.5" class="transition-opacity">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -756,7 +756,7 @@
               </div>
             </div>
 
-            <!-- Скрытая кнопка для доступности и обратной совместимости -->
+            <!-- Hidden button for accessibility and backward compatibility -->
             <button type="button" id="btn-pay-proceed" class="hidden" aria-hidden="true">
               <span id="btn-pay-proceed-label">Pay via Platega</span>
             </button>
@@ -769,7 +769,7 @@
               <span class="font-black tracking-wider bg-black text-white px-1.5 py-0.5 rounded text-[10px]">FUNPAY</span>
             </button>
 
-            <!-- Инфо-блок -->
+            <!-- Info block -->
             <div class="mt-2 p-3 rounded-xl bg-white/[0.02] border border-white/[0.08]">
               <div class="flex items-center gap-1.5 text-xs font-semibold text-white/90 mb-1">
                 <i class="bi bi-lightning-charge-fill text-accent-security"></i>
@@ -856,7 +856,7 @@
             </button>
           </div>
 
-          <!-- Кнопка закрытия/отмены внизу -->
+          <!-- Close button/cancel at the bottom -->
           <div class="flex items-center justify-center pt-3 border-t border-white/[0.06] mt-4">
             <button type="button" id="btn-pay-cancel" class="text-xs text-secondary hover:text-white transition-colors cursor-pointer py-1 px-3">
               Cancel and close
@@ -870,19 +870,19 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Profile важного человека -->
+  <!-- Modal window: Profile of the featured person -->
   <div id="modal-person-profile" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-2xl hidden" role="dialog" aria-modal="true" style="display: none;">
     <div class="relative w-full max-w-lg p-6 sm:p-8 rounded-3xl border border-white/15 bg-[#0d0d14] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <!-- Фоновое свечение в шапке карточки -->
+      <!-- Background glow in the card header -->
       <div class="absolute -top-24 -left-24 w-60 h-60 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      <!-- Кнопка закрытия -->
+      <!-- Close button -->
       <button id="btn-close-person-modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-secondary hover:text-white flex items-center justify-center transition-colors cursor-pointer z-10" aria-label="Close"><i class="bi bi-x-lg text-xs"></i></button>
 
-      <!-- Шапка профиля -->
+      <!-- Profile header -->
       <div class="flex items-center gap-4 mb-6 relative z-10">
         <div id="person-modal-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex-shrink-0 overflow-hidden ring-2 ring-brand-blue/30 shadow-xl bg-black/40">
-          <!-- Аватарка -->
+          <!-- Avatar -->
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -906,7 +906,7 @@
         </div>
       </div>
 
-      <!-- Нижняя панель действий -->
+      <!-- Bottom action bar -->
       <div class="flex items-center justify-between gap-3 pt-4 border-t border-white/[0.08] relative z-10 flex-wrap">
         <div class="flex items-center gap-2.5 flex-wrap">
           <a id="person-modal-profile-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-apple-glow px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 text-white">
@@ -933,7 +933,7 @@
     </div>
   </div>
 
-  <!-- Интерактивный JS скрипт лендинга -->
+  <!-- Interactive JS landing script -->
   <script src="halloween.js"></script>
   <script src="app.js"></script>
   <script src="/en-translate.js"></script>

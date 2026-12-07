@@ -74,21 +74,21 @@ async function runAudit() {
     username: 'dev1_' + Date.now(),
     password: 'Password123!',
     company: 'Company 1',
-    plan: 'Без подписки'
+    plan: 'No subscription'
   });
   const dev2 = sqlOps.createUser({
     name: 'Dev Two',
     username: 'dev2_' + Date.now(),
     password: 'Password123!',
     company: 'Company 2',
-    plan: 'Без подписки'
+    plan: 'No subscription'
   });
   const adminUser = sqlOps.createUser({
     name: 'Admin User',
     username: 'admin_' + Date.now(),
     password: 'AdminPassword123!',
     company: 'UnoAuth HQ',
-    plan: 'Без подписки'
+    plan: 'No subscription'
   });
   db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(adminUser.id);
 
@@ -534,7 +534,7 @@ async function runAudit() {
         username: 'race_' + Date.now(),
         password: 'Password123!',
         company: 'Race Inc',
-        plan: 'Без подписки'
+        plan: 'No subscription'
       });
 
       const wh = await store.createWebhook({

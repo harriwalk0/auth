@@ -513,7 +513,7 @@ function getPlanLimits(planName, role) {
 function isFreePlan(planName) {
   if (!planName || typeof planName !== 'string') return true;
   const p = planName.toLowerCase().trim();
-  return p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
+  return p === 'free' || p === 'trial' || p.includes('starter') || p.includes('start') || p.includes('base') || p.includes('trial') || p.includes('free') || p.includes('no subscription');
 }
 
 function generateLicenseKey(plan = 'Developer Pro', prefix = '') {
@@ -1159,7 +1159,7 @@ const server = http.createServer(async (req, res) => {
       if (!user) {
         res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end(`<!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1213,7 +1213,7 @@ const server = http.createServer(async (req, res) => {
 
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`<!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -925,7 +925,7 @@ function patchExistingFlows() {
   };
 
   // license.expired — activate/verify throw with expiry wording after marking expired.
-  const expiredRe = /истек|просроч|expir/i;
+  const expiredRe = /expired|overdue|expir/i;
   wrap('activateLicense', {
     after: (_res, args, err) => {
       if (err && expiredRe.test(err.message || '')) emitExpired(args && args[0] && args[0].key);

@@ -37,18 +37,18 @@ namespace UnoAuthLoader
             get
             {
                 if (string.IsNullOrEmpty(ExpiresAt) || ExpiresAt.ToLowerInvariant().Contains("lifetime") || ExpiresAt.ToLowerInvariant().Contains("never"))
-                    return "Бессрочно (Lifetime)";
+                    return "Unlimited (Lifetime)";
 
                 if (DateTime.TryParse(ExpiresAt, out var expDate))
                 {
                     var span = expDate - DateTime.UtcNow;
                     if (span.TotalDays > 1)
-                        return $"Осталось: {(int)span.TotalDays} дн. {span.Hours} ч.";
+                        return $"Remaining: {(int)span.TotalDays} d {span.Hours} h.";
                     if (span.TotalHours > 1)
-                        return $"Осталось: {(int)span.TotalHours} ч. {span.Minutes} мин.";
+                        return $"Remaining: {(int)span.TotalHours} h. {span.Minutes} min.";
                     if (span.TotalMinutes > 0)
-                        return $"Осталось: {(int)span.TotalMinutes} мин.";
-                    return "Истёк срок действия";
+                        return $"Remaining: {(int)span.TotalMinutes} min.";
+                    return "Expired";
                 }
 
                 return ExpiresAt;
@@ -131,13 +131,13 @@ namespace UnoAuthLoader
         {
             if (LoaderConfig.EnableUnoShield && IsDebuggerAttached())
             {
-                LastError = "[UnoShield] Обнаружен активный отладчик";
+                LastError = "[UnoShield] Active debugger detected";
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(licenseKey))
             {
-                LastError = "Ключ лицензии не может быть пустым";
+                LastError = "The licence key cannot be empty";
                 return false;
             }
 
@@ -158,7 +158,7 @@ namespace UnoAuthLoader
                 bool valid = ExtractJsonBool(respBody, "valid");
                 if (!valid)
                 {
-                    LastError = "Лицензия не прошла проверку сервером";
+                    LastError = "The licence failed server validation";
                     return false;
                 }
 
@@ -173,7 +173,7 @@ namespace UnoAuthLoader
             }
             catch (Exception ex)
             {
-                LastError = $"Сетевая ошибка UnoAuth: {ex.Message}";
+                LastError = $"UnoAuth network error: {ex.Message}";
                 return false;
             }
         }
@@ -213,7 +213,7 @@ namespace UnoAuthLoader
             }
             catch (Exception ex)
             {
-                LastError = $"Ошибка проверки обновлений: {ex.Message}";
+                LastError = $"Update check error: {ex.Message}";
             }
             return info;
         }

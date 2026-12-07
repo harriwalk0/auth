@@ -222,75 +222,75 @@ function formatDiscordPayload(event, payloadObj, deliveryId) {
   };
 
   if (isTest) {
-    title = '🔔 UnoAuth Webhook • Тестовое уведомление';
-    description = data.message || 'Тестовая доставка успешно отправлена и получена!';
+    title = '🔔 UnoAuth Webhook • Test notification';
+    description = data.message || 'Test delivery sent and received successfully!';
     color = 0x2997ff;
-    if (data.triggered_by) addField('Инициатор', data.triggered_by, true);
-    if (data.timestamp) addField('Время события', new Date(data.timestamp).toLocaleString('ru-RU'), true);
+    if (data.triggered_by) addField('Triggered by', data.triggered_by, true);
+    if (data.timestamp) addField('Event time', new Date(data.timestamp).toLocaleString('en-US'), true);
   } else if (event.startsWith('license.')) {
     const key = data.key || data.id || 'N/A';
     if (event === 'license.created') {
-      title = '🔑 Новая лицензия создана';
+      title = '🔑 New licence created';
       color = 0x22c55e; // Green
     } else if (event === 'license.updated') {
-      title = '🔄 Лицензия продлена / обновлена';
+      title = '🔄 Licence extended / updated';
       color = 0x3b82f6; // Blue
     } else if (event === 'license.revoked') {
-      title = '🚫 Лицензия отозвана';
+      title = '🚫 Licence revoked';
       color = 0xef4444; // Red
     } else if (event === 'license.expired') {
-      title = '⏳ Лицензия истекла';
+      title = '⏳ Licence expired';
       color = 0xf59e0b; // Amber
     }
-    addField('Ключ', `\`${key}\``, false);
-    if (data.plan) addField('План / Тариф', data.plan, true);
-    if (data.appName || data.app_id) addField('Приложение', data.appName || data.app_id, true);
-    if (data.customer_name) addField('Клиент', data.customer_name, true);
-    if (data.duration_days) addField('Срок (дней)', String(data.duration_days), true);
-    if (data.expires_at) addField('Истекает', new Date(data.expires_at).toLocaleString('ru-RU'), true);
+    addField('Key', `\`${key}\``, false);
+    if (data.plan) addField('Plan / Plan', data.plan, true);
+    if (data.appName || data.app_id) addField('Application', data.appName || data.app_id, true);
+    if (data.customer_name) addField('Client', data.customer_name, true);
+    if (data.duration_days) addField('Term (days)', String(data.duration_days), true);
+    if (data.expires_at) addField('Expires', new Date(data.expires_at).toLocaleString('ru-RU'), true);
   } else if (event.startsWith('order.')) {
     if (event === 'order.paid') {
-      title = '💰 Заказ успешно оплачен!';
+      title = '💰 Order paid successfully!';
       color = 0x10b981; // Emerald
     } else if (event === 'order.refunded') {
-      title = '↩️ Оформлен возврат по заказу';
+      title = '↩️ Refund issued for order';
       color = 0xef4444; // Red
     } else {
-      title = '🛒 Создан новый заказ';
+      title = '🛒 New order created';
       color = 0x3b82f6; // Blue
     }
-    if (data.amount !== undefined) addField('Сумма', `${data.amount} ${data.currency || 'USD'}`, true);
-    if (data.plan) addField('Тариф', data.plan, true);
-    if (data.customer_name || data.customer_id) addField('Покупатель', data.customer_name || data.customer_id, true);
-    if (data.payment_method) addField('Метод оплаты', data.payment_method, true);
-    if (data.status) addField('Статус', data.status, true);
+    if (data.amount !== undefined) addField('Amount', `${data.amount} ${data.currency || 'USD'}`, true);
+    if (data.plan) addField('Plan', data.plan, true);
+    if (data.customer_name || data.customer_id) addField('Buyer', data.customer_name || data.customer_id, true);
+    if (data.payment_method) addField('Payment method', data.payment_method, true);
+    if (data.status) addField('Status', data.status, true);
   } else if (event.startsWith('user.')) {
     if (event === 'user.created') {
-      title = '👤 Зарегистрирован новый пользователь';
+      title = '👤 New user registered';
       color = 0xa855f7; // Purple
     } else if (event === 'user.login') {
-      title = '🔐 Вход пользователя в систему';
+      title = '🔐 User signed in';
       color = 0x0ea5e9; // Sky
     } else if (event === 'user.logout') {
-      title = '🚪 Выход пользователя';
+      title = '🚪 User signed out';
       color = 0x6b7280; // Gray
     } else if (event === 'user.deleted') {
-      title = '🗑️ Пользователь удален';
+      title = '🗑️ User deleted';
       color = 0xef4444; // Red
     } else {
-      title = '👤 Профиль пользователя обновлен';
+      title = '👤 User profile updated';
       color = 0x3b82f6; // Blue
     }
-    addField('Пользователь', data.username || data.name || data.id || 'N/A', true);
-    if (data.role) addField('Роль', data.role, true);
+    addField('User', data.username || data.name || data.id || 'N/A', true);
+    if (data.role) addField('Role', data.role, true);
     if (data.email) addField('Email', data.email, true);
   } else if (event.startsWith('session.')) {
-    title = event === 'session.created' ? '📱 Новая активная сессия' : '🛑 Сессия пользователя завершена';
+    title = event === 'session.created' ? '📱 New active session' : '🛑 User session ended';
     color = 0x6366f1; // Indigo
-    if (data.user_id) addField('Пользователь', data.user_id, true);
-    if (data.token_prefix) addField('Префикс сессии', `\`${data.token_prefix}...\``, true);
+    if (data.user_id) addField('User', data.user_id, true);
+    if (data.token_prefix) addField('Session prefix', `\`${data.token_prefix}...\``, true);
   } else {
-    description = `Событие: **${event}**`;
+    description = `Event: **${event}**`;
     for (const [k, v] of Object.entries(data)) {
       if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
         addField(k, String(v), true);
@@ -303,7 +303,7 @@ function formatDiscordPayload(event, payloadObj, deliveryId) {
     color,
     fields: fields.length > 0 ? fields : undefined,
     footer: {
-      text: `UnoAuth • Доставка: ${deliveryId || (payloadObj && payloadObj.id) || 'dlv'}`,
+      text: `UnoAuth • Delivery: ${deliveryId || (payloadObj && payloadObj.id) || 'dlv'}`,
       icon_url: 'https://unoauth.su/assets/icon.png',
     },
     timestamp: (payloadObj && payloadObj.created_at) || new Date().toISOString(),

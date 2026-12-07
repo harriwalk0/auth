@@ -581,7 +581,7 @@ async function runSuite() {
       assert.strictEqual(blockedRes.statusCode, 429, '4th request should exceed rate limit');
       assert.strictEqual(blockedRes.body.code, 'RATE_LIMIT_EXCEEDED');
       assert.ok(blockedRes.headers['retry-after']);
-      assert.ok(blockedRes.body.error.includes('Превышен лимит запросов для API ключа'));
+      assert.ok(blockedRes.body.error.includes('Request limit exceeded for the API key'));
 
       // Independent key should NOT be rate limited
       const otherKeyRes = await request({
@@ -633,7 +633,7 @@ async function runSuite() {
         headers: { 'Authorization': `Bearer ${userBKey}` }
       });
       assert.ok(res.statusCode === 403 || res.statusCode === 400, `Expected 403 or 400, got ${res.statusCode}`);
-      assert.strictEqual(res.body.error, 'У вас нет прав на отзыв этого API ключа');
+      assert.strictEqual(res.body.error, 'You do not have permission to revoke this API key');
     });
 
     await test('ANTI-IDOR: Bob cannot rotate Alice API key (returns 403/400 with forbidden error)', async () => {
@@ -647,7 +647,7 @@ async function runSuite() {
         expiresInDays: 30
       });
       assert.ok(res.statusCode === 403 || res.statusCode === 400, `Expected 403 or 400, got ${res.statusCode}`);
-      assert.strictEqual(res.body.error, 'У вас нет прав на ротацию этого API ключа');
+      assert.strictEqual(res.body.error, 'You do not have permission to rotate this API key');
     });
 
     await test('ANTI-IDOR: Bob cannot see Alice applications via API key', async () => {

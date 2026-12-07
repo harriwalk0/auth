@@ -129,7 +129,7 @@ public class UnoShield {
 
     private static LicenseSession authenticateCloud(String appSlug, String key, String hwid) throws SecurityException {
         if (key == null || key.trim().isEmpty()) {
-            throw new SecurityException("Лицензионный ключ не может быть пустым.");
+            throw new SecurityException("The licence key cannot be empty.");
         }
 
         String jsonPayload = "{"
@@ -170,7 +170,7 @@ public class UnoShield {
         } catch (SecurityException se) {
             throw se;
         } catch (Exception e) {
-            throw new SecurityException("Сбой связи с сервером защиты UnoAuth: " + e.getMessage());
+            throw new SecurityException("Communication with the UnoAuth protection server failed: " + e.getMessage());
         }
     }
 
@@ -200,8 +200,8 @@ public class UnoShield {
                         if (code != 200) {
                             String err = readStream(conn.getErrorStream());
                             String msg = extractJsonField(err, "error");
-                            System.err.println("\n\u001B[31m[CRITICAL KILLSWITCH ACTIVATED]\u001B[0m Лицензия отозвана на сервере: " + msg);
-                            System.err.println("Программа будет принудительно остановлена для предотвращения несанкционированного доступа.");
+                            System.err.println("\n\u001B[31m[CRITICAL KILLSWITCH ACTIVATED]\u001B[0m The licence was revoked on the server: " + msg);
+                            System.err.println("The program will be forcibly terminated to prevent unauthorised access.");
                             System.exit(137);
                         }
                     } catch (InterruptedException e) {

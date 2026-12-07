@@ -78,7 +78,7 @@ async function runTests() {
   await test('CONFIG_SCHEMA contains telegram group with required items', () => {
     const { CONFIG_SCHEMA } = require('../db.js');
     assert.ok(CONFIG_SCHEMA.telegram, 'CONFIG_SCHEMA.telegram must exist');
-    assert.strictEqual(CONFIG_SCHEMA.telegram.title, 'Telegram Бот & Сообщество');
+    assert.strictEqual(CONFIG_SCHEMA.telegram.title, 'Telegram Bot & Community
 
     const keys = CONFIG_SCHEMA.telegram.items.map(it => it.key);
     assert.ok(keys.includes('UNAUTH_TELEGRAM_BOT_TOKEN'), 'Must contain UNAUTH_TELEGRAM_BOT_TOKEN');

@@ -105,7 +105,7 @@ async function runTests() {
       action: 'test.event.created',
       targetType: 'test',
       targetId: 'tst-100',
-      details: 'Тестовое проверочное событие',
+      details: 'Test verification event',
       ip: '192.168.1.100',
       userAgent: 'UnoTestAgent/1.0',
       metadata: { sampleKey: 'sampleValue', num: 42 }
@@ -133,7 +133,7 @@ async function runTests() {
 
     // Verify row was NOT modified
     const row = db.prepare("SELECT details FROM audit_logs WHERE id = ?").get(sampleLogId);
-    assert.strictEqual(row.details, 'Тестовое проверочное событие');
+    assert.strictEqual(row.details, 'Test verification event');
   });
 
   await test('IMMUTABILITY: Direct DELETE from audit_logs is rejected by SQLite trigger', () => {
@@ -165,7 +165,7 @@ async function runTests() {
       action: 'security.secrets_test',
       targetType: 'user',
       targetId: 'usr-sec-1',
-      details: 'Пользователь обновил пароль MySuperSecretPass!123 с токеном uno_sess_987654321',
+      details: 'User updated password MySuperSecretPass!123 with token uno_sess_987654321',
       ip: '127.0.0.1',
       metadata: {
         username: 'victim_user',

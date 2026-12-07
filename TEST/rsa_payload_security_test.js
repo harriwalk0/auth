@@ -143,7 +143,7 @@ async function runSuite() {
 
     assert.throws(
       () => rsa.decryptPayload(sPriv, tampered),
-      /целостность|подмена/i
+      /integrity|tampering/i
     );
   });
 

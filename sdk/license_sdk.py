@@ -32,19 +32,19 @@ from cryptography.exceptions import InvalidSignature
 
 class TamperingDetectedError(Exception):
     """
-    Выбрасывается при обнаружении любого вмешательства в трафик,
-    подделки цифровой подписи, повреждения шифротекста или атаки повторного воспроизведения.
+    Thrown when any traffic tampering is detected,
+    digital signature forging, ciphertext corruption, or a replay attack.
     """
     pass
 
 
 class LicenseError(Exception):
-    """Базовое исключение для бизнес-ошибок лицензирования (недействительна, истекла, бан)."""
+    """Base exception for licensing business errors (invalid, expired, banned)."""
     pass
 
 
 def canonical_json(data: Any) -> str:
-    """Детерминированная каноническая сериализация JSON для криптографической подписи."""
+    """Deterministic canonical JSON serialisation for cryptographic signing."""
     return json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
 
 
@@ -58,13 +58,13 @@ class UnoAuthLicenseSDK:
         verify_tls: bool = True
     ):
         """
-        Инициализирует защищённый клиент UnoAuth.
+        Initialises the secure UnoAuth client.
 
-        :param app_id: Идентификатор приложения (например, 'yagey')
-        :param server_url: Базовый URL сервера (по умолчанию 'https://unoauth.su')
-        :param app_secret: Общий секрет приложения для деривации сессионного ключа (опционально)
-        :param server_pub_key_pem: Зашитый PEM открытого ключа сервера для защиты от MITM (опционально)
-        :param verify_tls: Строгая проверка TLS/SSL сертификата (по умолчанию True, никогда не отключать в проде!)
+        :param app_id: Application identifier (e.g. 'yagey')
+        :param server_url: Server base URL (default 'https://unoauth.su')
+        :param app_secret: Shared application secret for session key derivation (optional)
+        :param server_pub_key_pem: Pinned server public key PEM for MITM protection (optional)
+        :param verify_tls: Strict TLS/SSL certificate verification (default True, never disable in production!)
         """
         self.app_id = str(app_id).strip()
         self.server_url = str(server_url).rstrip('/')
@@ -81,7 +81,7 @@ class UnoAuthLicenseSDK:
             "Content-Type": "application/json"
         })
 
-        # Генерация пары ключей RSA-2048 клиента
+        # Generating the client's RSA-2048 key pair
         self._private_key = rsa.generate_private_key(
             public_exponent=65537,
             key_size=2048
@@ -97,8 +97,8 @@ class UnoAuthLicenseSDK:
 
     def get_challenge(self, hwid: str) -> Dict[str, Any]:
         """
-        Запрашивает одноразовый challenge-токен у сервера UnoAuth.
-        TTL токена: 120 секунд.
+        Requests a one-time challenge token from the UnoAuth server.
+        TTL token lifetime: 120 seconds.
         """
         url = f"{self.server_url}/api/v1/license/challenge"
         client_nonce = secrets.token_hex(16)
@@ -111,36 +111,36 @@ class UnoAuthLicenseSDK:
         try:
             resp = self.session.post(url, json=payload, verify=self.verify_tls, timeout=15)
         except Exception as ex:
-            raise LicenseError(f"Ошибка соединения с сервером UnoAuth: {ex}") from ex
+            raise LicenseError(f"UnoAuth server connection error: {ex}") from ex
 
         if resp.status_code != 200:
-            raise LicenseError(f"Не удалось получить challenge: HTTP {resp.status_code} - {resp.text}")
+            raise LicenseError(f"Failed to obtain challenge: HTTP {resp.status_code} - {resp.text}")
 
         data = resp.json()
         if not data.get("challengeToken"):
-            raise LicenseError(f"Некорректный ответ от сервера challenge: {data}")
+            raise LicenseError(f"Invalid response from the challenge server: {data}")
 
-        # Сохраняем открытый ключ сервера, если не был предварительно зашит
+        # Save the server public key if it was not pinned in advance
         if not self.server_pub_key_pem and data.get("serverPubKey"):
             self.server_pub_key_pem = data["serverPubKey"].strip()
 
         return data
 
     def _compute_challenge_answer(self, challenge_token: str, key: str, hwid: str) -> str:
-        """Вычисляет HMAC-SHA256 ответ на challenge."""
+        """Computes the HMAC-SHA256 challenge response."""
         msg = f"{key}:{hwid}:{self.app_id}".encode('utf-8')
         return hmac.new(challenge_token.encode('utf-8'), msg, hashlib.sha256).hexdigest()
 
     def _pack_envelope(self, payload: Dict[str, Any], challenge_token: str, challenge_answer: str) -> tuple[Dict[str, Any], bytes]:
         """
-        Формирует защищённый криптографический конверт:
-        - AES-256-GCM шифрование
-        - RSA-SHA256 цифровая подпись клиента
+        Builds a secure cryptographic envelope:
+        - AES-256-GCM encryption
+        - RSA-SHA256 client digital signature
         """
         now_ts = int(time.time())
         nonce = secrets.token_hex(16)
 
-        # Вычисление сессионного ключа (32 байта)
+        # Computing the session key (32 bytes)
         encrypted_key_b64 = None
         if self.app_secret:
             session_key = hmac.new(
@@ -151,7 +151,7 @@ class UnoAuthLicenseSDK:
         else:
             session_key = secrets.token_bytes(32)
             if not self.server_pub_key_pem:
-                raise LicenseError("Отсутствует открытый ключ сервера RSA для шифрования")
+                raise LicenseError("Missing RSA server public key for encryption")
 
             server_pub = serialization.load_pem_public_key(self.server_pub_key_pem.encode('utf-8'))
             enc_key_raw = server_pub.encrypt(
@@ -164,7 +164,7 @@ class UnoAuthLicenseSDK:
             )
             encrypted_key_b64 = base64.b64encode(enc_key_raw).decode('ascii')
 
-        # Подготовка полного полезного груза для шифрования
+        # Preparing the full payload for encryption
         inner_data = {
             **payload,
             "timestamp": now_ts,
@@ -175,10 +175,10 @@ class UnoAuthLicenseSDK:
         }
         json_bytes = canonical_json(inner_data).encode('utf-8')
 
-        # Шифрование AES-256-GCM
+        # AES-256-GCM encryption
         iv = secrets.token_bytes(12)
         aesgcm = AESGCM(session_key)
-        # encrypt возвращает ciphertext + 16 байт authTag в конце
+        # encrypt returns ciphertext + 16-byte authTag at the end
         ct_with_tag = aesgcm.encrypt(iv, json_bytes, None)
         ct_raw = ct_with_tag[:-16]
         tag_raw = ct_with_tag[-16:]
@@ -187,8 +187,8 @@ class UnoAuthLicenseSDK:
         iv_hex = iv.hex()
         tag_hex = tag_raw.hex()
 
-        # RSA-SHA256 цифровая подпись клиента
-        # Формат: timestamp.nonce.ciphertext
+        # RSA-SHA256 client digital signature
+        # Format: timestamp.nonce.ciphertext
         signed_content = f"{now_ts}.{nonce}.{ct_b64}".encode('utf-8')
         signature_raw = self._private_key.sign(
             signed_content,
@@ -221,18 +221,18 @@ class UnoAuthLicenseSDK:
 
     def _unpack_and_verify_response(self, resp_data: Dict[str, Any], session_key: bytes) -> Dict[str, Any]:
         """
-        Проверяет ответ сервера:
-        1. Проверяет цифровую подпись сервера (RSA-SHA256)
-        2. Расшифровывает AES-256-GCM и сверяет AuthTag
-        3. При малейшем несоответствии выбрасывает TamperingDetectedError
+        Verifies the server response:
+        1. Verifies the server digital signature (RSA-SHA256)
+        2. Decrypts AES-256-GCM and checks the AuthTag
+        3. Throws TamperingDetectedError on the slightest mismatch
         """
         if not isinstance(resp_data, dict):
-            raise TamperingDetectedError("Антиподмена сработала: подпись или шифр не сошлись! Неверный формат ответа")
+            raise TamperingDetectedError("Anti-tamper triggered: signature or ciphertext mismatch! Invalid response format")
 
         if not resp_data.get("isEncrypted") and not resp_data.get("ciphertext"):
             if resp_data.get("error"):
                 raise LicenseError(resp_data.get("error"))
-            raise TamperingDetectedError("Антиподмена сработала: подпись или шифр не сошлись! Ответ не защищен шифрованием")
+            raise TamperingDetectedError("Anti-tamper triggered: signature or ciphertext mismatch! The response is not protected with encryption")
 
         server_sig_b64 = resp_data.get("signature")
         ct_b64 = resp_data.get("ciphertext")
@@ -242,12 +242,12 @@ class UnoAuthLicenseSDK:
         resp_nonce = resp_data.get("nonce")
 
         if not all([server_sig_b64, ct_b64, iv_hex, tag_hex, resp_ts, resp_nonce]):
-            raise TamperingDetectedError("Антиподмена сработала: подпись или шифр не сошлись! Отсутствуют обязательные поля подписи/шифра")
+            raise TamperingDetectedError("Anti-tamper triggered: signature or ciphertext mismatch! Required signature fields missing/cipher")
 
-        # 1. Проверка RSA-подписи сервера
+        # 1. Verifying the server RSA signature
         server_pub_pem = self.server_pub_key_pem or resp_data.get("serverPublicKey")
         if not server_pub_pem:
-            raise TamperingDetectedError("Антиподмена сработала: подпись или шифр не сошлись! Неизвестен открытый ключ сервера")
+            raise TamperingDetectedError("Anti-tamper triggered: signature or ciphertext mismatch! Unknown server public key")
 
         try:
             server_pub = serialization.load_pem_public_key(server_pub_pem.encode('utf-8'))
@@ -255,11 +255,11 @@ class UnoAuthLicenseSDK:
             sig_raw = base64.b64decode(server_sig_b64)
             server_pub.verify(sig_raw, signed_data, padding.PKCS1v15(), hashes.SHA256())
         except InvalidSignature:
-            raise TamperingDetectedError("Антиподмена сработала: подпись или шифр не сошлись!") from None
+            raise TamperingDetectedError("Anti-tamper triggered: signature or ciphertext mismatch!") from None
         except Exception as ex:
-            raise TamperingDetectedError(f"Антиподмена сработала: подпись или шифр не сошлись! Ошибка проверки: {ex}") from ex
+            raise TamperingDetectedError(f"Anti-tamper triggered: signature or ciphertext mismatch! Verification error: {ex}") from ex
 
-        # 2. Определение сессионного ключа для расшифровки ответа
+        # 2. Determining the session key to decrypt the response
         actual_key = session_key
         if resp_data.get("encryptedKey"):
             try:
@@ -273,9 +273,9 @@ class UnoAuthLicenseSDK:
                     )
                 )
             except Exception as ex:
-                raise TamperingDetectedError(f"Антиподмена сработала: подпись или шифр не сошлись! Ключ не расшифрован: {ex}") from ex
+                raise TamperingDetectedError(f"Anti-tamper triggered: signature or ciphertext mismatch! Key not decrypted: {ex}") from ex
 
-        # 3. Расшифровка AES-256-GCM с проверкой целостности AuthTag
+        # 3. AES-256-GCM decryption with AuthTag integrity verification
         try:
             iv = bytes.fromhex(iv_hex)
             tag = bytes.fromhex(tag_hex)
@@ -284,16 +284,16 @@ class UnoAuthLicenseSDK:
             decrypted_bytes = aesgcm.decrypt(iv, ct + tag, None)
             return json.loads(decrypted_bytes.decode('utf-8'))
         except Exception:
-            raise TamperingDetectedError("Антиподмена сработала: подпись или шифр не сошлись!") from None
+            raise TamperingDetectedError("Anti-tamper triggered: signature or ciphertext mismatch!") from None
 
     def _execute_license_request(self, endpoint: str, key: str, hwid: str) -> Dict[str, Any]:
-        """Универсальный защищённый вызов активации или проверки лицензии."""
-        # Шаг 1: Получение одноразового challenge
+        """Universal secure call for licence activation or verification."""
+        # Step 1: Obtaining a one-time challenge
         ch = self.get_challenge(hwid)
         challenge_token = ch["challengeToken"]
         challenge_answer = self._compute_challenge_answer(challenge_token, key, hwid)
 
-        # Шаг 2: Упаковка полезной нагрузки в шифрованный и подписанный конверт
+        # Step 2: Packing the payload into an encrypted and signed envelope
         payload = {
             "key": str(key).strip(),
             "hwid": str(hwid).strip(),
@@ -301,24 +301,24 @@ class UnoAuthLicenseSDK:
         }
         envelope, session_key = self._pack_envelope(payload, challenge_token, challenge_answer)
 
-        # Шаг 3: Передача на сервер
+        # Step 3: Sending to the server
         url = f"{self.server_url}{endpoint}"
         try:
             resp = self.session.post(url, json=envelope, verify=self.verify_tls, timeout=15)
         except Exception as ex:
-            raise LicenseError(f"Сетевой сбой при обращении к {endpoint}: {ex}") from ex
+            raise LicenseError(f"Network failure when contacting {endpoint}: {ex}") from ex
 
-        # Обработка ответов безопасности
+        # Processing security responses
         if resp.status_code == 403:
             try:
                 err_data = resp.json()
                 code = err_data.get("code") or ""
-                err_msg = err_data.get("error") or "Запрос отвергнут политикой безопасности"
+                err_msg = err_data.get("error") or "Request rejected by security policy"
             except Exception:
                 code = "FORBIDDEN"
                 err_msg = resp.text
 
-            # Список кодов обнаружения фальсификации
+            # List of tamper detection codes
             tamper_codes = {
                 "CIPHERTEXT_TAMPERED",
                 "SIGNATURE_INVALID",
@@ -331,53 +331,53 @@ class UnoAuthLicenseSDK:
                 "MISSING_SIGNATURE",
                 "ENCRYPTION_REQUIRED"
             }
-            if code in tamper_codes or "подмен" in err_msg.lower():
-                raise TamperingDetectedError(f"Защита UnoAuth: запрос отклонён сервером ({code}: {err_msg})")
+            if code in tamper_codes or "tamper" in err_msg.lower():
+                raise TamperingDetectedError(f"UnoAuth protection: request rejected by the server ({code}: {err_msg})")
 
-            raise LicenseError(f"Доступ запрещён: {err_msg} ({code})")
+            raise LicenseError(f"Access denied: {err_msg} ({code})")
 
         if resp.status_code != 200:
-            raise LicenseError(f"Сервер вернул ошибку HTTP {resp.status_code}: {resp.text}")
+            raise LicenseError(f"Server returned HTTP error {resp.status_code}: {resp.text}")
 
-        # Шаг 4: Дешифрование и проверка целостности ответа
+        # Step 4: Decryption and integrity verification of the response
         resp_json = resp.json()
         result = self._unpack_and_verify_response(resp_json, session_key)
 
         if not result.get("valid", True) and not result.get("success", False):
-            raise LicenseError(result.get("error") or "Лицензия недействительна")
+            raise LicenseError(result.get("error") or "Licence invalid")
 
         return result
 
     def activate(self, key: str, hwid: str) -> Dict[str, Any]:
         """
-        Активирует лицензионный ключ с привязкой к HWID клиентской машины.
-        :param key: Лицензионный ключ UnoAuth
-        :param hwid: Уникальный HWID устройства
-        :return: Распакованный проверенный словарь данных лицензии
+        Activates a licence key with binding to the client machine's HWID.
+        :param key: UnoAuth licence key
+        :param hwid: Unique device HWID
+        :return: Unpacked verified licence data dictionary
         """
         return self._execute_license_request("/api/v1/license/activate", key, hwid)
 
     def verify(self, key: str, hwid: str) -> Dict[str, Any]:
         """
-        Проверяет статус лицензии и соответствие HWID.
-        :param key: Лицензионный ключ UnoAuth
-        :param hwid: Уникальный HWID устройства
-        :return: Распакованный проверенный словарь данных лицензии
+        Checks the licence status and HWID match.
+        :param key: UnoAuth licence key
+        :param hwid: Unique device HWID
+        :return: Unpacked verified licence data dictionary
         """
         return self._execute_license_request("/api/v1/license/verify", key, hwid)
 
 
 class UnoAuth:
     """
-    Drop-in совместимый класс для софта (включая yagey).
-    Заменяет небезопасные прямые requests.post на защищённый сквозной
-    криптографический протокол (Challenge -> AES-256-GCM -> RSA-SHA256 -> AuthTag).
+    Drop-in compatible class for software (including yagey).
+    Replaces insecure direct requests.post with a secure end-to-end
+    cryptographic protocol (Challenge -> AES-256-GCM -> RSA-SHA256 -> AuthTag).
 
-    Использование:
+    Usage:
         app = UnoAuth(name="Yagey", ownerid="...", app_id="yagey")
         app.init()
         app.license(key)
-        print("Тариф:", app.user_data.get("plan"))
+        print("Plan:", app.user_data.get("plan"))
     """
     def __init__(
         self,
@@ -395,10 +395,10 @@ class UnoAuth:
         self.user_data: Dict[str, Any] = {}
         self.verify_tls = verify_tls
 
-        # Определение аппаратного идентификатора машины (HWID)
+        # Determining the machine hardware identifier (HWID)
         self.hwid = self._get_hwid()
 
-        # Защищённый криптографический движок UnoAuth
+        # Secure cryptographic engine UnoAuth
         self._sdk = UnoAuthLicenseSDK(
             app_id=self.app_id,
             server_url=self.server_url,
@@ -407,7 +407,7 @@ class UnoAuth:
         )
 
     def _get_hwid(self) -> str:
-        """Вычисляет стабильный аппаратный отпечаток (HWID) машины."""
+        """Computes a stable hardware fingerprint (HWID) of the machine."""
         import subprocess
         import platform
         try:
@@ -425,39 +425,39 @@ class UnoAuth:
 
     def init(self) -> bool:
         """
-        Инициализирует защищённый криптографический сеанс с сервером UnoAuth
-        через одноразовый challenge-response handshake.
+        Initialises a secure cryptographic session with the UnoAuth server
+        via a one-time challenge-response handshake.
         """
         try:
             ch = self._sdk.get_challenge(self.hwid)
             if ch and ch.get("challengeToken"):
                 return True
-            raise LicenseError("Сервер не вернул валидный challenge-токен")
+            raise LicenseError("The server did not return a valid challenge token")
         except Exception as ex:
-            raise LicenseError(f"Ошибка защищённой инициализации UnoAuth: {ex}") from ex
+            raise LicenseError(f"UnoAuth secure initialisation error: {ex}") from ex
 
     def license(self, key: str) -> bool:
         """
-        Активирует лицензионный ключ с привязкой к HWID через AES-256-GCM + RSA подпись.
-        При успехе заполняет словарь app.user_data данными тарифа и срока действия.
+        Activates a licence key with HWID binding via AES-256-GCM + RSA signature.
+        On success fills the app.user dictionary_data with plan and expiry data.
         """
         key_clean = str(key).strip()
         res = self._sdk.activate(key_clean, self.hwid)
         if res.get("valid"):
             self.user_data = {**res, **res.get("user_data", {})}
             return True
-        raise LicenseError(res.get("error") or "Лицензия недействительна")
+        raise LicenseError(res.get("error") or "Licence invalid")
 
     def verify(self, key: str) -> bool:
         """
-        Проверяет статус лицензии и соответствие HWID через защищённый протокол.
+        Checks the licence status and HWID match over the secure protocol.
         """
         key_clean = str(key).strip()
         res = self._sdk.verify(key_clean, self.hwid)
         if res.get("valid"):
             self.user_data = {**res, **res.get("user_data", {})}
             return True
-        raise LicenseError(res.get("error") or "Лицензия недействительна")
+        raise LicenseError(res.get("error") or "Licence invalid")
 
 
 __all__ = [

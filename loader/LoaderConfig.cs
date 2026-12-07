@@ -20,37 +20,37 @@ namespace UnoAuthLoader
     public static class LoaderConfig
     {
         // ====================================================================
-        // Настройки продавца / разработчика софта
+        // Vendor settings / software developer
         // ====================================================================
         
-        // App ID вашего приложения из панели unoauth.su
+        // App ID your application from the unoauth.su panel
         public const string AppId = "app-4a363011";
 
-        // URL сервера UnoAuth
+        // URL UnoAuth server
         public const string ServerUrl = "https://unoauth.su";
 
-        // Название вашего проекта / лоадера
+        // Your project name / loader
         public const string AppTitle = "BlackKing Client Hub";
 
-        // Подзаголовок
+        // Subtitle
         public const string AppSubtitle = "Combat & Utilities Suite";
 
-        // Текущая версия лоадера
+        // Current loader version
         public const string Version = "2.4.0";
 
-        // Ссылки сообщества и магазина
+        // Community and store links
         public const string DiscordInviteUrl = "https://discord.gg/unoauth";
         public const string TelegramChannelUrl = "https://t.me/unoauth";
         public const string PurchaseKeyUrl = "https://unoauth.su";
         public const string ResetHwidUrl = "https://unoauth.su/profile";
 
-        // Включить активную антиотладку и сканирование черного списка процессов
+        // Enable active anti-debug and blacklist process scanning
         public const bool EnableUnoShield = true;
 
-        // Автоматически запускать продукт при входе, если доступен только 1 продукт
+        // Automatically launch the product on sign-in when only 1 product is available
         public const bool AutoLaunchIfSingle = false;
 
-        // Список поддерживаемых игр, модулей или читов
+        // List of supported games, modules, or cheats
         public static readonly List<ProductItem> AvailableProducts = new List<ProductItem>
         {
             new ProductItem
@@ -89,7 +89,7 @@ namespace UnoAuthLoader
                 ProcessName = "FiveM_b2699_GTAProcess",
                 RequiredEntitlement = "gta",
                 Version = "v3.0.0",
-                Description = "Обновление под последний патч античита. Скоро будет доступно.",
+                Description = "Update for the latest anti-cheat patch. Coming soon.",
                 Features = new List<string> { "Freecam", "Teleport", "Godmode", "Weapon Spawner" }
             }
         };

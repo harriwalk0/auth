@@ -58,8 +58,8 @@ describe('Auto-Sell Shop & Bot Integration Suite', () => {
         { id: 'cryptobot', name: 'CryptoBot', enabled: true }
       ],
       products: [
-        { id: 'prod_1d', name: '1 День (Тест)', durationDays: 1, price: 150, maxDevices: 1, active: true },
-        { id: 'prod_30d', name: '30 Дней (Месяц)', durationDays: 30, price: 1200, maxDevices: 1, active: true }
+        { id: 'prod_1d', name: '1 Day (Test)', durationDays: 1, price: 150, maxDevices: 1, active: true },
+        { id: 'prod_30d', name: '30 Days (Month)', durationDays: 30, price: 1200, maxDevices: 1, active: true }
       ]
     };
 
@@ -126,7 +126,7 @@ describe('Auto-Sell Shop & Bot Integration Suite', () => {
       plan: 'standard',
       durationDays: expiryDays,
       maxDevices: chosenProduct.maxDevices || 1,
-      notes: `Куплено через Telegram-бота @${shop.telegram_bot_username || 'bot'}`
+      notes: `Purchased via the Telegram bot @${shop.telegram_bot_username || 'bot'}`
     });
 
     assert.ok(res);

@@ -51,7 +51,7 @@ async function handleWebhookRoutes(ctx) {
     if (!getPlanLimits || !user) return true;
     const limits = getPlanLimits(user.plan, user.role);
     if (!limits || !limits.features || !limits.features.webhooks) {
-      sendJson(res, 403, { error: `Раздел "Webhooks" недоступен на тарифе "${user.plan || 'Без подписки'}"` });
+      sendJson(res, 403, { error: `The "Webhooks" section is unavailable on the "${user.plan || 'No subscription'}"` });
       return false;
     }
     return true;
@@ -104,7 +104,7 @@ async function handleWebhookRoutes(ctx) {
           targetType: 'webhook',
           targetId: webhook.id,
           action: 'webhook.created',
-          details: `Создан вебхук endpoint для ${webhook.url} [events: ${webhook.events.join(', ')}]`,
+          details: `Webhook endpoint created for ${webhook.url} [events: ${webhook.events.join(', ')}]`,
           ip: (req.socket && req.socket.remoteAddress) || '127.0.0.1',
           userAgent: req.headers['user-agent'] || 'Unknown',
           metadata: { app_id: webhook.app_id, events: webhook.events, url: webhook.url }
@@ -152,7 +152,7 @@ async function handleWebhookRoutes(ctx) {
           targetType: 'webhook',
           targetId: webhook.id,
           action: idEnable ? 'webhook.enabled' : 'webhook.disabled',
-          details: `Вебхук ${webhook.id} ${idEnable ? 'включен' : 'отключен'}`,
+          details: `Webhook ${webhook.id} ${idEnable ? 'enabled' : 'disabled'}`,
           ip: (req.socket && req.socket.remoteAddress) || '127.0.0.1',
           userAgent: req.headers['user-agent'] || 'Unknown',
           metadata: { url: webhook.url, enabled: !!idEnable }
@@ -184,7 +184,7 @@ async function handleWebhookRoutes(ctx) {
           targetType: 'webhook',
           targetId: webhook.id,
           action: 'webhook.secret_rotated',
-          details: `Секретный ключ вебхука ${webhook.id} ротирован`,
+          details: `Webhook secret key ${webhook.id} rotated`,
           ip: (req.socket && req.socket.remoteAddress) || '127.0.0.1',
           userAgent: req.headers['user-agent'] || 'Unknown',
           metadata: { url: webhook.url, secret_hint: webhook.secret_hint }
@@ -288,7 +288,7 @@ async function handleWebhookRoutes(ctx) {
             targetType: 'webhook',
             targetId: webhook.id,
             action: 'webhook.updated',
-            details: `Обновлен вебхук ${webhook.id}`,
+            details: `Webhook updated ${webhook.id}`,
             ip: (req.socket && req.socket.remoteAddress) || '127.0.0.1',
             userAgent: req.headers['user-agent'] || 'Unknown',
             metadata: { url: webhook.url, events: webhook.events, enabled: webhook.enabled }
@@ -315,7 +315,7 @@ async function handleWebhookRoutes(ctx) {
             targetType: 'webhook',
             targetId: singleId,
             action: 'webhook.deleted',
-            details: `Удален вебхук ${singleId} (${targetWh ? targetWh.url : ''})`,
+            details: `Webhook deleted ${singleId} (${targetWh ? targetWh.url : ''})`,
             ip: (req.socket && req.socket.remoteAddress) || '127.0.0.1',
             userAgent: req.headers['user-agent'] || 'Unknown',
             metadata: { url: targetWh ? targetWh.url : null }

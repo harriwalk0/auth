@@ -96,7 +96,7 @@ async function runTests() {
       username: testUsername,
       password: 'password123',
       company: 'Test Corp',
-      plan: 'Без подписки'
+      plan: 'No subscription'
     });
     assert.ok(user.id, 'User must be created');
     assert.strictEqual(user.username, testUsername);
@@ -206,7 +206,7 @@ async function runTests() {
     const tgFrom = { id: aliceTgId, username: 'alice_tg' };
     assert.throws(() => {
       sqlOps.useTelegramBindingToken(bindingTokenA.code_word, tgFrom);
-    }, /уже был.*использован/i);
+    }, /already been.*used/i);
   });
 
   await test('Anti-collision: Cannot bind a Telegram account already bound to another user', () => {
@@ -223,7 +223,7 @@ async function runTests() {
 
     assert.throws(() => {
       sqlOps.useTelegramBindingToken(bindingTokenB.code_word, aliceTgFrom);
-    }, /уже привязан к другому пользователю/i);
+    }, /already bound to another user/i);
   });
 
   await test('Expired binding token cannot be used', () => {
@@ -239,7 +239,7 @@ async function runTests() {
     const tgFrom = { id: bobTgId, username: 'bob_tg' };
     assert.throws(() => {
       sqlOps.useTelegramBindingToken(expiredCode, tgFrom);
-    }, /ист[её]к/i);
+    }, /expir[e]d/i);
   });
 
   await test('User B binds their own unique Telegram account', () => {
@@ -271,7 +271,7 @@ async function runTests() {
       browser: 'Chrome 120.0',
       os: 'Windows 10',
       device: 'Desktop',
-      location: 'Локальная сеть',
+      location: 'Local network',
       ttlMinutes: 3
     });
 
@@ -321,7 +321,7 @@ async function runTests() {
       browser: 'curl',
       os: 'Linux',
       device: 'Terminal',
-      location: 'Локальная сеть'
+      location: 'Local network'
     });
 
     const rejected = sqlOps.resolveLoginAttempt(attemptToReject.id, 'rejected', aliceTgId);
@@ -437,7 +437,7 @@ async function runTests() {
     assert.strictEqual(info.browser, 'Chrome 122');
     assert.strictEqual(info.os, 'Windows 10/11');
     assert.strictEqual(info.device, 'Desktop');
-    assert.strictEqual(info.location, 'Локальная сеть');
+    assert.strictEqual(info.location, 'Local network');
   });
 
   // --------------------------------------------------------------------------

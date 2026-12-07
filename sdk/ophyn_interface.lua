@@ -5833,7 +5833,7 @@ end
 function UnoAuth:CheckKey(key)
 	key = tostring(key or ""):match("^%s*(.-)%s*$")
 	if key == "" then
-		return false, "Ключ пустой"
+		return false, "Key is empty"
 	end
 	local lp = Players.LocalPlayer
 	local payload = {
@@ -5853,13 +5853,13 @@ function UnoAuth:CheckKey(key)
 		return HttpService:JSONDecode(body)
 	end)
 	if not ok or type(data) ~= "table" then
-		return false, "Ошибка связи с сервером (" .. tostring(status) .. ")"
+		return false, "Server connection error (" .. tostring(status) .. ")"
 	end
 	if data.valid or data.success then
 		self.UserData = data
 		return true
 	end
-	return false, data.error or "Недействительный ключ"
+	return false, data.error or "Invalid key"
 end
 
 function UnoAuth:GetKeyLink()

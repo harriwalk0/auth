@@ -241,7 +241,7 @@ async function runSuite() {
     await test('App: unoauth app list (human readable table) prints headers and rows', async () => {
       const res = await runCli(['app', 'list']);
       assert.strictEqual(res.code, 0);
-      assert.match(res.stdout, /НАЗВАНИЕ/);
+      assert.match(res.stdout, /NAME/);
       assert.match(res.stdout, /Desktop Sentinel Pro/);
     });
 

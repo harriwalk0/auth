@@ -1,49 +1,49 @@
-# Руководство: Хостинг и туннелирование UnoAuth через Tailscale
+# Guide: Hosting and tunnelling UnoAuth via Tailscale
 
-Платформа **UnoAuth** полностью подготовлена для работы через защищённые туннели **Tailscale**. Вы можете хостить сервер на своём локальном компьютере и открывать доступ как приватно (только для своих устройств), так и публично (для всего интернета с автоматическим SSL-сертификатом).
+The platform **UnoAuth** is fully prepared to run through secure tunnels **Tailscale**. You can host the server on your local computer and expose it either privately (only for your own devices) or publicly (to the whole internet with an automatic SSL certificate).
 
 ---
 
-## 🌐 Ваши сетевые параметры в Tailscale
+## 🌐 Your network parameters in Tailscale
 
-* **Устройство:** `DESKTOP-6MJK7K1`
+* **Device:** `DESKTOP-6MJK7K1`
 * **Tailscale IP:** `100.86.31.27`
-* **Домен MagicDNS:** `desktop-6mjk7k1.tail993c4c.ts.net`
-* **Порт сервера UnoAuth:** `3000`
+* **MagicDNS domain:** `desktop-6mjk7k1.tail993c4c.ts.net`
+* **UnoAuth server port:** `3000`
 
 ---
 
-## ⚡ Быстрый запуск в 1 клик (Windows)
+## ⚡ Quick start in 1 click (Windows)
 
-В корневой папке проекта созданы готовые скрипты:
+Ready-made scripts are created in the project root folder:
 
-| Файл | Режим | Назначение |
+| File | Mode | Purpose |
 | :--- | :--- | :--- |
-| **`start-tailscale-serve.bat`** | **Tailscale Serve** | Приватный доступ только внутри вашей сети Tailnet (шифрование, SSL-сертификат). Доступен на ваших ПК, смартфонах, серверах. |
-| **`start-tailscale-funnel.bat`** | **Tailscale Funnel** | Публичный доступ из всего интернета (`https://desktop-6mjk7k1.tail993c4c.ts.net`). Клиентам и защищаемым программам не нужен Tailscale! |
-| **`stop-tailscale.bat`** | **Stop Tunnels** | Мгновенный сброс и закрытие всех активных туннелей. |
+| **`start-tailscale-serve.bat`** | **Tailscale Serve** | Private access only within your Tailnet network (encryption, SSL certificate). Available on your PCs, smartphones, and servers. |
+| **`start-tailscale-funnel.bat`** | **Tailscale Funnel** | Public access from the whole internet (`https://desktop-6mjk7k1.tail993c4c.ts.net`). Clients and protected programs do not need Tailscale! |
+| **`stop-tailscale.bat`** | **Stop Tunnels** | Instant reset and closure of all active tunnels. |
 
 ---
 
-## 🛠️ Запуск через npm команды
+## 🛠️ Running via npm commands
 
-В терминале проекта вы можете запускать:
+In the project terminal you can run:
 
 ```powershell
-# 1. Запуск Tailscale Serve (приватный доступ)
+# 1. Start Tailscale Serve (private access)
 npm run serve:tailscale
 
-# 2. Запуск Tailscale Funnel (публичный интернет-доступ)
+# 2. Start Tailscale Funnel (public internet access)
 npm run funnel:tailscale
 
-# 3. Проверить текущий статус туннелей
+# 3. Check the current tunnel status
 npm run tunnel:status
 
-# 4. Остановить туннели
+# 4. Stop the tunnels
 npm run tunnel:stop
 ```
 
-Или напрямую через PowerShell:
+Or directly via PowerShell:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\tailscale-host.ps1 -Mode serve
 powershell -ExecutionPolicy Bypass -File .\scripts\tailscale-host.ps1 -Mode funnel
@@ -53,25 +53,25 @@ powershell -ExecutionPolicy Bypass -File .\scripts\tailscale-host.ps1 -Mode stop
 
 ---
 
-## 🔒 Разница между режимами Serve и Funnel
+## 🔒 Difference between Serve and Funnel modes
 
-### 1. Tailscale Serve (Приватный)
-* **URL:** `https://desktop-6mjk7k1.tail993c4c.ts.net` (или `http://100.86.31.27:3000`)
-* **Кому доступен:** только устройствам, авторизованным в вашем аккаунте Tailscale (ваш телефон, ноутбук, удалённый сервер).
-* **Для чего использовать:**
-  * Управление UnoAuth Studio со смартфона или другого ПК без открытия доступа посторонним.
-  * Безопасное тестирование в закрытом контуре.
+### 1. Tailscale Serve (Private)
+* **URL:** `https://desktop-6mjk7k1.tail993c4c.ts.net` (or `http://100.86.31.27:3000`)
+* **Who can access it:** only devices authorised in your Tailscale account (your phone, laptop, remote server).
+* **What to use it for:**
+  * Managing UnoAuth Studio from a smartphone or another PC without exposing access to outsiders.
+  * Secure testing in a closed environment.
 
-### 2. Tailscale Funnel (Публичный)
+### 2. Tailscale Funnel (Public)
 * **URL:** `https://desktop-6mjk7k1.tail993c4c.ts.net`
-* **Кому доступен:** любому пользователю интернета без необходимости устанавливать Tailscale.
-* **Для чего использовать:**
-  * Реальная работа лицензирования клиентских программ (C++, C#, Java, Python).
-  * Клиенты открывают веб-сайт UnoAuth и личный кабинет из любой точки мира.
-  * Автоматический валидный SSL-сертификат от Let's Encrypt (без ошибок браузера и без предупреждений антивирусов).
+* **Who can access it:** any internet user without needing to install Tailscale.
+* **What to use it for:**
+  * Real-world licensing operation for client programs (C++, C#, Java, Python).
+  * Clients open the UnoAuth website and personal dashboard from anywhere in the world.
+  * Automatic valid SSL certificate from Let's Encrypt (no browser errors and no antivirus warnings).
 
 > [!NOTE]
-> Если при запуске Funnel вы получаете сообщение о необходимости разрешить Funnel в ACL, перейдите в [Tailscale Admin Console ACLs](https://login.tailscale.com/admin/acls) и добавьте разрешение для Funnel:
+> If, when starting Funnel, you get a message about needing to allow Funnel in the ACL, go to [Tailscale Admin Console ACLs](https://login.tailscale.com/admin/acls) and add permission for Funnel:
 > ```json
 > "nodeAttrs": [
 >   {
@@ -83,32 +83,32 @@ powershell -ExecutionPolicy Bypass -File .\scripts\tailscale-host.ps1 -Mode stop
 
 ---
 
-## 🛡️ Безопасность и определение реального IP (Reverse Proxy)
+## 🛡️ Security and real IP detection (Reverse Proxy)
 
-В `server.js` внедрена функция `getClientIp(req)`:
-1. При запросах через Tailscale Serve/Funnel проверяется заголовок `X-Forwarded-For`.
-2. В базу данных (`devices.ip_address`, `audit_logs`) записывается **реальный внешний IP-адрес клиента**, а не локальный адрес прокси `127.0.0.1`.
-3. Модуль защиты **UnoShield Blacklist** корректно фильтрует злоумышленников по их настоящим IP-адресам.
+In `server.js` the function is built in `getClientIp(req)`:
+1. For requests via Tailscale Serve/Funnel the header is checked `X-Forwarded-For`.
+2. In the database (`devices.ip_address`, `audit_logs`) the real external IP address of the client is written **rather than the local proxy address**, The protection module `127.0.0.1`.
+3. filters attackers correctly by their real IP addresses. **UnoShield Blacklist** Checking tunnel health
 
 ---
 
-## 🔌 Проверка работоспособности туннеля
+## 🔌 After starting the tunnel you can check the network status via the endpoint:
 
-После запуска туннеля вы можете проверить сетевой статус через эндпоинт:
+It returns JSON with information:
 ```
 https://desktop-6mjk7k1.tail993c4c.ts.net/api/system/network
 ```
-Он возвратит JSON с информацией:
-* Ваш обнаруженный IP
-* Заголовки проксирования (`x-forwarded-for`, `x-forwarded-proto`)
-* Статус Tailscale MagicDNS
-* Аптайм сервера
+Your detected IP
+* Proxying headers (
+* Tailscale MagicDNS status`x-forwarded-for`, `x-forwarded-proto`)
+* Server uptime
+* Integration into protected applications (SDK)
 
 ---
 
-## 💻 Интеграция в защищаемые приложения (SDK)
+## 💻 When the server runs via Tailscale, specify the MagicDNS domain in your applications:
 
-Когда сервер работает через Tailscale, в ваших приложениях указывайте домен MagicDNS:
+Request to:
 
 ### C# / .NET
 ```csharp
@@ -126,12 +126,12 @@ var res = await http.PostAsJsonAsync("/api/v1/license/activate", payload);
 
 ### C++ / Win32
 ```cpp
-// Запрос на:
+// In the test module
 // https://desktop-6mjk7k1.tail993c4c.ts.net/api/v1/license/activate
 ```
 
 ### Java (TEST Client)
-В тестовом модуле `TEST/unoauth/security/UnoShield.java`:
+In the test module `TEST/unoauth/security/UnoShield.java`:
 ```powershell
 $env:UNOSHIELD_API_URL = "https://desktop-6mjk7k1.tail993c4c.ts.net"
 .\TEST\run.bat

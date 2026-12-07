@@ -23,7 +23,7 @@ namespace UnoAuthLoader
             // 2. Setup visual titles
             TxtTitleBarApp.Text = LoaderConfig.AppTitle;
             TxtTitleBarVersion.Text = $"v{LoaderConfig.Version}";
-            TxtLoginHeader.Text = $"Добро пожаловать в {LoaderConfig.AppTitle}";
+            TxtLoginHeader.Text = $"Welcome to {LoaderConfig.AppTitle}";
             TxtLoginSubtitle.Text = LoaderConfig.AppSubtitle;
             TxtBottomHWID.Text = $"HWID: {_authClient.HWID}";
 
@@ -80,7 +80,7 @@ namespace UnoAuthLoader
             string key = TxtLicenseKey.Text.Trim();
             if (string.IsNullOrEmpty(key))
             {
-                ShowLoginError("Пожалуйста, введите лицензионный ключ");
+                ShowLoginError("Please enter your licence key");
                 return;
             }
 
@@ -93,7 +93,7 @@ namespace UnoAuthLoader
             _isBusy = true;
 
             BtnLogin.IsEnabled = false;
-            BtnLogin.Content = "ПРОВЕРКА ЛИЦЕНЗИИ...";
+            BtnLogin.Content = "CHECKING LICENCE...";
             TxtLoginStatus.Visibility = Visibility.Collapsed;
 
             bool success = await _authClient.LoginAsync(key);
@@ -117,7 +117,7 @@ namespace UnoAuthLoader
             {
                 ShowLoginError(_authClient.LastError);
                 BtnLogin.IsEnabled = true;
-                BtnLogin.Content = "ВОЙТИ В СИСТЕМУ";
+                BtnLogin.Content = "SIGN IN";
                 _isBusy = false;
             }
         }
@@ -301,7 +301,7 @@ namespace UnoAuthLoader
             var btnLaunch = new Button
             {
                 Style = (Style)FindResource("PrimaryButtonStyle"),
-                Content = "ЗАПУСТИТЬ",
+                Content = "LAUNCH",
                 Width = 98,
                 Height = 32,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -327,7 +327,7 @@ namespace UnoAuthLoader
             _isBusy = true;
             btn.IsEnabled = false;
 
-            TxtInjectStatus.Text = $"Запуск {product.Name}...";
+            TxtInjectStatus.Text = $"Launch {product.Name}...";
             TxtInjectStatus.Foreground = (Brush)FindResource("TextMedium");
             ProgressInject.Value = 0;
             TxtInjectPercent.Text = "0%";
@@ -344,12 +344,12 @@ namespace UnoAuthLoader
 
             if (result.Success)
             {
-                TxtInjectStatus.Text = $"[УСПЕХ] {result.Message}";
+                TxtInjectStatus.Text = $"[SUCCESS] {result.Message}";
                 TxtInjectStatus.Foreground = (Brush)FindResource("StatusGreen");
             }
             else
             {
-                TxtInjectStatus.Text = $"[ОШИБКА] {result.Message}";
+                TxtInjectStatus.Text = $"[ERROR] {result.Message}";
                 TxtInjectStatus.Foreground = (Brush)FindResource("DangerRed");
             }
 
@@ -367,8 +367,8 @@ namespace UnoAuthLoader
                     Dispatcher.Invoke(() =>
                     {
                         var res = MessageBox.Show(
-                            $"Доступна новая версия лоадера: {update.LatestVersion}!\n\nЧто нового:\n{update.ReleaseNotes}\n\nХотите перейти к скачиванию?",
-                            "Доступно обновление",
+                            $"A new loader version is available: {update.LatestVersion}!\n\nWhat's new:\n{update.ReleaseNotes}\n\nDo you want to go to the download?",
+                            "Update available",
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Information
                         );
@@ -413,7 +413,7 @@ namespace UnoAuthLoader
             GridDashboardView.Visibility = Visibility.Collapsed;
             GridLoginView.Visibility = Visibility.Visible;
             BtnLogin.IsEnabled = true;
-            BtnLogin.Content = "ВОЙТИ В СИСТЕМУ";
+            BtnLogin.Content = "SIGN IN";
             _isBusy = false;
         }
 

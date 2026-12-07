@@ -95,10 +95,10 @@ async function loginCommand(args, flags) {
   try {
     loginRes = await client.login(username, password);
   } catch (err) {
-    if (err.message && (err.message.includes('капч') || err.message.toLowerCase().includes('captcha'))) {
+    if (err.message && (err.message.includes('captcha') || err.message.toLowerCase().includes('captcha'))) {
       throw new CliError(
-        `Сервер требует подтверждения веб-капчи для интерактивного входа.\n` +
-        `Для надежной авторизации в CLI используйте API-ключ или токен из личного кабинета UnoAuth:\n` +
+        `The server requires web captcha confirmation for interactive sign-in.\n` +
+        `For reliable CLI authentication, use an API key or a token from the UnoAuth dashboard:\n` +
         `  ${colors.bold}unoauth login --api-key "uno_live_..."${colors.reset}\n` +
         `  ${colors.bold}unoauth login --token "<token>"${colors.reset}`,
         2

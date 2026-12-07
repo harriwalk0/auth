@@ -31,7 +31,7 @@ async function run() {
   console.log('=======================================================');
 
   // 1. Test handleLoginCommand directly with numeric UNAUTH_TELEGRAM_ADMIN_IDS
-  console.log('\n[1] Проверка handleLoginCommand с числовым UNAUTH_TELEGRAM_ADMIN_IDS:');
+  console.log('\n[1] Checking handleLoginCommand with numeric UNAUTH_TELEGRAM_ADMIN_IDS:');
   process.env.UNAUTH_TELEGRAM_BOT_TOKEN = 'mock_test_token_123456';
   const mockFrom = {
     id: 77712345,
@@ -59,13 +59,13 @@ async function run() {
     assert.strictEqual(sentMessage.text.includes('localhost:3000'), false, 'Message must NOT contain localhost');
     assert.strictEqual(sentMessage.text.includes('127.0.0.1:3000'), false, 'Message must NOT contain 127.0.0.1');
     assert.ok(sentMessage.reply_markup.inline_keyboard[0][0].url.startsWith('https://unoauth.su/api/auth/magic?token='), 'Inline button must link to unoauth.su');
-    console.log('  ✓ handleLoginCommand успешно сформировал ссылки с доменом unoauth.su');
+    console.log('  ✓ handleLoginCommand generated links with the unoauth.su domain successfully');
   } finally {
     globalThis.fetch = originalFetch;
   }
 
   // 2. Start UnoAuth server on test port 3029
-  console.log('\n[2] Запуск сервера для тестирования маршрутов /login и /api/auth/magic:');
+  console.log('\n[2] Starting the server to test the routes /login and /api/auth/magic:');
   const serverProc = spawn('node', ['server.js'], {
     env: { ...process.env, PORT: '3029', HOST: '127.0.0.1' },
     cwd: __dirname + '/..'
@@ -78,27 +78,27 @@ async function run() {
 
   try {
     // 3. Test GET /login -> 302 redirect
-    console.log('\n[3] Проверка GET /login (редирект на /index.html?auth=login):');
+    console.log('\n[3] Checking GET /login (redirect to /index.html?auth=login):');
     const getLoginRes = await fetchHttp('http://127.0.0.1:3029/login', { method: 'GET' });
     assert.strictEqual(getLoginRes.status, 302, 'GET /login must return 302 redirect');
     assert.strictEqual(getLoginRes.headers.location, '/index.html?auth=login');
-    console.log('  ✓ GET /login корректно перенаправляет на форму входа');
+    console.log('  ✓ GET /login correctly redirects to the sign-in form');
 
     // 4. Test GET /api/auth/magic without token -> 400
-    console.log('\n[4] Проверка GET /api/auth/magic без токена:');
+    console.log('\n[4] Checking GET /api/auth/magic without a token:');
     const noTokenRes = await fetchHttp('http://127.0.0.1:3029/api/auth/magic', { method: 'GET' });
     assert.strictEqual(noTokenRes.status, 400);
-    console.log('  ✓ Запрос без токена возвращает 400');
+    console.log('  ✓ Request without a token returns 400');
 
     // 5. Test GET /api/auth/magic with invalid token -> 401
-    console.log('\n[5] Проверка GET /api/auth/magic с неверным токеном:');
+    console.log('\n[5] Checking GET /api/auth/magic with an invalid token:');
     const badTokenRes = await fetchHttp('http://127.0.0.1:3029/api/auth/magic?token=invalid_hex_token_123', { method: 'GET' });
     assert.strictEqual(badTokenRes.status, 401);
-    assert.ok(badTokenRes.body.includes('Ссылка недействительна'));
-    console.log('  ✓ Недействительный токен возвращает 401 с понятной HTML-страницей');
+    assert.ok(badTokenRes.body.includes('The link is invalid'));
+    console.log('  ✓ Invalid token returns 401 with a clear HTML page');
 
     // 6. Test GET /api/auth/magic with valid session token -> 200 & auto-login
-    console.log('\n[6] Проверка GET /api/auth/magic с валидным сессионным токеном:');
+    console.log('\n[6] Checking GET /api/auth/magic with a valid session token:');
     const testDev = sqlOps.createUser({
       name: 'Magic Dev',
       username: 'magic_dev_' + Date.now(),
@@ -111,17 +111,17 @@ async function run() {
     assert.strictEqual(validMagicRes.status, 200);
     assert.ok(validMagicRes.body.includes('dashboard.html'), 'HTML must redirect to dashboard');
     assert.ok(validMagicRes.body.includes(validSessionToken), 'HTML must contain session token');
-    console.log('  ✓ Валидный токен возвращает авто-авторизацию и переход в dashboard.html');
+    console.log('  ✓ Valid token returns auto-authorisation and a redirect to dashboard.html');
 
     // 7. Verify audit log entry
-    console.log('\n[7] Проверка записи в audit_logs о входе по magic-ссылке:');
+    console.log('\n[7] Checking the audit record_logs about sign-in via magic link:');
     const auditLogs = sqlOps.getAuditLogs({ limit: 10 });
     const magicLog = auditLogs.data.find(l => l.action === 'user.magic_login' && l.actor_id === testDev.id);
     assert.ok(magicLog, 'Audit log must record user.magic_login event');
-    console.log('  ✓ Запись о входе зафиксирована в журнале аудита безопасности');
+    console.log('  ✓ The sign-in record is stored in the security audit log');
 
     console.log('\n=======================================================');
-    console.log('  ВСЕ ТЕСТЫ /login И MAGIC ССЫЛОК УСПЕШНО ПРОЙДЕНЫ!');
+    console.log('  ALL TESTS /login AND MAGIC LINKS PASSED SUCCESSFULLY!');
     console.log('=======================================================');
   } finally {
     serverProc.kill();

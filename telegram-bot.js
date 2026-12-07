@@ -23,7 +23,7 @@ function getBotToken() {
 async function callTelegram(method, body = {}, customSignal = null) {
   const token = getBotToken();
   if (!token) {
-    throw new Error('Telegram Bot Token не настроен');
+    throw new Error('Telegram Bot Token not configured');
   }
 
   const url = `https://api.telegram.org/bot${token}/${method}`;
@@ -81,7 +81,7 @@ async function answerCallbackQuery(callbackQueryId, text = '', showAlert = false
 }
 
 function formatClientDevice(userAgent) {
-  if (!userAgent) return 'Веб-браузер';
+  if (!userAgent) return 'Web browser';
   let os = 'Unknown OS';
   if (/windows/i.test(userAgent)) os = 'Windows';
   else if (/macintosh|mac os/i.test(userAgent)) os = 'macOS';
@@ -100,7 +100,7 @@ function formatClientDevice(userAgent) {
 
 async function sendLoginAttemptNotification(attempt, user) {
   if (!user || !user.telegram_id) {
-    throw new Error('У пользователя не привязан Telegram');
+    throw new Error('The user has no Telegram linked');
   }
 
   const reqDate = new Date(attempt.created_at || Date.now());
@@ -109,32 +109,32 @@ async function sendLoginAttemptNotification(attempt, user) {
 
   const codeSection = attempt.code ? [
     '',
-    `🔢 <b>Код подтверждения:</b> <code>${escapeHtml(attempt.code)}</code>`,
-    '<i>Вы можете нажать кнопку ниже или ввести 6-значный код на сайте.</i>'
+    `🔢 <b>Confirmation code:</b> <code>${escapeHtml(attempt.code)}</code>`,
+    '<i>You can press the button below or enter the 6-digit code on the site.</i>'
   ] : [];
 
   const lines = [
-    '🔐 <b>Новая попытка входа в UnoAuth</b>',
+    '🔐 <b>New UnoAuth sign-in attempt</b>',
     '',
-    `<b>Аккаунт:</b> <code>${escapeHtml(user.username || user.name)}</code>`,
+    `<b>Account:</b> <code>${escapeHtml(user.username || user.name)}</code>`,
     '',
-    `<b>Браузер:</b> ${escapeHtml(attempt.browser || 'Unknown')}`,
-    `<b>ОС:</b> ${escapeHtml(attempt.os || 'Неизвестно')}`,
-    `<b>Устройство:</b> ${escapeHtml(attempt.device || 'Unknown')}`,
+    `<b>Browser:</b> ${escapeHtml(attempt.browser || 'Unknown')}`,
+    `<b>OS:</b> ${escapeHtml(attempt.os || 'Unknown')}`,
+    `<b>Device:</b> ${escapeHtml(attempt.device || 'Unknown')}`,
     '',
-    `<b>Примерное местоположение:</b> ${escapeHtml(attempt.location || 'Unknown location')}`,
+    `<b>Approximate location:</b> ${escapeHtml(attempt.location || 'Unknown location')}`,
     `<b>IP:</b> <code>${escapeHtml(attempt.ip || attempt.ip_address || '127.0.0.1')}</code>`,
-    `<b>Время:</b> ${dateStr}, ${timeStr}`,
+    `<b>Time:</b> ${dateStr}, ${timeStr}`,
     ...codeSection,
     '',
-    'Если это вы, подтвердите вход.'
+    'If this is you, confirm the sign-in.'
   ];
 
   const keyboard = {
     inline_keyboard: [
       [
-        { text: '✅ Подтвердить вход', callback_data: `tg2fa_approve:${attempt.id}` },
-        { text: '❌ Отклонить вход', callback_data: `tg2fa_reject:${attempt.id}` }
+        { text: '✅ Confirm sign-in', callback_data: `tg2fa_approve:${attempt.id}` },
+        { text: '❌ Deny sign-in', callback_data: `tg2fa_reject:${attempt.id}` }
       ]
     ]
   };
@@ -158,7 +158,7 @@ async function handleStartCommand(chatId, text, from) {
     if (authReq.status === 'expired') {
       await sendMessage(
         chatId,
-        '⏰ <b>Срок действия запроса истёк</b>\n\nВремя ожидания подтверждения (5 минут) вышло. Пожалуйста, запросите новый вход на сайте.'
+        '⏰ <b>The request has expired</b>\n\nThe confirmation wait time (5 minutes) has elapsed. Please request a new sign-in on the site.'
       );
       return;
     }
@@ -166,7 +166,7 @@ async function handleStartCommand(chatId, text, from) {
     if (authReq.status === 'approved') {
       await sendMessage(
         chatId,
-        'ℹ️ <b>Запрос уже подтверждён</b>\n\nВы уже подтвердили этот вход ранее.'
+        'ℹ️ <b>The request is already confirmed</b>\n\nYou have already confirmed this sign-in.'
       );
       return;
     }
@@ -174,7 +174,7 @@ async function handleStartCommand(chatId, text, from) {
     if (authReq.status === 'rejected') {
       await sendMessage(
         chatId,
-        'ℹ️ <b>Запрос был отклонён</b>\n\nЭтот запрос был отклонён ранее.'
+        'ℹ️ <b>The request was denied</b>\n\nThis request was denied earlier.'
       );
       return;
     }
@@ -186,20 +186,20 @@ async function handleStartCommand(chatId, text, from) {
       const dateStr = reqDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
       const msg = [
-        '🔐 <b>Запрос на вход в UnoAuth Studio</b>',
+        '🔐 <b>Sign-in request to UnoAuth Studio</b>',
         '',
-        `🌐 <b>IP-адрес запроса:</b> <code>${escapeHtml(authReq.ip_address)}</code>`,
-        `💻 <b>Устройство / Браузер:</b> ${escapeHtml(deviceStr)}`,
-        `⏱ <b>Время запроса:</b> ${dateStr} в ${timeStr}`,
+        `🌐 <b>IP-request address:</b> <code>${escapeHtml(authReq.ip_address)}</code>`,
+        `💻 <b>Device / Browser:</b> ${escapeHtml(deviceStr)}`,
+        `⏱ <b>Request time:</b> ${dateStr} at ${timeStr}`,
         '',
-        'Подтверждаете авторизацию на сайте?'
+        'Do you confirm authorisation on the site?'
       ].join('\n');
 
       const keyboard = {
         inline_keyboard: [
           [
-            { text: '✅ Подтвердить вход', callback_data: `tgauth_approve:${token}` },
-            { text: '❌ Отклонить', callback_data: `tgauth_reject:${token}` }
+            { text: '✅ Confirm sign-in', callback_data: `tgauth_approve:${token}` },
+            { text: '❌ Deny', callback_data: `tgauth_reject:${token}` }
           ]
         ]
       };
@@ -212,14 +212,14 @@ async function handleStartCommand(chatId, text, from) {
   // Generic /start when no pending request is active
   await sendMessage(
     chatId,
-    `👋 Привет, <b>${escapeHtml(from.first_name || 'разработчик')}</b>!\n\n` +
-    'Я официальный бот безопасности <b>UnoAuth Enterprise</b>.\n' +
-    'С моей помощью вы можете безопасно входить в панель управления софта без ввода пароля.\n\n' +
-    '👉 Нажмите кнопку ниже или отправьте команду <b>/login</b>, чтобы получить ссылку для мгновенного входа в панель управления!',
+    `👋 Hello, <b>${escapeHtml(from.first_name || 'developer')}</b>!\n\n` +
+    'I am the official security bot <b>UnoAuth Enterprise</b>.\n' +
+    'With my help you can sign in to the software control panel securely without a password.\n\n' +
+    '👉 Press the button below or send the command <b>/login</b>, to get a link for instant sign-in to the control panel!',
     {
       inline_keyboard: [
         [
-          { text: '🔐 Войти в UnoAuth Studio (/login)', callback_data: 'tgcmd_login' }
+          { text: '🔐 Sign in to UnoAuth Studio (/login)', callback_data: 'tgcmd_login' }
         ]
       ]
     }
@@ -310,42 +310,42 @@ async function handleLoginCommand(chatId, from) {
     targetId: user.id,
     action: 'user.telegram_magic_link_issued',
     actor: user.name,
-    details: `Выпущена персональная ссылка мгновенного входа через команду /login (@${from.username || from.id})`,
+    details: `A personal instant sign-in link was issued via the command /login (@${from.username || from.id})`,
     ip: '127.0.0.1'
   });
 
   const lines = [
-    '🔐 <b>Персональная ссылка для входа в UnoAuth Studio</b>',
+    '🔐 <b>Personal sign-in link to UnoAuth Studio</b>',
     '',
-    `👤 <b>Аккаунт:</b> <code>${escapeHtml(user.username || user.name)}</code>`,
-    `🛡 <b>Роль:</b> <code>${escapeHtml(user.role.toUpperCase())}</code> (${escapeHtml(user.plan || 'Enterprise')})`,
-    '⏱ <b>Срок действия:</b> 30 дней',
+    `👤 <b>Account:</b> <code>${escapeHtml(user.username || user.name)}</code>`,
+    `🛡 <b>Role:</b> <code>${escapeHtml(user.role.toUpperCase())}</code> (${escapeHtml(user.plan || 'Enterprise')})`,
+    '⏱ <b>Validity:</b> 30 days',
     ''
   ];
 
   const inlineKeyboard = [];
 
   if (pubMagicUrl) {
-    lines.push('👇 <b>Ссылка для мгновенного входа:</b>');
+    lines.push('👇 <b>Instant sign-in link:</b>');
     lines.push(`<a href="${pubMagicUrl}">${pubMagicUrl}</a>`);
     lines.push('');
-    lines.push('<i>Нажмите кнопку ниже или перейдите по ссылке — вы моментально войдете в панель управления!</i>');
-    inlineKeyboard.push([{ text: '🚀 Войти в UnoAuth Studio', url: pubMagicUrl }]);
+    lines.push('<i>Press the button below or follow the link — and you will be signed in to the control panel instantly!</i>');
+    inlineKeyboard.push([{ text: '🚀 Sign in to UnoAuth Studio', url: pubMagicUrl }]);
   } else {
-    lines.push('👇 <b>Нажмите на ссылку для входа:</b>');
+    lines.push('👇 <b>Tap the sign-in link:</b>');
     if (lanMagicUrl) {
-      lines.push(`📱 <b>С телефона / планшета (Wi-Fi):</b>\n<a href="${lanMagicUrl}">${lanMagicUrl}</a>\n`);
-      inlineKeyboard.push([{ text: '📱 Открыть по Wi-Fi', url: lanMagicUrl }]);
+      lines.push(`📱 <b>From a phone / tablet (Wi-Fi):</b>\n<a href="${lanMagicUrl}">${lanMagicUrl}</a>\n`);
+      inlineKeyboard.push([{ text: '📱 Open over Wi-Fi', url: lanMagicUrl }]);
     }
-    lines.push(`💻 <b>На этом ПК:</b>\n<a href="${localhostMagicUrl}">${localhostMagicUrl}</a>`);
-    lines.push(`(или через IP: <a href="${localMagicUrl}">${localMagicUrl}</a>)`);
-    inlineKeyboard.push([{ text: '🚀 Открыть на этом ПК', url: localMagicUrl }]);
+    lines.push(`💻 <b>On this PC:</b>\n<a href="${localhostMagicUrl}">${localhostMagicUrl}</a>`);
+    lines.push(`(or via IP: <a href="${localMagicUrl}">${localMagicUrl}</a>)`);
+    inlineKeyboard.push([{ text: '🚀 Open on this PC', url: localMagicUrl }]);
   }
 
   if (tsMagicUrl && !pubMagicUrl) {
     lines.push('');
-    lines.push(`🌐 <b>Через Tailscale:</b>\n<a href="${tsMagicUrl}">${tsMagicUrl}</a>`);
-    inlineKeyboard.push([{ text: '🌐 Открыть через Tailscale', url: tsMagicUrl }]);
+    lines.push(`🌐 <b>Via Tailscale:</b>\n<a href="${tsMagicUrl}">${tsMagicUrl}</a>`);
+    inlineKeyboard.push([{ text: '🌐 Open via Tailscale', url: tsMagicUrl }]);
   }
 
   try {
@@ -364,16 +364,16 @@ async function handleCallbackQuery(callbackQuery) {
   if (!data || !message) return;
 
   if (data === 'tgcmd_login') {
-    await answerCallbackQuery(id, 'Генерируем персональную ссылку для входа...');
+    await answerCallbackQuery(id, 'Generating a personal sign-in link...');
     await handleLoginCommand(message.chat.id, from);
     return;
   }
 
   if (data === 'tgcmd_stats') {
-    await answerCallbackQuery(id, 'Загружаем статистику...');
+    await answerCallbackQuery(id, 'Loading statistics...');
     const user = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(String(from.id));
     if (!user) {
-      await sendMessage(message.chat.id, '❌ Ваш Telegram-аккаунт еще не привязан к UnoAuth. Выполните привязку в настройках профиля.');
+      await sendMessage(message.chat.id, '❌ Your Telegram account is not linked to UnoAuth yet. Link it in the profile settings.');
       return;
     }
     const apps = sqlOps.getUserAccessibleApps(user.id, user.role);
@@ -385,13 +385,13 @@ async function handleCallbackQuery(callbackQuery) {
     await sendMessage(
       message.chat.id,
       `📊 <b>UnoAuth Security Statistics</b>\n\n` +
-      `👤 <b>Пользователь:</b> <code>${escapeHtml(user.name || user.username)}</code> (${escapeHtml(user.role.toUpperCase())})\n` +
-      `📦 <b>Приложений:</b> <b>${apps.length}</b>\n` +
-      `🔑 <b>Активных лицензий:</b> <b>${licCount}</b>\n` +
-      `💻 <b>Онлайн устройств:</b> <b>${activeDevices}</b>\n` +
-      `👥 <b>Клиентов:</b> <b>${customersCount}</b>\n` +
-      `🚀 <b>Опубликовано релизов:</b> <b>${releasesCount}</b>\n\n` +
-      `<i>Статус облака: Защищено Zero-Trust Edge Cloud</i> 🛡️`
+      `👤 <b>User:</b> <code>${escapeHtml(user.name || user.username)}</code> (${escapeHtml(user.role.toUpperCase())})\n` +
+      `📦 <b>Applications:</b> <b>${apps.length}</b>\n` +
+      `🔑 <b>Active licences:</b> <b>${licCount}</b>\n` +
+      `💻 <b>Online devices:</b> <b>${activeDevices}</b>\n` +
+      `👥 <b>Clients:</b> <b>${customersCount}</b>\n` +
+      `🚀 <b>Releases published:</b> <b>${releasesCount}</b>\n\n` +
+      `<i>Cloud status: Secured by Zero-Trust Edge Cloud</i> 🛡️`
     );
     return;
   }
@@ -406,11 +406,11 @@ async function handleCallbackQuery(callbackQuery) {
     const authReq = sqlOps.getTelegramAuthRequest(token);
 
     if (!authReq || authReq.status !== 'pending') {
-      await answerCallbackQuery(id, 'Запрос более не активен или уже обработан', true);
+      await answerCallbackQuery(id, 'The request is no longer active or has already been processed', true);
       await editMessageText(
         message.chat.id,
         message.message_id,
-        '⚠️ <b>Запрос устарел или уже обработан</b>\n\nПожалуйста, запросите новый вход на сайте.',
+        '⚠️ <b>The request is outdated or has already been processed</b>\n\nPlease request a new sign-in on the site.',
         { inline_keyboard: [] }
       );
       return;
@@ -429,7 +429,7 @@ async function handleCallbackQuery(callbackQuery) {
       const updated = sqlOps.resolveTelegramAuthRequest(token, 'approved', from, sessionToken, user.id);
 
       if (!updated) {
-        await answerCallbackQuery(id, 'Не удалось подтвердить вход. Попробуйте снова.', true);
+        await answerCallbackQuery(id, 'Failed to confirm the sign-in. Try again.', true);
         return;
       }
 
@@ -438,36 +438,36 @@ async function handleCallbackQuery(callbackQuery) {
         targetId: user.id,
         action: 'user.telegram_login',
         actor: user.name,
-        details: `Успешная авторизация через Telegram (@${from.username || from.id}) с IP ${authReq.ip_address}`,
+        details: `Successful authorisation via Telegram (@${from.username || from.id}) from IP ${authReq.ip_address}`,
         ip: authReq.ip_address
       });
 
-      await answerCallbackQuery(id, '✅ Вход успешно подтверждён!');
+      await answerCallbackQuery(id, '✅ Sign-in confirmed successfully!');
 
       const approvedMsg = [
-        '✅ <b>Вход успешно подтверждён!</b>',
+        '✅ <b>Sign-in confirmed successfully!</b>',
         '',
-        `🌐 <b>IP-адрес:</b> <code>${escapeHtml(authReq.ip_address)}</code>`,
-        `👤 <b>Пользователь:</b> <code>${escapeHtml(user.username || user.name)}</code>`,
-        `🛡 <b>Тариф:</b> ${escapeHtml(user.plan || 'Developer Pro')}`,
+        `🌐 <b>IP-address:</b> <code>${escapeHtml(authReq.ip_address)}</code>`,
+        `👤 <b>User:</b> <code>${escapeHtml(user.username || user.name)}</code>`,
+        `🛡 <b>Plan:</b> ${escapeHtml(user.plan || 'Developer Pro')}`,
         '',
-        '✨ Вы можете вернуться в браузер — сайт уже открывает панель управления.'
+        '✨ You can return to the browser — the site is already opening the control panel.'
       ].join('\n');
 
       await editMessageText(message.chat.id, message.message_id, approvedMsg, { inline_keyboard: [] });
     } catch (err) {
       console.error('[Telegram Bot] Approval error:', err);
-      await answerCallbackQuery(id, `Ошибка: ${err.message}`, true);
+      await answerCallbackQuery(id, `Error: ${err.message}`, true);
     }
   } else if (action === 'tgauth_reject') {
     const authReq = sqlOps.getTelegramAuthRequest(token);
 
     if (!authReq || authReq.status !== 'pending') {
-      await answerCallbackQuery(id, 'Запрос более не активен или уже обработан', true);
+      await answerCallbackQuery(id, 'The request is no longer active or has already been processed', true);
       await editMessageText(
         message.chat.id,
         message.message_id,
-        '⚠️ <b>Запрос устарел или уже обработан</b>',
+        '⚠️ <b>The request is outdated or has already been processed</b>',
         { inline_keyboard: [] }
       );
       return;
@@ -481,51 +481,51 @@ async function handleCallbackQuery(callbackQuery) {
         targetId: token,
         action: 'user.telegram_login_rejected',
         actor: from.username || String(from.id),
-        details: `Пользователь отклонил запрос на вход с IP ${authReq.ip_address}`,
+        details: `The user denied the sign-in request from IP ${authReq.ip_address}`,
         ip: authReq.ip_address
       });
 
-      await answerCallbackQuery(id, '❌ Вход отклонён');
+      await answerCallbackQuery(id, '❌ Sign-in denied');
 
       const rejectedMsg = [
-        '⛔️ <b>Вход отклонён</b>',
+        '⛔️ <b>Sign-in denied</b>',
         '',
-        `🌐 <b>IP-адрес:</b> <code>${escapeHtml(authReq.ip_address)}</code>`,
+        `🌐 <b>IP-address:</b> <code>${escapeHtml(authReq.ip_address)}</code>`,
         '',
-        'Запрос на вход с этого IP-адреса был заблокирован.',
-        'Если вы не отправляли данный запрос, рекомендуем сменить пароли ваших сервисов.'
+        'A sign-in request from this IP address has been blocked.',
+        'If you did not send this request, change the passwords of your services.'
       ].join('\n');
 
       await editMessageText(message.chat.id, message.message_id, rejectedMsg, { inline_keyboard: [] });
     } catch (err) {
       console.error('[Telegram Bot] Rejection error:', err);
-      await answerCallbackQuery(id, `Ошибка: ${err.message}`, true);
+      await answerCallbackQuery(id, `Error: ${err.message}`, true);
     }
   } else if (action === 'tg2fa_approve' || action === 'tg2fa_reject') {
     const attempt = sqlOps.getLoginAttempt(token);
 
     if (!attempt) {
-      await answerCallbackQuery(id, 'Попытка входа не найдена или недействительна', true);
+      await answerCallbackQuery(id, 'Sign-in attempt not found or invalid', true);
       return;
     }
 
     if (attempt.status === 'expired') {
-      await answerCallbackQuery(id, '⏰ Срок действия попытки истёк', true);
+      await answerCallbackQuery(id, '⏰ The attempt has expired', true);
       await editMessageText(
         message.chat.id,
         message.message_id,
-        '⏰ <b>Срок действия попытки истёк</b>\n\nВремя ожидания подтверждения вышло. Повторите попытку входа на сайте.',
+        '⏰ <b>The attempt has expired</b>\n\nThe confirmation wait time has elapsed. Retry the sign-in on the site.',
         { inline_keyboard: [] }
       );
       return;
     }
 
     if (attempt.status !== 'pending') {
-      await answerCallbackQuery(id, 'ℹ️ Попытка уже обработана', true);
+      await answerCallbackQuery(id, 'ℹ️ The attempt has already been processed', true);
       await editMessageText(
         message.chat.id,
         message.message_id,
-        'ℹ️ <b>Попытка уже обработана</b>\n\nЭтот запрос был обработан ранее.',
+        'ℹ️ <b>The attempt has already been processed</b>\n\nThis request was processed earlier.',
         { inline_keyboard: [] }
       );
       return;
@@ -533,14 +533,14 @@ async function handleCallbackQuery(callbackQuery) {
 
     const user = sqlOps.getUserById(attempt.user_id);
     if (!user || String(user.telegram_id) !== String(from.id)) {
-      await answerCallbackQuery(id, '⛔ Запрещено: это чужая попытка входа!', true);
+      await answerCallbackQuery(id, '⛔ Forbidden: this is someone else's sign-in attempt!', true);
       return;
     }
 
     if (action === 'tg2fa_approve') {
       const ok = sqlOps.resolveLoginAttempt(token, 'approved', from.id);
       if (!ok) {
-        await answerCallbackQuery(id, 'Попытка уже была обработана', true);
+        await answerCallbackQuery(id, 'The attempt has already been processed', true);
         return;
       }
 
@@ -551,20 +551,20 @@ async function handleCallbackQuery(callbackQuery) {
         action: 'auth.2fa.approved',
         targetType: 'login_attempt',
         targetId: token,
-        details: `Вход подтвержден через Telegram (@${from.username || from.id}) с IP ${attempt.ip_address}`,
+        details: `Sign-in confirmed via Telegram (@${from.username || from.id}) from IP ${attempt.ip_address}`,
         ip: attempt.ip_address,
         userAgent: attempt.user_agent
       });
 
-      await answerCallbackQuery(id, '✅ Вход успешно подтверждён!');
+      await answerCallbackQuery(id, '✅ Sign-in confirmed successfully!');
       const approvedMsg = [
-        '✅ <b>Вход успешно подтверждён!</b>',
+        '✅ <b>Sign-in confirmed successfully!</b>',
         '',
         `🌐 <b>IP:</b> <code>${escapeHtml(attempt.ip_address)}</code>`,
-        `💻 <b>Устройство:</b> ${escapeHtml(attempt.browser)} (${escapeHtml(attempt.os)})`,
-        `👤 <b>Аккаунт:</b> <code>${escapeHtml(user.username)}</code>`,
+        `💻 <b>Device:</b> ${escapeHtml(attempt.browser)} (${escapeHtml(attempt.os)})`,
+        `👤 <b>Account:</b> <code>${escapeHtml(user.username)}</code>`,
         '',
-        '✨ Браузер уже завершает авторизацию в панель управления.'
+        '✨ The browser is already completing authorisation to the control panel.'
       ].join('\n');
 
       await editMessageText(message.chat.id, message.message_id, approvedMsg, { inline_keyboard: [] });
@@ -574,7 +574,7 @@ async function handleCallbackQuery(callbackQuery) {
     if (action === 'tg2fa_reject') {
       const ok = sqlOps.resolveLoginAttempt(token, 'rejected', from.id);
       if (!ok) {
-        await answerCallbackQuery(id, 'Попытка уже была обработана', true);
+        await answerCallbackQuery(id, 'The attempt has already been processed', true);
         return;
       }
 
@@ -585,20 +585,20 @@ async function handleCallbackQuery(callbackQuery) {
         action: 'auth.2fa.rejected',
         targetType: 'login_attempt',
         targetId: token,
-        details: `Вход отклонен через Telegram (@${from.username || from.id}) с IP ${attempt.ip_address}`,
+        details: `Sign-in denied via Telegram (@${from.username || from.id}) from IP ${attempt.ip_address}`,
         ip: attempt.ip_address,
         userAgent: attempt.user_agent
       });
 
-      await answerCallbackQuery(id, '❌ Вход отклонён');
+      await answerCallbackQuery(id, '❌ Sign-in denied');
       const rejectedMsg = [
-        '⛔ <b>Вход отклонён!</b>',
+        '⛔ <b>Sign-in denied!</b>',
         '',
         `🌐 <b>IP:</b> <code>${escapeHtml(attempt.ip_address)}</code>`,
-        `💻 <b>Устройство:</b> ${escapeHtml(attempt.browser)} (${escapeHtml(attempt.os)})`,
+        `💻 <b>Device:</b> ${escapeHtml(attempt.browser)} (${escapeHtml(attempt.os)})`,
         '',
-        'Запрос на вход был заблокирован.',
-        'Если вы не отправляли данный запрос, рекомендуем немедленно сменить пароль.'
+        'The sign-in request has been blocked.',
+        'If you did not send this request, change your password immediately.'
       ].join('\n');
 
       await editMessageText(message.chat.id, message.message_id, rejectedMsg, { inline_keyboard: [] });
@@ -610,7 +610,7 @@ async function handleCallbackQuery(callbackQuery) {
 async function processUpdate(update) {
   if (update.message && update.message.text) {
     const { chat, text, from } = update.message;
-    console.log(`[Telegram Bot] 📩 Сообщение от @${from.username || from.id} (${from.first_name || ''}): "${text}"`);
+    console.log(`[Telegram Bot] 📩 Message from @${from.username || from.id} (${from.first_name || ''}): "${text}"`);
 
     const clean = text.trim();
     const cmd = clean.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, '');
@@ -628,22 +628,22 @@ async function processUpdate(update) {
           action: 'user.telegram_bound',
           targetType: 'user',
           targetId: boundUser.id,
-          details: `Telegram аккаунт (@${from.username || from.id}) успешно привязан по кодовому слову`,
+          details: `Telegram account (@${from.username || from.id}) linked successfully with the code word`,
           ip: '127.0.0.1'
         });
 
         await sendMessage(
           chat.id,
-          `✅ <b>Telegram успешно привязан!</b>\n\n` +
-          `👤 <b>Аккаунт:</b> <code>${escapeHtml(boundUser.username || boundUser.name)}</code>\n` +
-          `🛡 <b>Тариф:</b> ${escapeHtml(boundUser.plan || 'Developer')}\n\n` +
-          `Двухфакторная аутентификация (2FA) активирована. Теперь при каждом входе в систему вы будете получать запрос на подтверждение в этот чат.`
+          `✅ <b>Telegram linked successfully!</b>\n\n` +
+          `👤 <b>Account:</b> <code>${escapeHtml(boundUser.username || boundUser.name)}</code>\n` +
+          `🛡 <b>Plan:</b> ${escapeHtml(boundUser.plan || 'Developer')}\n\n` +
+          `Two-factor authentication (2FA) is activated. From now on, every sign-in to the system sends a confirmation request to this chat.`
         );
         return;
       } catch (bindErr) {
         await sendMessage(
           chat.id,
-          `❌ <b>Ошибка привязки Telegram:</b>\n${escapeHtml(bindErr.message)}\n\nПожалуйста, запросите новый код в настройках безопасности на сайте.`
+          `❌ <b>Telegram linking error:</b>\n${escapeHtml(bindErr.message)}\n\nPlease request a new code in the security settings on the site.`
         );
         return;
       }
@@ -661,22 +661,22 @@ async function processUpdate(update) {
           action: 'auth.2fa.approved_by_code',
           targetType: 'login_attempt',
           targetId: attempt.id,
-          details: `Вход подтвержден кодом из сообщения Telegram (@${from.username || from.id}) с IP ${attempt.ip_address}`,
+          details: `Sign-in confirmed with the code from the Telegram message (@${from.username || from.id}) from IP ${attempt.ip_address}`,
           ip: attempt.ip_address,
           userAgent: attempt.user_agent
         });
 
         await sendMessage(
           chat.id,
-          `✅ <b>Код подтверждён!</b>\n\nВход в аккаунт <code>${escapeHtml(user.username || user.name)}</code> успешно разрешён.\nБраузер уже завершает вход в UnoAuth Studio.`
+          `✅ <b>Code confirmed!</b>\n\nSign-in to the account <code>${escapeHtml(user.username || user.name)}</code> granted successfully.\nThe browser is already completing sign-in to UnoAuth Studio.`
         );
         return;
       }
     }
 
-    // 3. /login, /войти, /auth, /link, or simple text equivalents (INVITE COMMANDS REMOVED)
-    if (cmd === '/login' || cmd === '/auth' || cmd === '/войти' || cmd === '/link' ||
-        clean.toLowerCase() === 'логин' || clean.toLowerCase() === 'войти' || clean.toLowerCase() === 'login') {
+    // 3. /login, /sign in, /auth, /link, or simple text equivalents (INVITE COMMANDS REMOVED)
+    if (cmd === '/login' || cmd === '/auth' || cmd === '/sign in' || cmd === '/link' ||
+        clean.toLowerCase() === 'login' || clean.toLowerCase() === 'sign in' || clean.toLowerCase() === 'login') {
       await handleLoginCommand(chat.id, from);
       return;
     }
@@ -698,19 +698,19 @@ async function processUpdate(update) {
       await sendMessage(
         chat.id,
         '🛡 <b>UnoAuth Enterprise Security Bot</b>\n\n' +
-        'Команды:\n' +
-        '• <b>/login</b> — получить персональную ссылку мгновенного входа в UnoAuth Studio\n' +
-        '• <b>/stats</b> — сводная статистика по приложениям, лицензиям и устройствам\n' +
-        '• <b>/genkey &lt;дни&gt;</b> — быстрая генерация лицензионного ключа (напр. /genkey 30)\n' +
-        '• <b>/ban &lt;hwid/ip&gt;</b> — экстренная блокировка нарушителя в черном списке\n' +
-        '• <b>/status</b> — проверка связи и состояния шлюза\n\n' +
-        'Бот также запрашивает подтверждение входа при 2FA и принимает 6-значный проверочный код.\n' +
-        'Статус: <b>Онлайн</b> ✅',
+        'Commands:\n' +
+        '• <b>/login</b> — get a personal instant sign-in link to UnoAuth Studio\n' +
+        '• <b>/stats</b> — summary statistics for applications, licences, and devices\n' +
+        '• <b>/genkey &lt;days&gt;</b> — quick licence key generation (e.g. /genkey 30)\n' +
+        '• <b>/ban &lt;hwid/ip&gt;</b> — emergency blacklisting of an offender\n' +
+        '• <b>/status</b> — connectivity and gateway health check\n\n' +
+        'The bot also requests sign-in confirmation for 2FA and accepts the 6-digit verification code.\n' +
+        'Status: <b>Online</b> ✅',
         {
           inline_keyboard: [
             [
-              { text: '🔐 Войти в UnoAuth Studio (/login)', callback_data: 'tgcmd_login' },
-              { text: '📊 Статистика (/stats)', callback_data: 'tgcmd_stats' }
+              { text: '🔐 Sign in to UnoAuth Studio (/login)', callback_data: 'tgcmd_login' },
+              { text: '📊 Statistics (/stats)', callback_data: 'tgcmd_stats' }
             ]
           ]
         }
@@ -719,10 +719,10 @@ async function processUpdate(update) {
     }
 
     // 4. /stats
-    if (cmd === '/stats' || clean.toLowerCase() === 'статистика') {
+    if (cmd === '/stats' || clean.toLowerCase() === 'statistics') {
       const user = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(String(from.id));
       if (!user) {
-        await sendMessage(chat.id, '❌ Ваш Telegram-аккаунт еще не привязан к UnoAuth. Выполните привязку в настройках профиля.');
+        await sendMessage(chat.id, '❌ Your Telegram account is not linked to UnoAuth yet. Link it in the profile settings.');
         return;
       }
       const apps = sqlOps.getUserAccessibleApps(user.id, user.role);
@@ -734,13 +734,13 @@ async function processUpdate(update) {
       await sendMessage(
         chat.id,
         `📊 <b>UnoAuth Security Statistics</b>\n\n` +
-        `👤 <b>Пользователь:</b> <code>${escapeHtml(user.name || user.username)}</code> (${escapeHtml(user.role.toUpperCase())})\n` +
-        `📦 <b>Приложений:</b> <b>${apps.length}</b>\n` +
-        `🔑 <b>Активных лицензий:</b> <b>${licCount}</b>\n` +
-        `💻 <b>Онлайн устройств:</b> <b>${activeDevices}</b>\n` +
-        `👥 <b>Клиентов:</b> <b>${customersCount}</b>\n` +
-        `🚀 <b>Опубликовано релизов:</b> <b>${releasesCount}</b>\n\n` +
-        `<i>Статус облака: Защищено Zero-Trust Edge Cloud</i> 🛡️`
+        `👤 <b>User:</b> <code>${escapeHtml(user.name || user.username)}</code> (${escapeHtml(user.role.toUpperCase())})\n` +
+        `📦 <b>Applications:</b> <b>${apps.length}</b>\n` +
+        `🔑 <b>Active licences:</b> <b>${licCount}</b>\n` +
+        `💻 <b>Online devices:</b> <b>${activeDevices}</b>\n` +
+        `👥 <b>Clients:</b> <b>${customersCount}</b>\n` +
+        `🚀 <b>Releases published:</b> <b>${releasesCount}</b>\n\n` +
+        `<i>Cloud status: Secured by Zero-Trust Edge Cloud</i> 🛡️`
       );
       return;
     }
@@ -749,12 +749,12 @@ async function processUpdate(update) {
     if (cmd === '/genkey' || cmd === '/gen') {
       const user = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(String(from.id));
       if (!user) {
-        await sendMessage(chat.id, '❌ Ваш Telegram-аккаунт еще не привязан к UnoAuth.');
+        await sendMessage(chat.id, '❌ Your Telegram account is not linked to UnoAuth yet.');
         return;
       }
       const apps = sqlOps.getUserAccessibleApps(user.id, user.role);
       if (apps.length === 0) {
-        await sendMessage(chat.id, '⚠️ У вас нет ни одного приложения для выпуска лицензии. Создайте приложение в панели управления.');
+        await sendMessage(chat.id, '⚠️ You have no applications to issue a licence for. Create an application in the control panel.');
         return;
       }
 
@@ -767,7 +767,7 @@ async function processUpdate(update) {
           appId: targetApp.id,
           plan: 'Developer Pro',
           durationDays: days,
-          notes: `Выпущен через Telegram бот (@${from.username || from.id})`,
+          notes: `Issued via the Telegram bot (@${from.username || from.id})`,
           userId: user.id,
           userRole: user.role
         });
@@ -775,14 +775,14 @@ async function processUpdate(update) {
 
         await sendMessage(
           chat.id,
-          `✅ <b>Лицензия успешно создана!</b>\n\n` +
-          `📱 <b>Приложение:</b> ${escapeHtml(targetApp.name)}\n` +
-          `⏳ <b>Срок:</b> <b>${days} дней</b>\n` +
-          `🔑 <b>Ключ:</b>\n<code>${licKey}</code>\n\n` +
-          `<i>Нажмите на ключ выше, чтобы скопировать его.</i>`
+          `✅ <b>Licence created successfully!</b>\n\n` +
+          `📱 <b>Application:</b> ${escapeHtml(targetApp.name)}\n` +
+          `⏳ <b>Term:</b> <b>${days} days</b>\n` +
+          `🔑 <b>Key:</b>\n<code>${licKey}</code>\n\n` +
+          `<i>Tap the key above to copy it.</i>`
         );
       } catch (err) {
-        await sendMessage(chat.id, `❌ Ошибка генерации ключа: ${escapeHtml(err.message)}`);
+        await sendMessage(chat.id, `❌ Key generation error: ${escapeHtml(err.message)}`);
       }
       return;
     }
@@ -791,18 +791,18 @@ async function processUpdate(update) {
     if (cmd === '/ban') {
       const user = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(String(from.id));
       if (!user || (user.role !== 'admin' && user.role !== 'developer')) {
-        await sendMessage(chat.id, '❌ Недостаточно прав для выполнения команды блокировки.');
+        await sendMessage(chat.id, '❌ Insufficient permissions to run the blocking command.');
         return;
       }
 
       const parts = clean.split(/\s+/);
       const target = (parts[1] || '').trim();
       if (!target) {
-        await sendMessage(chat.id, '⚠️ Формат: <code>/ban &lt;HWID_или_IP&gt; [причина]</code>');
+        await sendMessage(chat.id, '⚠️ Format: <code>/ban &lt;HWID_or_IP&gt; [reason]</code>');
         return;
       }
 
-      const reason = parts.slice(2).join(' ') || `Заблокировано через Telegram Bot (@${from.username || from.id})`;
+      const reason = parts.slice(2).join(' ') || `Blocked via Telegram Bot (@${from.username || from.id})`;
       const isIp = /^(\d{1,3}\.){3}\d{1,3}$/.test(target);
       const banType = isIp ? 'ip' : 'hwid';
 
@@ -815,13 +815,13 @@ async function processUpdate(update) {
         });
         await sendMessage(
           chat.id,
-          `⛔ <b>Успешно заблокировано в UnoShield Blacklist</b>\n\n` +
-          `🎯 <b>Тип:</b> <code>${banType.toUpperCase()}</code>\n` +
-          `🔒 <b>Значение:</b> <code>${escapeHtml(target)}</code>\n` +
-          `📝 <b>Причина:</b> ${escapeHtml(reason)}`
+          `⛔ <b>Successfully blacklisted in UnoShield Blacklist</b>\n\n` +
+          `🎯 <b>Type:</b> <code>${banType.toUpperCase()}</code>\n` +
+          `🔒 <b>Value:</b> <code>${escapeHtml(target)}</code>\n` +
+          `📝 <b>Reason:</b> ${escapeHtml(reason)}`
         );
       } catch (err) {
-        await sendMessage(chat.id, `❌ Ошибка добавления в черный список: ${escapeHtml(err.message)}`);
+        await sendMessage(chat.id, `❌ Blacklist addition error: ${escapeHtml(err.message)}`);
       }
       return;
     }
@@ -829,20 +829,20 @@ async function processUpdate(update) {
     // 4. Any other text - show prompt and available actions
     await sendMessage(
       chat.id,
-      `👋 Здравствуйте, <b>${escapeHtml(from.first_name || 'пользователь')}</b>!\n\n` +
-      '• Чтобы получить персональную ссылку для входа в панель управления, отправьте <b>/login</b> или нажмите кнопку ниже.\n' +
-      '• Чтобы подтвердить вход, инициированный в браузере, используйте официальную ссылку <b>«Войти через Telegram»</b> на сайте.',
+      `👋 Hello, <b>${escapeHtml(from.first_name || 'user')}</b>!\n\n` +
+      '• To get a personal sign-in link to the control panel, send <b>/login</b> or press the button below.\n' +
+      '• To confirm a sign-in initiated in the browser, use the official link <b>«Sign in via Telegram”</b> on the site.',
       {
         inline_keyboard: [
           [
-            { text: '🔐 Войти в UnoAuth Studio (/login)', callback_data: 'tgcmd_login' }
+            { text: '🔐 Sign in to UnoAuth Studio (/login)', callback_data: 'tgcmd_login' }
           ]
         ]
       }
     );
   } else if (update.callback_query) {
     const { from, data } = update.callback_query;
-    console.log(`[Telegram Bot] 🔘 Нажатие кнопки от @${from.username || from.id}: ${data}`);
+    console.log(`[Telegram Bot] 🔘 Button press from @${from.username || from.id}: ${data}`);
     await handleCallbackQuery(update.callback_query);
   }
 }
@@ -852,19 +852,19 @@ async function startPolling() {
 
   const token = getBotToken();
   if (!token) {
-    console.log('[Telegram Bot] Токен бота не задан. Авторизация через Telegram ожидает настройки токена.');
+    console.log('[Telegram Bot] The bot token is not set. Telegram authorisation is waiting for token configuration.');
     return;
   }
 
   try {
     botInfo = await callTelegram('getMe');
-    console.log(`[Telegram Bot] Авторизован как @${botInfo.username} (${botInfo.first_name})`);
+    console.log(`[Telegram Bot] Authorised as @${botInfo.username} (${botInfo.first_name})`);
 
     try {
       await callTelegram('deleteWebhook', { drop_pending_updates: false });
     } catch (e) {}
   } catch (err) {
-    console.warn('[Telegram Bot] Ошибка проверки токена бота:', err.message);
+    console.warn('[Telegram Bot] Bot token check error:', err.message);
     return;
   }
 
@@ -892,7 +892,7 @@ async function startPolling() {
             try {
               await processUpdate(update);
             } catch (procErr) {
-              console.error('[Telegram Bot] Ошибка обработки обновления:', procErr.message);
+              console.error('[Telegram Bot] Update handling error:', procErr.message);
             }
           }
         }
@@ -942,13 +942,13 @@ async function sendPaymentSuccessNotification({ amount, currency = 'RUB', plan, 
   if (!adminIds.length) return;
 
   const text = 
-    `💳 <b>Новое поступление оплаты!</b>\n\n` +
-    `📦 <b>Тариф:</b> <code>${escapeHtml(plan || 'Подписка')}</code>\n` +
-    `💰 <b>Сумма:</b> <b>${amount} ${currency}</b>\n` +
-    `👤 <b>Пользователь:</b> <code>${escapeHtml(username || 'Клиент')}</code>\n` +
-    `⚡ <b>Шлюз:</b> ${escapeHtml(method)}\n` +
-    `🧾 <b>Заказ:</b> <code>${escapeHtml(orderId || '—')}</code>\n` +
-    `⏱ <b>Время:</b> ${new Date().toLocaleString('ru-RU')}`;
+    `💳 <b>New payment received!</b>\n\n` +
+    `📦 <b>Plan:</b> <code>${escapeHtml(plan || 'Subscription')}</code>\n` +
+    `💰 <b>Amount:</b> <b>${amount} ${currency}</b>\n` +
+    `👤 <b>User:</b> <code>${escapeHtml(username || 'Client')}</code>\n` +
+    `⚡ <b>Gateway:</b> ${escapeHtml(method)}\n` +
+    `🧾 <b>Order:</b> <code>${escapeHtml(orderId || '—')}</code>\n` +
+    `⏱ <b>Time:</b> ${new Date().toLocaleString('ru-RU')}`;
 
   for (const chatId of adminIds) {
     try {

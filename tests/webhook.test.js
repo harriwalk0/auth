@@ -945,7 +945,7 @@ describe('event emission from real entities', () => {
     });
     const licRow = lic.license || lic;
     db.prepare('UPDATE licenses SET expires_at = ? WHERE id = ?').run('2000-01-01T00:00:00.000Z', licRow.id);
-    assert.throws(() => sqlOps.activateLicense({ key: licRow.key, hwid: 'hwid-test-1' }), /истек/i);
+    assert.throws(() => sqlOps.activateLicense({ key: licRow.key, hwid: 'hwid-test-1' }), /expired/i);
     assert(deliveriesForHook(ownHook.id, 'license.expired').length >= 1, 'license.expired enqueued');
   });
 
@@ -995,10 +995,10 @@ describe('Discord webhook adapter & auto-formatting', () => {
     assert.strictEqual(discordPayload.username, 'UnoAuth Webhooks');
     assert(Array.isArray(discordPayload.embeds) && discordPayload.embeds.length === 1);
     const embed = discordPayload.embeds[0];
-    assert.match(embed.title, /Новая лицензия/);
+    assert.match(embed.title, /New licence/);
     assert.strictEqual(embed.color, 0x22c55e);
     assert(Array.isArray(embed.fields) && embed.fields.length >= 5);
-    const keyField = embed.fields.find((f) => f.name === 'Ключ');
+    const keyField = embed.fields.find((f) => f.name === 'Key');
     assert(keyField && keyField.value.includes('UNO-TEST-KEY-1234'));
   });
 
@@ -1013,7 +1013,7 @@ describe('Discord webhook adapter & auto-formatting', () => {
     const discordPayload = formatDiscordPayload('user.updated', payload, 'dlv_test_ping');
     assert(Array.isArray(discordPayload.embeds) && discordPayload.embeds.length === 1);
     const embed = discordPayload.embeds[0];
-    assert.match(embed.title, /Тестовое уведомление/);
+    assert.match(embed.title, /Test notification/);
     assert.strictEqual(embed.color, 0x2997ff);
   });
 
@@ -1076,7 +1076,7 @@ describe('Discord webhook adapter & auto-formatting', () => {
     const parsed = JSON.parse(mine[0].rawBody);
     assert.strictEqual(parsed.username, 'UnoAuth Webhooks');
     assert(Array.isArray(parsed.embeds) && parsed.embeds.length === 1);
-    assert(parsed.embeds[0].title.includes('Новая лицензия'));
+    assert(parsed.embeds[0].title.includes('New licence'));
     assert.strictEqual(mine[0].headers['User-Agent'], 'UnoAuth-Webhooks/1.0 (+https://unoauth.su)');
 
     queue.setTransport(null);

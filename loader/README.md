@@ -1,53 +1,53 @@
 # 🛡️ UnoAuth Client Loader (WPF C# .NET 8 / 9 / 10)
 
-Готовый, красивый и защищенный десктопный **лоадер для читов, приватного софта и утилит** с интеграцией системы лицензирования **UnoAuth** (`https://unoauth.su`).
+A ready-made, good-looking, protected desktop **loader for cheats, private software, and utilities** with licensing system integration **UnoAuth** (`https://unoauth.su`).
 
 ---
 
-## 🚀 Возможности из коробки
+## 🚀 Features out of the box
 
-* **Современный Cyberpunk / Dark UI:**
-  * Безрамочное окно (Frameless) с гладкими скругленными углами и неоновым свечением.
-  * Плавное перемещение окна за шапку (Drag & Drop).
-  * Кастомные стилизованные кнопки сворачивания и закрытия.
-* **Двухэтапная система интерфейса:**
-  * **Экран 1: Вход и активация ключа:** поле ввода с кнопкой быстрой вставки из буфера, индикатор статуса сервера, ссылки на покупку ключа, Discord и сброс HWID.
-  * **Экран 2: Дашборд и каталог читов:** отображение плана (Lifetime VIP, 30 Days), маскированного ключа, оставшегося времени, каталога модулей/игр со статусами (`🟢 UNDETECTED`, `🟡 UPDATING`) и кнопкой инжекта.
-* **Встроенный антиотладочный щит UnoShield:**
-  * Мгновенный детект отладчиков: `Debugger.IsAttached`, `CheckRemoteDebuggerPresent`, PEB `BeingDebugged`.
-  * Фоновый сканер черного списка процессов (каждые 2 секунды): `x64dbg`, `x32dbg`, `cheatengine`, `ida64`, `dnspy`, `wireshark`, `httpdebugger`, `processhacker`, `scylla`, `ksdumper` и др.
-  * Сканирование заголовков открытых окон на наличие запрещенных утилит.
-  * Автоматическое экстренное завершение процесса при попытке реверса.
-* **Безопасное авто-сохранение ключа (Auto-Login):**
-  * Ключ шифруется через Windows DPAPI (`ProtectedData.Protect` с областью `CurrentUser`). Никаких открытых текстовых файлов на диске!
-  * При повторном запуске лоадер входит мгновенно без повторного ввода.
-* **Инжектор и запуск софта:**
-  * Проверка прав тарифа (`HasEntitlement`).
-  * Поиск процесса игры (`cs2.exe`, `RustClient.exe`).
-  * Автоматический инжект DLL или запуск внешнего EXE из папки `payloads/`.
-  * Красивый статус-бар с прогрессом в процентах.
+* **Modern Cyberpunk / Dark UI:**
+  * Frameless window with smooth rounded corners and neon glow.
+  * Smooth window dragging by the header (Drag & Drop).
+  * Custom styled minimise and close buttons.
+* **Two-stage interface system:**
+  * **Screen 1: Sign-in and key activation:** input field with a quick paste-from-clipboard button, server status indicator, links to buy a key, Discord, and HWID reset.
+  * **Screen 2: Dashboard and cheat catalogue:** display of the plan (Lifetime VIP, 30 Days), masked key, remaining time, catalogue of modules/games with statuses (`🟢 UNDETECTED`, `🟡 UPDATING`) and an inject button.
+* **Built-in UnoShield anti-debug shield:**
+  * Instant debugger detection: `Debugger.IsAttached`, `CheckRemoteDebuggerPresent`, PEB `BeingDebugged`.
+  * Background process blacklist scanner (every 2 seconds): `x64dbg`, `x32dbg`, `cheatengine`, `ida64`, `dnspy`, `wireshark`, `httpdebugger`, `processhacker`, `scylla`, `ksdumper` etc.
+  * Scanning open window titles for forbidden utilities.
+  * Automatic emergency process termination on a reverse-engineering attempt.
+* **Secure key auto-save (Auto-Login):**
+  * The key is encrypted via Windows DPAPI (`ProtectedData.Protect` with scope `CurrentUser`). No plaintext files on disk!
+  * On the next launch the loader signs in instantly without re-entry.
+* **Injector and software launch:**
+  * Plan entitlement check (`HasEntitlement`).
+  * Finding the game process (`cs2.exe`, `RustClient.exe`).
+  * Automatic DLL injection or launching an external EXE from the folder `payloads/`.
+  * A good-looking status bar with percentage progress.
 
 ---
 
-## 🛠️ Настройка под ваш проект за 1 минуту
+## 🛠️ Setting it up for your project in 1 minute
 
-Все настройки вынесены в один файл: **`LoaderConfig.cs`**!
+All settings live in one file: **`LoaderConfig.cs`**!
 
-Откройте [`LoaderConfig.cs`](./LoaderConfig.cs) и измените:
+Open [`LoaderConfig.cs`](./LoaderConfig.cs) and change:
 
 ```csharp
-// 1. Ваш App ID из панели unoauth.su
+// 1. Your App ID from the unoauth.su panel
 public const string AppId = "app-4a363011";
 
-// 2. Название вашего лоадера и подзаголовок
+// 2. Your loader name and subtitle
 public const string AppTitle = "BlackKing Client Hub";
 public const string AppSubtitle = "Combat & Utilities Suite";
 
-// 3. Ссылки вашего сообщества
+// 3. Your community links
 public const string DiscordInviteUrl = "https://discord.gg/your_server";
 public const string PurchaseKeyUrl = "https://unoauth.su";
 
-// 4. Список ваших игр / читов в каталоге
+// 4. Your games list / cheats in the catalogue
 public static readonly List<ProductItem> AvailableProducts = new List<ProductItem>
 {
     new ProductItem
@@ -55,7 +55,7 @@ public static readonly List<ProductItem> AvailableProducts = new List<ProductIte
         Id = "cs2",
         Name = "Counter-Strike 2",
         Status = "Undetected",
-        StatusColor = "#10B981", // Зеленый
+        StatusColor = "#10B981", // Green
         ProcessName = "cs2",
         Version = "v2.5.1",
         Description = "Aimbot, ESP, RCS & Triggerbot",
@@ -66,26 +66,26 @@ public static readonly List<ProductItem> AvailableProducts = new List<ProductIte
 
 ---
 
-## 📦 Как скомпилировать готовый `.exe` файл
+## 📦 How to compile the ready `.exe` file
 
-Вам нужен установленный [.NET 8+ SDK](https://dotnet.microsoft.com/download).
+You need an installed [.NET 8+ SDK](https://dotnet.microsoft.com/download).
 
-### 1. Сборка для отладки:
+### 1. Debug build:
 ```bash
 dotnet build
 ```
 
-### 2. Сборка единого файла (Single-File .EXE):
-Выполните команду в папке `loader/`:
+### 2. Single-file build (Single-File .EXE):
+Run the command in the folder `loader/`:
 ```bash
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ./publish
 ```
-После завершения в папке `loader/publish/` появится готовый легковесный файл **`UnoAuthLoader.exe`** (весит около 250 КБ!).
+When it finishes, in the folder `loader/publish/` a ready lightweight file will appear **`UnoAuthLoader.exe`** (weighs about 250 KB!).
 
 ---
 
-## 🎮 Подключение вашей DLL или EXE чита
+## 🎮 Connecting your cheat DLL or EXE
 
-Создайте папку `payloads/` рядом с `UnoAuthLoader.exe`:
-* Если у вас DLL чита: положите её как `payloads/{product.Id}.dll` (например: `payloads/cs2.dll`). Лоадер автоматически внедрится в запущенный процесс игры!
-* Если у вас внешний софт / бот: положите его как `payloads/{product.Id}.exe` (например: `payloads/cs2.exe`). Лоадер запустит его с параметрами сессии.
+Create a folder `payloads/` next to `UnoAuthLoader.exe`:
+* If you have a cheat DLL: put it as `payloads/{product.Id}.dll` (for example: `payloads/cs2.dll`). The loader injects itself into the running game process automatically!
+* If you have external software / bot: put it as `payloads/{product.Id}.exe` (for example: `payloads/cs2.exe`). The loader launches it with the session parameters.

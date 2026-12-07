@@ -267,7 +267,7 @@ end
 -- Authenticate / Activate license key
 function UnoAuth:Authenticate(licenseKey)
     if not licenseKey or #tostring(licenseKey):gsub("%s+", "") == 0 then
-        self.LastError = "Ключ лицензии не указан"
+        self.LastError = "Licence key not specified"
         return false, self.LastError
     end
 
@@ -310,7 +310,7 @@ function UnoAuth:Authenticate(licenseKey)
         return HttpService:JSONEncode(payload)
     end)
     if not okJson then
-        self.LastError = "Ошибка сериализации запроса JSON"
+        self.LastError = "JSON request serialisation error"
         return false, self.LastError
     end
 
@@ -329,13 +329,13 @@ function UnoAuth:Authenticate(licenseKey)
     end)
 
     if not okDecode or type(data) ~= "table" then
-        self.LastError = "Некорректный ответ от сервера (" .. tostring(status) .. "): " .. tostring(respBody):sub(1, 100)
+        self.LastError = "Invalid response from the server (" .. tostring(status) .. "): " .. tostring(respBody):sub(1, 100)
         return false, self.LastError
     end
 
     if not data.valid and not data.success then
         self.IsValid = false
-        self.LastError = data.error or "Лицензия недействительна"
+        self.LastError = data.error or "Licence invalid"
         return false, self.LastError
     end
 
@@ -376,7 +376,7 @@ end
 -- Verify active license session
 function UnoAuth:Verify()
     if not self.Key then
-        self.LastError = "Ключ не был активирован"
+        self.LastError = "The key has not been activated"
         return false, self.LastError
     end
 
@@ -401,7 +401,7 @@ function UnoAuth:Verify()
         return true, data
     else
         self.IsValid = false
-        self.LastError = (data and data.error) or "Срок действия лицензии истек"
+        self.LastError = (data and data.error) or "The licence has expired"
         return false, self.LastError
     end
 end
@@ -431,7 +431,7 @@ function UnoAuth:AutoLogin(fileName)
     if saved and #saved > 0 then
         return self:Authenticate(saved)
     end
-    return false, "Сохраненный ключ не найден"
+    return false, "Saved key not found"
 end
 
 -- Report error / crash telemetry to UnoAuth Cloud
@@ -562,7 +562,7 @@ function UnoAuth:PromptKey(options, onApproved, onDenied)
         if savedKey and #savedKey > 0 then
             local autoOk, autoData = self:Authenticate(savedKey)
             if autoOk then
-                self:Notify("UnoAuth Protected", "Авторизован! Тариф: " .. self:GetPlan(), 4)
+                self:Notify("UnoAuth Protected", "Authorised! Plan: " .. self:GetPlan(), 4)
                 if onApproved then
                     task.spawn(onApproved, autoData)
                 end
@@ -619,14 +619,14 @@ function UnoAuth:PromptKey(options, onApproved, onDenied)
         local validatorFn = function(enteredKey)
             local clean = tostring(enteredKey or ""):gsub("%s+", "")
             if #clean == 0 then
-                return false, "Ключ пустой"
+                return false, "Key is empty"
             end
             local success, data = self:Authenticate(clean)
             if success then
                 self:SaveKey(fileName, clean)
                 return true
             else
-                local errReason = tostring(self.LastError or (type(data) == "table" and data.error) or "Недействительный ключ")
+                local errReason = tostring(self.LastError or (type(data) == "table" and data.error) or "Invalid key")
                 return false, errReason
             end
         end
@@ -856,7 +856,7 @@ function UnoAuth:PromptKey(options, onApproved, onDenied)
 
     closeBtn.MouseButton1Click:Connect(function()
         screenGui:Destroy()
-        if onDenied then onDenied("Отменено пользователем") end
+        if onDenied then onDenied("Cancelled by user") end
     end)
 
     -- Left Column: License Key Input & Action Buttons
@@ -1049,7 +1049,7 @@ function UnoAuth:PromptKey(options, onApproved, onDenied)
         if setclipboard then
             setclipboard(tostring(getKeyUrl))
             statusLbl.TextColor3 = Color3.fromRGB(16, 185, 129)
-            statusLbl.Text = "Ссылка скопирована в буфер обмена!"
+            statusLbl.Text = "Link copied to the clipboard!"
         else
             statusLbl.TextColor3 = Color3.fromRGB(240, 176, 108)
             statusLbl.Text = tostring(getKeyUrl)
@@ -1060,7 +1060,7 @@ function UnoAuth:PromptKey(options, onApproved, onDenied)
         local entered = inputBox.Text:gsub("%s+", "")
         if #entered == 0 then
             statusLbl.TextColor3 = Color3.fromRGB(240, 120, 120)
-            statusLbl.Text = "Вставьте ваш лицензионный ключ!"
+            statusLbl.Text = "Paste your licence key!"
             return
         end
 
@@ -1071,17 +1071,17 @@ function UnoAuth:PromptKey(options, onApproved, onDenied)
             local success, res = self:Authenticate(entered)
             if success then
                 statusLbl.TextColor3 = Color3.fromRGB(16, 185, 129)
-                statusLbl.Text = "Успешно! Тариф: " .. self:GetPlan()
+                statusLbl.Text = "Success! Plan: " .. self:GetPlan()
                 self:SaveKey(fileName, entered)
                 task.wait(0.6)
                 screenGui:Destroy()
-                self:Notify("UnoAuth", "Доступ разрешен! Приятной игры.", 4)
+                self:Notify("UnoAuth", "Access granted! Enjoy the game.", 4)
                 if onApproved then onApproved(res) end
             else
                 submitBtn.Text = "→ Submit"
                 submitBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
                 statusLbl.TextColor3 = Color3.fromRGB(240, 120, 120)
-                statusLbl.Text = tostring(self.LastError or res or "Ошибка проверки ключа")
+                statusLbl.Text = tostring(self.LastError or res or "Key verification error")
             end
         end)
     end)

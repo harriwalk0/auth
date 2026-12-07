@@ -372,7 +372,7 @@ describe('Releases, Entitlements, Bulk Licenses & SDK Integration Tests', () => 
     // 5. Test IDOR protection on delete
     assert.throws(() => {
       sqlOps.deleteProtectedScript(saved.id, 'random-hacker-user-999');
-    }, /У вас нет прав на удаление этого скрипта/);
+    }, /You do not have permission to delete this script/);
 
     // 6. Test successful deletion by owner
     const deleted = sqlOps.deleteProtectedScript(saved.id, testUserId);

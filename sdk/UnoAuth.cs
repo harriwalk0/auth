@@ -120,13 +120,13 @@ namespace UnoAuthSDK
         {
             if (IsDebuggerAttached())
             {
-                LastError = "[UnoShield] Обнаружен активный отладчик";
+                LastError = "[UnoShield] Active debugger detected";
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(licenseKey))
             {
-                LastError = "Ключ лицензии не может быть пустым";
+                LastError = "The licence key cannot be empty";
                 return false;
             }
 
@@ -147,7 +147,7 @@ namespace UnoAuthSDK
                 bool valid = ExtractJsonBool(respBody, "valid");
                 if (!valid)
                 {
-                    LastError = "Лицензия не прошла проверку";
+                    LastError = "The licence failed validation";
                     return false;
                 }
 
@@ -162,7 +162,7 @@ namespace UnoAuthSDK
             }
             catch (Exception ex)
             {
-                LastError = $"Сетевая ошибка UnoAuth: {ex.Message}";
+                LastError = $"UnoAuth network error: {ex.Message}";
                 return false;
             }
         }
@@ -194,7 +194,7 @@ namespace UnoAuthSDK
             }
             catch (Exception ex)
             {
-                LastError = $"Ошибка проверки обновлений: {ex.Message}";
+                LastError = $"Update check error: {ex.Message}";
             }
             return info;
         }

@@ -87,7 +87,7 @@ def main():
             plan: 'Yagey Enterprise Protection',
             durationDays: 365,
             maxDevices: 3,
-            customer_name: 'Пентест-Юзер (Тест UTF-8)'
+            customer_name: 'Pentest User (UTF-8 Test)'
         }});
         const key = (lic.license || lic).key;
         console.log(JSON.stringify({{ key, appId: app.id, appSecret: sqlOps.getApplicationSecret('yagey') }}));
@@ -116,7 +116,7 @@ def main():
         # -------------------------------------------------------------
         # Test 2: Challenge-Response handshake
         # -------------------------------------------------------------
-        test_hwid = f"HWID-PY-{secrets.token_hex(8)}-тест-Юникод"
+        test_hwid = f"HWID-PY-{secrets.token_hex(8)}-test-Unicode"
         print(f"  [2/7] Testing Challenge-Response handshake with HWID ({test_hwid})...")
         ch = sdk.get_challenge(test_hwid)
         assert "challengeToken" in ch, "challengeToken must be in challenge response"
@@ -162,7 +162,7 @@ def main():
             sdk._unpack_and_verify_response(tampered_resp, session_key2)
             assert False, "SDK must raise TamperingDetectedError on corrupted server signature!"
         except TamperingDetectedError as ex:
-            assert "Антиподмена сработала" in str(ex), f"Expected anti-tamper message, got: {ex}"
+            assert "Anti-tamper triggered" in str(ex), f"Expected anti-tamper message, got: {ex}"
             print(f"    \033[32m✓ PASSED: TamperingDetectedError triggered correctly: {ex}\033[0m")
 
         # -------------------------------------------------------------
@@ -185,14 +185,14 @@ def main():
             sdk._unpack_and_verify_response(tampered_resp3, session_key3)
             assert False, "SDK must raise TamperingDetectedError on tampered ciphertext!"
         except TamperingDetectedError as ex:
-            assert "Антиподмена сработала" in str(ex), f"Expected anti-tamper message, got: {ex}"
+            assert "Anti-tamper triggered" in str(ex), f"Expected anti-tamper message, got: {ex}"
             print(f"    \033[32m✓ PASSED: TamperingDetectedError triggered correctly: {ex}\033[0m")
 
         # -------------------------------------------------------------
         # Test 7: UTF-8 & Special Characters Handling
         # -------------------------------------------------------------
         print("  [7/9] Testing UTF-8 and complex multi-byte characters...")
-        utf8_hwid = f"HWID-тест-№123-🚀-€-«кавычки»-{secrets.token_hex(4)}"
+        utf8_hwid = f"HWID-test-№123-🚀-€-«quotes»-{secrets.token_hex(4)}"
         # Activate with unicode HWID
         sdk_unicode = UnoAuthLicenseSDK(
             app_id="yagey",

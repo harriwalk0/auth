@@ -1106,138 +1106,138 @@ function sanitizeAuditDetails(details) {
 
 const CONFIG_SCHEMA = {
   server: {
-    title: 'Сервер и порты',
+    title: 'Server and ports',
     icon: 'bi-globe',
-    description: 'Сетевые параметры, адресация и порты ядра UnoAuth Enterprise',
+    description: 'Network parameters, addressing, and ports for the UnoAuth Enterprise core',
     items: [
-      { key: 'UNAUTH_HOST', label: 'Хост API (Bind Host)', type: 'text', default: '127.0.0.1', desc: 'Сетевой интерфейс для прослушивания входящих запросов API (127.0.0.1 или 0.0.0.0)' },
-      { key: 'UNAUTH_PORT', label: 'Порт REST API', type: 'number', default: '3000', desc: 'Основной порт REST API сервиса UnoAuth Enterprise' },
-      { key: 'UNAUTH_PUBLIC_URL', label: 'Публичный HTTPS URL', type: 'text', default: 'https://unoauth.su', desc: 'Публичный URL для вебхуков, Telegram Mini App и перенаправлений клиентов' },
-      { key: 'UNAUTH_CORS_ORIGINS', label: 'CORS Origins', type: 'text', default: '', desc: 'Разрешенные домены через запятую (пусто = запрещено, * = разрешить всем)' },
-      { key: 'UNAUTH_TEST_WEB_PORT', label: 'Порт HTML-тестера', type: 'number', default: '8080', desc: 'Порт веб-тестера лицензий и эмулятора клиента' },
-      { key: 'UNAUTH_ISSUER', label: 'Token Issuer (iss)', type: 'text', default: 'unoauth', desc: 'Идентификатор издателя токенов (claim iss в JWT)' },
-      { key: 'UNAUTH_DB_PATH', label: 'Путь к файлу SQLite БД', type: 'text', default: './data/unoauth.db', desc: 'Относительный или абсолютный путь к файлу базы данных SQLite' }
+      { key: 'UNAUTH_HOST', label: 'API host (Bind Host)', type: 'text', default: '127.0.0.1', desc: 'Network interface to listen for incoming API requests on (127.0.0.1 or 0.0.0.0)' },
+      { key: 'UNAUTH_PORT', label: 'REST API port', type: 'number', default: '3000', desc: 'Main REST API port for the UnoAuth Enterprise service' },
+      { key: 'UNAUTH_PUBLIC_URL', label: 'Public HTTPS URL', type: 'text', default: 'https://unoauth.su', desc: 'Public URL for webhooks, the Telegram Mini App, and client redirects' },
+      { key: 'UNAUTH_CORS_ORIGINS', label: 'CORS Origins', type: 'text', default: '', desc: 'Allowed domains, comma-separated (empty = forbidden, * = allow everyone)' },
+      { key: 'UNAUTH_TEST_WEB_PORT', label: 'HTML tester port', type: 'number', default: '8080', desc: 'Port for the licence web tester and client emulator' },
+      { key: 'UNAUTH_ISSUER', label: 'Token Issuer (iss)', type: 'text', default: 'unoauth', desc: 'Token issuer identifier (claim iss in JWT)' },
+      { key: 'UNAUTH_DB_PATH', label: 'Path to the SQLite database file', type: 'text', default: './data/unoauth.db', desc: 'Relative or absolute path to the SQLite database file' }
     ]
   },
   security_ttl: {
-    title: 'Безопасность и TTL токенов',
+    title: 'Security and token TTLs',
     icon: 'bi-shield-check',
-    description: 'Сроки жизни токенов, сессий, окно Replay Window и лимиты запросов',
+    description: 'Token and session lifetimes, the Replay Window, and request limits',
     items: [
-      { key: 'UNAUTH_OFFLINE_TTL_SECONDS', label: 'TTL оффлайн-лицензии (сек)', type: 'number', default: '86400', desc: 'Время действия оффлайн-сертификата устройства без связи с сервером (86400 = 24 часа)' },
-      { key: 'UNAUTH_SESSION_TTL_SECONDS', label: 'TTL веб-сессий (сек)', type: 'number', default: '2592000', desc: 'Срок жизни веб-сессий администраторов и разработчиков (2592000 = 30 дней)' },
-      { key: 'UNAUTH_JWT_TTL_SECONDS', label: 'TTL JWT токенов (сек)', type: 'number', default: '900', desc: 'Время жизни короткоживущих JWT токенов доступа (900 = 15 минут)' },
-      { key: 'UNAUTH_CUSTOMER_REFRESH_TTL_SECONDS', label: 'TTL Refresh токенов (сек)', type: 'number', default: '2592000', desc: 'Срок жизни долгоживущих refresh токенов клиентов (2592000 = 30 дней)' },
-      { key: 'UNAUTH_REPLAY_WINDOW_SECONDS', label: 'Окно Replay Window (сек)', type: 'number', default: '300', desc: 'Допустимое отклонение таймстемпа для защиты от replay-атак перехвата' },
-      { key: 'UNAUTH_DEVICE_RESET_COOLDOWN_HOURS', label: 'Кулдаун сброса HWID (часы)', type: 'number', default: '168', desc: 'Минимальный интервал между самостоятельными отвязками устройств пользователем (168 = 7 дней)' },
-      { key: 'UNAUTH_RATE_LIMIT_PER_MINUTE', label: 'Общий Rate Limit (запросов/мин)', type: 'number', default: '60', desc: 'Максимум API-запросов с одного IP-адреса в минуту' },
-      { key: 'UNAUTH_LOGIN_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit авторизации (запросов/мин)', type: 'number', default: '10', desc: 'Лимит попыток входа для предотвращения brute-force атак' },
-      { key: 'UNAUTH_INVOICE_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit платежей (запросов/мин)', type: 'number', default: '10', desc: 'Лимит генерации счетов и создания транзакций в минуту' }
+      { key: 'UNAUTH_OFFLINE_TTL_SECONDS', label: 'TTL offline licences (sec)', type: 'number', default: '86400', desc: 'Validity of the device offline certificate without a server connection (86400 = 24 hours)' },
+      { key: 'UNAUTH_SESSION_TTL_SECONDS', label: 'TTL web sessions (sec)', type: 'number', default: '2592000', desc: 'Lifetime of administrator and developer web sessions (2592000 = 30 days)' },
+      { key: 'UNAUTH_JWT_TTL_SECONDS', label: 'TTL JWT tokens (sec)', type: 'number', default: '900', desc: 'Lifetime of short-lived JWT access tokens (900 = 15 minutes)' },
+      { key: 'UNAUTH_CUSTOMER_REFRESH_TTL_SECONDS', label: 'TTL Refresh tokens (sec)', type: 'number', default: '2592000', desc: 'Lifetime of long-lived client refresh tokens (2592000 = 30 days)' },
+      { key: 'UNAUTH_REPLAY_WINDOW_SECONDS', label: 'Replay Window (sec)', type: 'number', default: '300', desc: 'Allowed timestamp drift to protect against interception replay attacks' },
+      { key: 'UNAUTH_DEVICE_RESET_COOLDOWN_HOURS', label: 'HWID reset cooldown (hours)', type: 'number', default: '168', desc: 'Minimum interval between user-initiated device unbinds (168 = 7 days)' },
+      { key: 'UNAUTH_RATE_LIMIT_PER_MINUTE', label: 'Overall rate limit (requests per/min)', type: 'number', default: '60', desc: 'Maximum API requests from one IP address per minute' },
+      { key: 'UNAUTH_LOGIN_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit authorisation (requests per/min)', type: 'number', default: '10', desc: 'Sign-in attempt limit to prevent brute-force attacks' },
+      { key: 'UNAUTH_INVOICE_RATE_LIMIT_PER_MINUTE', label: 'Rate Limit payments (requests per/min)', type: 'number', default: '10', desc: 'Limit on invoice generation and transaction creation per minute' }
     ]
   },
   secrets: {
-    title: 'Криптография и секреты',
+    title: 'Cryptography and secrets',
     icon: 'bi-key-fill',
-    description: 'HMAC Pepper, токены доступа к API автоматизации и ключи подписи',
+    description: 'HMAC Pepper, API access tokens for automation and signing keys',
     items: [
-      { key: 'UNAUTH_PEPPER', label: 'Секретный Pepper', type: 'password', secret: true, default: 'development-only-change-me-unoauth-pepper-secret-key-32ch', desc: 'Криптографическая соль для HMAC-хеширования паролей и токенов (≥32 символов)' },
-      { key: 'UNAUTH_PEPPER_PREVIOUS', label: 'Предыдущий Pepper (Ротация)', type: 'password', secret: true, default: '', desc: 'Предыдущий pepper для валидации старых JWT в окне бесшовной ротации ключей' },
-      { key: 'UNAUTH_ADMIN_API_TOKEN', label: 'Admin API Bearer Token', type: 'password', secret: true, default: 'unoauth_admin_secret_token_change_in_prod', desc: 'Статический Bearer токен для CI/CD и внешней интеграции бэкенда' },
-      { key: 'UNAUTH_SIGNING_KID', label: 'Signing Key ID (KID)', type: 'text', default: 'main-1', desc: 'Идентификатор активного ключа криптографической подписи в keystore' }
+      { key: 'UNAUTH_PEPPER', label: 'Secret Pepper', type: 'password', secret: true, default: 'development-only-change-me-unoauth-pepper-secret-key-32ch', desc: 'Cryptographic salt for HMAC hashing of passwords and tokens (≥32 characters)' },
+      { key: 'UNAUTH_PEPPER_PREVIOUS', label: 'Previous Pepper (Rotation)', type: 'password', secret: true, default: '', desc: 'Previous pepper for validating old JWTs during seamless key rotation' },
+      { key: 'UNAUTH_ADMIN_API_TOKEN', label: 'Admin API Bearer Token', type: 'password', secret: true, default: 'unoauth_admin_secret_token_change_in_prod', desc: 'Static Bearer token for CI/CD and external backend integration' },
+      { key: 'UNAUTH_SIGNING_KID', label: 'Signing Key ID (KID)', type: 'text', default: 'main-1', desc: 'Identifier of the active cryptographic signing key in the keystore' }
     ]
   },
   recaptcha: {
-    title: 'UnoShield Meme Captcha & Защита',
+    title: 'UnoShield Meme Captcha & Protection',
     icon: 'bi-shield-shaded',
-    description: 'Параметры защиты публичных auth-форм от ботов с помощью интерактивных мемов UnoShield',
+    description: 'Parameters protecting public auth forms from bots using UnoShield interactive memes',
     items: [
-      { key: 'CAPTCHA_ENABLED', label: 'Включить защиту капчей', type: 'boolean', default: 'true', desc: 'Включение обязательной проверки мемов для входа и регистрации' },
-      { key: 'RECAPTCHA_SITE_KEY', label: 'Legacy reCAPTCHA Site Key', type: 'text', default: '6LeHk8ItAAAAAIQ8NZwYPTS36NmtGn7FYM49w4rj', desc: 'Публичный ключ сайта Google reCAPTCHA (клиентский, резерв)' },
-      { key: 'RECAPTCHA_SECRET_KEY', label: 'Legacy reCAPTCHA Secret Key', type: 'password', secret: true, default: '', desc: 'Секретный ключ Google reCAPTCHA для валидации на бэкенде' },
-      { key: 'RECAPTCHA_ENABLED', label: 'Включить защиту reCAPTCHA (fallback)', type: 'boolean', default: 'true', desc: 'Включение обязательной проверки капчи' }
+      { key: 'CAPTCHA_ENABLED', label: 'Enable captcha protection', type: 'boolean', default: 'true', desc: 'Enables mandatory meme verification for sign-in and registration' },
+      { key: 'RECAPTCHA_SITE_KEY', label: 'Legacy reCAPTCHA Site Key', type: 'text', default: '6LeHk8ItAAAAAIQ8NZwYPTS36NmtGn7FYM49w4rj', desc: 'Google reCAPTCHA site public key (client-side, fallback)' },
+      { key: 'RECAPTCHA_SECRET_KEY', label: 'Legacy reCAPTCHA Secret Key', type: 'password', secret: true, default: '', desc: 'Google reCAPTCHA secret key for backend validation' },
+      { key: 'RECAPTCHA_ENABLED', label: 'Enable reCAPTCHA protection (fallback)', type: 'boolean', default: 'true', desc: 'Enables mandatory captcha verification' }
     ]
   },
   telegram: {
-    title: 'Telegram Бот & Сообщество',
+    title: 'Telegram Bot & Community',
     icon: 'bi-telegram',
-    description: 'Параметры интеграции Telegram Bot API для уведомлений и поддержки',
+    description: 'Telegram Bot API integration parameters for notifications and support',
     items: [
-      { key: 'UNAUTH_TELEGRAM_BOT_TOKEN', label: 'Токен Telegram бота', type: 'password', secret: true, default: '', desc: 'Секретный API токен бота от @BotFather' },
-      { key: 'UNAUTH_TELEGRAM_BOT_USERNAME', label: 'Юзернейм бота', type: 'text', default: '', desc: 'Имя бота в Telegram без символа @' },
-      { key: 'UNAUTH_TELEGRAM_ADMIN_IDS', label: 'ID администраторов Telegram', type: 'text', default: '123456789', desc: 'Telegram ID администраторов через запятую для системных алертов' },
-      { key: 'UNAUTH_SUPPORT_URL', label: 'Ссылка на поддержку', type: 'text', default: 'https://t.me/unoauth_support', desc: 'Ссылка на чат техподдержки для пользователей' },
-      { key: 'UNAUTH_TERMS_URL', label: 'Ссылка на Terms of Service', type: 'text', default: '', desc: 'Ссылка на пользовательское соглашение и оферту' }
+      { key: 'UNAUTH_TELEGRAM_BOT_TOKEN', label: 'Telegram bot token', type: 'password', secret: true, default: '', desc: 'Secret bot API token from @BotFather' },
+      { key: 'UNAUTH_TELEGRAM_BOT_USERNAME', label: 'Bot username', type: 'text', default: '', desc: 'Bot name in Telegram without the @' },
+      { key: 'UNAUTH_TELEGRAM_ADMIN_IDS', label: 'ID Telegram administrators', type: 'text', default: '123456789', desc: 'Comma-separated Telegram IDs of administrators for system alerts' },
+      { key: 'UNAUTH_SUPPORT_URL', label: 'Support link', type: 'text', default: 'https://t.me/unoauth_support', desc: 'Link to the technical support chat for users' },
+      { key: 'UNAUTH_TERMS_URL', label: 'Terms of Service link', type: 'text', default: '', desc: 'Link to the user agreement and offer' }
     ]
   },
   products_pricing: {
-    title: 'Тарифы & Telegram Stars',
+    title: 'Plans & Telegram Stars',
     icon: 'bi-gem',
-    description: 'Настройки цен и базового продукта монетизации через Telegram Stars',
+    description: 'Pricing and base product settings for monetisation via Telegram Stars',
     items: [
-      { key: 'UNAUTH_PRODUCT_NAME', label: 'Название продукта по умолчанию', type: 'text', default: 'UnoAuth Protected App', desc: 'Имя продукта, автоматически создаваемого при первом запуске' },
-      { key: 'UNAUTH_PRODUCT_ID', label: 'ID / Slug продукта', type: 'text', default: 'uno-main-app', desc: 'Уникальный идентификатор стартового продукта' },
-      { key: 'UNAUTH_PLAN_7D_STARS', label: 'Тариф 7 дней (Stars)', type: 'number', default: '100', desc: 'Стоимость недельного доступа в Telegram Stars' },
-      { key: 'UNAUTH_PLAN_30D_STARS', label: 'Тариф 30 дней (Stars)', type: 'number', default: '300', desc: 'Стоимость месячного доступа в Telegram Stars' },
-      { key: 'UNAUTH_PLAN_LIFETIME_STARS', label: 'Тариф Навсегда (Stars)', type: 'number', default: '1500', desc: 'Стоимость пожизненной лицензии в Telegram Stars' }
+      { key: 'UNAUTH_PRODUCT_NAME', label: 'Default product name', type: 'text', default: 'UnoAuth Protected App', desc: 'Name of the product created automatically on first launch' },
+      { key: 'UNAUTH_PRODUCT_ID', label: 'ID / Slug product', type: 'text', default: 'uno-main-app', desc: 'Unique identifier of the starter product' },
+      { key: 'UNAUTH_PLAN_7D_STARS', label: '7-day plan (Stars)', type: 'number', default: '100', desc: 'Cost of weekly access in Telegram Stars' },
+      { key: 'UNAUTH_PLAN_30D_STARS', label: '30-day plan (Stars)', type: 'number', default: '300', desc: 'Cost of monthly access in Telegram Stars' },
+      { key: 'UNAUTH_PLAN_LIFETIME_STARS', label: 'Lifetime plan (Stars)', type: 'number', default: '1500', desc: 'Cost of a lifetime licence in Telegram Stars' }
     ]
   },
   billing_platega: {
-    title: 'Платежный эквайринг Platega.io',
+    title: 'Platega.io payment acquiring',
     icon: 'bi-credit-card-2-front',
-    description: 'Официальный шлюз Platega.io для приема платежей: СБП, банковские карты МИР/Visa/Mastercard, SberPay и криптовалюты',
+    description: 'Official Platega.io gateway for accepting payments: SBP, MIR bank cards/Visa/Mastercard, SberPay and cryptocurrencies',
     items: [
-      { key: 'PLATEGA_ENABLED', label: 'Включить прием платежей Platega', type: 'boolean', default: 'true', desc: 'Активирует создание реальных платежных ссылок Platega при оформлении подписки' },
-      { key: 'PLATEGA_MERCHANT_ID', label: 'Platega Merchant ID (UUID)', type: 'text', default: '', desc: 'Ваш идентификатор мерчанта из личного кабинета Platega' },
-      { key: 'PLATEGA_SECRET', label: 'Platega API Secret', type: 'password', secret: true, default: '', desc: 'Секретный ключ API из настроек мерчанта Platega' },
-      { key: 'PLATEGA_API_URL', label: 'Platega API URL', type: 'text', default: 'https://app.platega.io', desc: 'Базовый адрес API Platega (по умолчанию https://app.platega.io)' }
+      { key: 'PLATEGA_ENABLED', label: 'Enable Platega payments', type: 'boolean', default: 'true', desc: 'Activates creation of real Platega payment links when a subscription is taken out' },
+      { key: 'PLATEGA_MERCHANT_ID', label: 'Platega Merchant ID (UUID)', type: 'text', default: '', desc: 'Your merchant ID from the Platega dashboard' },
+      { key: 'PLATEGA_SECRET', label: 'Platega API Secret', type: 'password', secret: true, default: '', desc: 'Secret API key from the Platega merchant settings' },
+      { key: 'PLATEGA_API_URL', label: 'Platega API URL', type: 'text', default: 'https://app.platega.io', desc: 'Platega API base address (default https://app.platega.io)' }
     ]
   },
   developer_quotas: {
-    title: 'Лимиты платформы разработчиков',
+    title: 'Developer platform limits',
     icon: 'bi-rocket-takeoff-fill',
-    description: 'Квоты приложений и генерации лицензионных ключей по тарифам',
+    description: 'Application quotas and licence key generation by plan',
     items: [
-      { key: 'UNAUTH_TRIAL_APP_LIMIT', label: 'Лимит приложений (Trial)', type: 'number', default: '1', desc: 'Максимум создаваемых приложений для разработчиков на бесплатном тарифе' },
-      { key: 'UNAUTH_PRO_APP_LIMIT', label: 'Лимит приложений (Pro)', type: 'number', default: '5', desc: 'Максимум создаваемых приложений для разработчиков с тарифом Pro' },
-      { key: 'UNAUTH_LIFETIME_APP_LIMIT', label: 'Лимит приложений (Lifetime)', type: 'number', default: '25', desc: 'Максимум приложений для владельцев пожизненной подписки' },
-      { key: 'UNAUTH_MAX_KEYS_PER_APP', label: 'Максимум ключей на приложение', type: 'number', default: '10000', desc: 'Лимит лицензионных ключей, привязанных к одному приложению' },
-      { key: 'UNAUTH_DEFAULT_APP_OFFLINE_TTL_SECONDS', label: 'Оффлайн TTL приложения по умолчанию (сек)', type: 'number', default: '86400', desc: 'Начальный оффлайн TTL для новых приложений' }
+      { key: 'UNAUTH_TRIAL_APP_LIMIT', label: 'Application limit (Trial)', type: 'number', default: '1', desc: 'Maximum applications developers can create on the free plan' },
+      { key: 'UNAUTH_PRO_APP_LIMIT', label: 'Application limit (Pro)', type: 'number', default: '5', desc: 'Maximum applications developers can create on the Pro plan' },
+      { key: 'UNAUTH_LIFETIME_APP_LIMIT', label: 'Application limit (Lifetime)', type: 'number', default: '25', desc: 'Maximum applications for lifetime subscription holders' },
+      { key: 'UNAUTH_MAX_KEYS_PER_APP', label: 'Maximum keys per application', type: 'number', default: '10000', desc: 'Limit of licence keys bound to a single application' },
+      { key: 'UNAUTH_DEFAULT_APP_OFFLINE_TTL_SECONDS', label: 'Default application offline TTL (sec)', type: 'number', default: '86400', desc: 'Initial offline TTL for new applications' }
     ]
   },
   telegram_security: {
-    title: 'Telegram 2FA & Безопасность входа',
+    title: 'Telegram 2FA & Sign-in security',
     icon: 'bi-lock-fill',
-    description: 'Двухфакторная авторизация через Telegram-бота и интерактивные подтверждения',
+    description: 'Two-factor authorisation via the Telegram bot and interactive confirmations',
     items: [
-      { key: 'UNAUTH_TELEGRAM_2FA_DEFAULT', label: 'Включать 2FA по умолчанию', type: 'boolean', default: 'false', desc: 'Автоматически требовать 2FA для аккаунтов с привязанным Telegram' },
-      { key: 'UNAUTH_TELEGRAM_ATTEMPT_TTL_MINUTES', label: 'Срок жизни запроса на вход (мин)', type: 'number', default: '3', desc: 'Время ожидания нажатия кнопки подтверждения в Telegram (3 минуты)' },
-      { key: 'UNAUTH_TELEGRAM_BIND_TTL_MINUTES', label: 'Срок жизни кода привязки (мин)', type: 'number', default: '5', desc: 'Время действия одноразового кодового слова для привязки Telegram' }
+      { key: 'UNAUTH_TELEGRAM_2FA_DEFAULT', label: 'Enable 2FA by default', type: 'boolean', default: 'false', desc: 'Automatically require 2FA for accounts with Telegram linked' },
+      { key: 'UNAUTH_TELEGRAM_ATTEMPT_TTL_MINUTES', label: 'Sign-in request lifetime (min)', type: 'number', default: '3', desc: 'Wait time for the confirmation button press in Telegram (3 minutes)' },
+      { key: 'UNAUTH_TELEGRAM_BIND_TTL_MINUTES', label: 'Link code lifetime (min)', type: 'number', default: '5', desc: 'Validity of the one-time code word for linking Telegram' }
     ]
   },
   unoshield_security: {
-    title: 'UnoShield Защита ядра (Runtime)',
+    title: 'UnoShield Core protection (Runtime)',
     icon: 'bi-lightning-charge-fill',
-    description: 'Низкоуровневая защита приложения от отладки, дампов памяти и виртуализации',
+    description: 'Low-level application protection against debugging, memory dumps, and virtualisation',
     items: [
-      { key: 'heartbeat_interval', label: 'Интервал Heartbeat (сек)', type: 'number', default: '60', desc: 'Частота отправки защищенного пинга клиентским приложением' },
-      { key: 'max_offline_hours', label: 'Макс. время оффлайн (часы)', type: 'number', default: '72', desc: 'Максимальный период работы клиента без связи с сервером' },
-      { key: 'rate_limit_per_min', label: 'Rate Limit защиты (запросов/мин)', type: 'number', default: '120', desc: 'Порог срабатывания защиты от сетевого флуда' },
-      { key: 'enforce_tpm', label: 'Требовать Hardware TPM 2.0', type: 'boolean', default: 'true', desc: 'Аппаратная привязка лицензии к криптографическому чипу TPM' },
-      { key: 'anti_debug', label: 'Anti-Debug Защита', type: 'boolean', default: 'true', desc: 'Принудительное завершение процесса при обнаружении отладчиков (Frida, x64dbg)' },
-      { key: 'anti_vm', label: 'Anti-VM Блокировка', type: 'boolean', default: 'true', desc: 'Блокировка запуска внутри виртуальных машин и гипервизоров (VMware, VirtualBox)' },
-      { key: 'auto_ban_spoofing', label: 'Автобан при спуфинге HWID', type: 'boolean', default: 'true', desc: 'Автоматическое занесение в черный список при попытке подмены HWID или MAC' },
-      { key: 'payload_streaming', label: 'Потоковая передача байт-кода', type: 'boolean', default: 'true', desc: 'Расшифровка и выполнение защищенных модулей на лету в ОЗУ' }
+      { key: 'heartbeat_interval', label: 'Heartbeat interval (sec)', type: 'number', default: '60', desc: 'Frequency of protected pings sent by the client application' },
+      { key: 'max_offline_hours', label: 'Max offline time (hours)', type: 'number', default: '72', desc: 'Maximum period the client can run without a server connection' },
+      { key: 'rate_limit_per_min', label: 'Rate Limit protection (requests per/min)', type: 'number', default: '120', desc: 'Threshold for triggering network flood protection' },
+      { key: 'enforce_tpm', label: 'Require Hardware TPM 2.0', type: 'boolean', default: 'true', desc: 'Hardware binding of the licence to the TPM cryptographic chip' },
+      { key: 'anti_debug', label: 'Anti-Debug Protection', type: 'boolean', default: 'true', desc: 'Forcibly terminate the process when debuggers are detected (Frida, x64dbg)' },
+      { key: 'anti_vm', label: 'Anti-VM Blocking', type: 'boolean', default: 'true', desc: 'Block execution inside virtual machines and hypervisors (VMware, VirtualBox)' },
+      { key: 'auto_ban_spoofing', label: 'Auto-ban on HWID spoofing', type: 'boolean', default: 'true', desc: 'Automatically blacklist on an attempt to spoof HWID or MAC' },
+      { key: 'payload_streaming', label: 'Bytecode streaming', type: 'boolean', default: 'true', desc: 'Decrypt and execute protected modules on the fly in RAM' }
     ]
   },
   seasonal_theme: {
-    title: 'Сезонное оформление (Halloween)',
+    title: 'Seasonal styling (Halloween)',
     icon: 'bi-moon-stars-fill',
-    description: 'Хэллоуинская тема оформления: тыквы, мистические анимации, летучие мыши и неоновый эмбер-стиль',
+    description: 'Halloween theme: pumpkins, mystical animations, bats, and a neon amber style',
     items: [
-      { key: 'THEME_HALLOWEEN_ENABLED', label: 'Хэллоуинский режим (Halloween Mode)', type: 'boolean', default: 'false', desc: 'Активирует праздничную тему Хэллоуина на лендинге и во всех разделах Studio' },
-      { key: 'HALLOWEEN_FLYING_BATS', label: 'Летучие мыши и паутина', type: 'boolean', default: 'true', desc: 'Отображение парящих летучих мышей, паутины и мистического тумана' },
-      { key: 'HALLOWEEN_JACK_LANTERN', label: 'Светильники Джека и тыквы', type: 'boolean', default: 'true', desc: 'Интерактивные тыквы, мерцающие свечи и праздничные бейджи' },
-      { key: 'HALLOWEEN_SPOOKY_GLOW', label: 'Неоновый эмбер-эффект (Spooky Glow)', type: 'boolean', default: 'true', desc: 'Переключение акцентного неонового свечения на тыквенно-мистический спектр' }
+      { key: 'THEME_HALLOWEEN_ENABLED', label: 'Halloween Mode', type: 'boolean', default: 'false', desc: 'Activates the festive Halloween theme on the landing page and across all Studio sections' },
+      { key: 'HALLOWEEN_FLYING_BATS', label: 'Bats and cobwebs', type: 'boolean', default: 'true', desc: 'Show floating bats, cobwebs, and mystical fog' },
+      { key: 'HALLOWEEN_JACK_LANTERN', label: 'Jack-o'-lanterns and pumpkins', type: 'boolean', default: 'true', desc: 'Interactive pumpkins, flickering candles, and festive badges' },
+      { key: 'HALLOWEEN_SPOOKY_GLOW', label: 'Neon amber effect (Spooky Glow)', type: 'boolean', default: 'true', desc: 'Switches the accent neon glow to a pumpkin-mystical spectrum' }
     ]
   }
 };
@@ -4088,7 +4088,7 @@ const sqlOps = {
     if (!realApp) throw new Error('Application not found');
 
     const p = (plan || '').toLowerCase();
-    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('старт') || p.includes('базов') || p.includes('триал') || p.includes('free') || p.includes('без подписки');
+    const isFree = !p || p === 'free' || p === 'trial' || p.includes('starter') || p.includes('start') || p.includes('base') || p.includes('trial') || p.includes('free') || p.includes('no subscription');
 
     let cleanPrefix = '';
     if (prefix !== null && prefix !== undefined && prefix !== '') {
@@ -5056,42 +5056,42 @@ const sqlOps = {
   {
     "order": 1,
     "key": "sbp",
-    "title": "СБП (Система быстрых платежей)",
+    "title": "SBP (Fast Payment System)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"flex items-center gap-1.5 font-bold tracking-tight text-xs text-white\">\n                <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M12 2L2 19h20L12 2z\" fill=\"#f39c12\"/>\n                  <path d=\"M12 7L6 17h12L12 7z\" fill=\"#ff3366\"/>\n                  <path d=\"M12 11l-3 5h6l-3-5z\" fill=\"#00d2d3\"/>\n                </svg>\n                <span class=\"text-base font-black tracking-tighter lowercase\">сбп</span>\n              </div>",
-    "requisite": "+7 (999) 000-20-26 (СБП: Т-Банк, Сбербанк)"
+    "iconHtml": "<div class=\"flex items-center gap-1.5 font-bold tracking-tight text-xs text-white\">\n                <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M12 2L2 19h20L12 2z\" fill=\"#f39c12\"/>\n                  <path d=\"M12 7L6 17h12L12 7z\" fill=\"#ff3366\"/>\n                  <path d=\"M12 11l-3 5h6l-3-5z\" fill=\"#00d2d3\"/>\n                </svg>\n                <span class=\"text-base font-black tracking-tighter lowercase\">sbp</span>\n              </div>",
+    "requisite": "+7 (999) 000-20-26 (SBP: T-Bank, Sberbank)"
   },
   {
     "order": 2,
     "key": "mir",
-    "title": "Банковские карты МИР",
+    "title": "MIR bank cards",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"text-base font-black tracking-widest text-white flex items-center\">\n                <span>МИ</span><span class=\"text-[#2ecc71]\">Р</span>\n              </div>",
-    "requisite": "2200 7001 8492 0194 (МИР Сбербанк)"
+    "iconHtml": "<div class=\"text-base font-black tracking-widest text-white flex items-center\">\n                <span>MI</span><span class=\"text-[#2ecc71]\">R</span>\n              </div>",
+    "requisite": "2200 7001 8492 0194 (MIR Sberbank)"
   },
   {
     "order": 3,
     "key": "sberpay",
-    "title": "SberPay (Сбер Пэй)",
+    "title": "SberPay (Sber Pay)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#143d26] text-[#2ecc71] border border-green-500/20\">SberPay</span>",
     "iconHtml": "<div class=\"flex items-center gap-1.5 font-bold tracking-tight text-xs text-white\"><span class=\"w-4 h-4 rounded-full bg-[#21a038] flex items-center justify-center text-[10px] text-white font-bold\">S</span><span class=\"text-sm font-bold text-white\">SberPay</span></div>",
-    "requisite": "Оплата через SberPay / СберБанк Онлайн"
+    "requisite": "Payment via SberPay / SberBank Online"
   },
   {
     "order": 4,
     "key": "visa_rub",
-    "title": "Карты Visa (RUB)",
+    "title": "Visa cards (RUB)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
     "iconHtml": "<span class=\"text-base font-black italic tracking-tighter text-white\">VISA</span>",
-    "requisite": "4276 3800 1948 2058 (Visa Т-Банк)"
+    "requisite": "4276 3800 1948 2058 (Visa T-Bank)"
   },
   {
     "order": 4,
@@ -5116,7 +5116,7 @@ const sqlOps = {
   {
     "order": 6,
     "key": "visa_kzt",
-    "title": "Карты Казахстана (Kaspi KZT)",
+    "title": "Kazakhstan cards (Kaspi KZT)",
     "currency": "KZT",
     "badge": "KZT",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#3d3416] text-[#f1c40f] border border-yellow-500/20\">KZT</span>",
@@ -5126,7 +5126,7 @@ const sqlOps = {
   {
     "order": 7,
     "key": "visa_uah",
-    "title": "Карты Украины (Гривна UAH)",
+    "title": "Ukraine cards (Hryvnia UAH)",
     "currency": "UAH",
     "badge": "UAH",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#103544] text-[#00d2d3] border border-cyan-500/20\">UAH</span>",
@@ -5136,7 +5136,7 @@ const sqlOps = {
   {
     "order": 8,
     "key": "visa_usd",
-    "title": "Международные карты (USD)",
+    "title": "International cards (USD)",
     "currency": "USD",
     "badge": "USD",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#143d22] text-[#2ecc71] border border-green-500/20\">USD</span>",
@@ -5156,22 +5156,22 @@ const sqlOps = {
   {
     "order": 10,
     "key": "yoomoney",
-    "title": "ЮMoney (Кошелек)",
+    "title": "YuMoney (Wallet)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"flex items-center gap-1.5\">\n                <span class=\"w-4.5 h-4.5 rounded-full bg-[#8a3ffc] flex items-center justify-center text-[10px] font-bold text-white\">Ю</span>\n                <span class=\"text-sm font-bold text-white\">money</span>\n              </div>",
-    "requisite": "4100 1178 9420 1849 (ЮMoney)"
+    "iconHtml": "<div class=\"flex items-center gap-1.5\">\n                <span class=\"w-4.5 h-4.5 rounded-full bg-[#8a3ffc] flex items-center justify-center text-[10px] font-bold text-white\">Yu</span>\n                <span class=\"text-sm font-bold text-white\">money</span>\n              </div>",
+    "requisite": "4100 1178 9420 1849 (YuMoney)"
   },
   {
     "order": 11,
     "key": "onlinebank",
-    "title": "Онлайн-Банк (Сбер, Т-Банк, ВТБ)",
+    "title": "Online Bank (Sber, T-Bank, VTB)",
     "currency": "RUB",
     "badge": "RUB",
     "badgeSpan": "<span class=\"absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold font-mono uppercase bg-[#182647] text-[#5ca4ff] border border-blue-500/20\">RUB</span>",
-    "iconHtml": "<div class=\"flex items-center gap-1\">\n                <i class=\"bi bi-bank2 text-xs text-[#2ea5ff]\"></i>\n                <span class=\"text-[10px] font-bold uppercase text-white tracking-tight\">ОНЛАЙН - БАНК</span>\n              </div>",
-    "requisite": "По реквизитам счета / СБП +7 (999) 000-20-26"
+    "iconHtml": "<div class=\"flex items-center gap-1\">\n                <i class=\"bi bi-bank2 text-xs text-[#2ea5ff]\"></i>\n                <span class=\"text-[10px] font-bold uppercase text-white tracking-tight\">ONLINE - BANK</span>\n              </div>",
+    "requisite": "By account details / SBP +7 (999) 000-20-26"
   },
   {
     "order": 12,
@@ -5704,7 +5704,7 @@ const sqlOps = {
       discount_percent: discountPercent,
       discount_amount: discountAmount,
       final_amount: finalAmount,
-      message: `Promo code ${promo.code} applied! Discount ${promo.discount_type === 'percent' ? promo.discount_value + '%' : promo.discount_value + ' RUB'} учтена.`
+      message: `Promo code ${promo.code} applied! Discount ${promo.discount_type === 'percent' ? promo.discount_value + '%' : promo.discount_value + ' RUB'} taken into account.`
     };
   },
 
@@ -5724,7 +5724,7 @@ const sqlOps = {
         severity: 'critical',
         app_name: 'UnoCore Loader',
         target_process: 'x64dbg.exe',
-        details: 'Попытка перехвата VEH таблицы и дампа секции .text',
+        details: 'Attempt to intercept the VEH table and dump the .text section',
         node_region: 'DE-FRA',
         ip: '185.220.101.42',
         latency_ms: 1.4,
@@ -5737,7 +5737,7 @@ const sqlOps = {
         severity: 'critical',
         app_name: 'UnoAuth Client',
         target_process: 'ScyllaHide.dll',
-        details: 'Патч структуры PEB (BeingDebugged флаг)',
+        details: 'PEB structure patch (BeingDebugged flag)',
         node_region: 'RU-MOW',
         ip: '95.173.136.21',
         latency_ms: 2.1,
@@ -5750,7 +5750,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'GameGuard Shield',
         target_process: 'ida64.exe',
-        details: 'Подключение GDB stub к порту 23946',
+        details: 'GDB stub connection to port 23946',
         node_region: 'US-EAST',
         ip: '198.51.100.88',
         latency_ms: 3.2,
@@ -5763,7 +5763,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'Apex Protector',
         target_process: 'cheatengine-x86_64.exe',
-        details: 'Сканирование указателей динамической памяти',
+        details: 'Dynamic memory pointer scanning',
         node_region: 'SG-SIN',
         ip: '103.253.25.14',
         latency_ms: 1.8,
@@ -5776,7 +5776,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'Valor Protect',
         target_process: 'spoof_driver.sys',
-        details: 'Эмуляция DMI таблицы UUID и MAC-адреса',
+        details: 'DMI table UUID and MAC address emulation',
         node_region: 'NL-AMS',
         ip: '185.190.140.7',
         latency_ms: 4.5,
@@ -5789,7 +5789,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoCore Loader',
         target_process: 'regedit.exe',
-        details: 'Модификация MachineGuid в Cryptography ключе',
+        details: 'MachineGuid modification in the Cryptography key',
         node_region: 'RU-SPB',
         ip: '178.62.204.11',
         latency_ms: 2.4,
@@ -5802,7 +5802,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'UnoAuth Studio',
         target_process: 'vdisk.sys',
-        details: 'Подмена серийного номера NVMe накопителя',
+        details: 'NVMe drive serial number spoofing',
         node_region: 'US-WEST',
         ip: '23.88.71.19',
         latency_ms: 3.6,
@@ -5815,7 +5815,7 @@ const sqlOps = {
         severity: 'critical',
         app_name: 'UnoCore Loader',
         target_process: 'procdump.exe',
-        details: 'Попытка создания minidump защищенного процесса',
+        details: 'Attempt to create a minidump of the protected process',
         node_region: 'JP-TYO',
         ip: '133.242.18.90',
         latency_ms: 1.9,
@@ -5828,7 +5828,7 @@ const sqlOps = {
         severity: 'high',
         app_name: 'Client Guard',
         target_process: 'injector.exe',
-        details: 'Открытие дескриптора с PROCESS_VM_READ',
+        details: 'Handle opened with PROCESS_VM_READ',
         node_region: 'DE-BER',
         ip: '194.26.29.112',
         latency_ms: 2.7,
@@ -5841,7 +5841,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoCore Loader',
         target_process: 'vmtoolsd.exe',
-        details: 'Обнаружен I/O порт бэкдора VMware 0x5658',
+        details: 'Detected I/O VMware backdoor port 0x5658',
         node_region: 'RU-NOV',
         ip: '82.200.121.5',
         latency_ms: 2.2,
@@ -5854,7 +5854,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoAuth Studio',
         target_process: 'VBoxService.exe',
-        details: 'Обнаружены виртуальные PCI устройства VBOX',
+        details: 'Virtual VBOX PCI devices detected',
         node_region: 'FR-PAR',
         ip: '51.159.22.84',
         latency_ms: 2.0,
@@ -5867,7 +5867,7 @@ const sqlOps = {
         severity: 'medium',
         app_name: 'UnoCore Loader',
         target_process: 'qemu-ga.exe',
-        details: 'Сигнатура CPUID Hypervisor Vendor: TCGTCGTCGTCG',
+        details: 'CPUID Hypervisor Vendor signature: TCGTCGTCGTCG',
         node_region: 'DE-FRA',
         ip: '91.214.124.8',
         latency_ms: 1.5,
@@ -5876,11 +5876,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Клиентская валидация ключа',
+        threat_name: 'Client-side key validation',
         severity: 'info',
         app_name: 'UnoCore Loader',
         target_process: 'ProtectedClient.exe',
-        details: 'Проверка лицензии RSA-4096 и TPM 2.0 Enclave',
+        details: 'RSA-4096 and TPM 2.0 Enclave licence check',
         node_region: 'RU-MOW',
         ip: '188.162.2.14',
         latency_ms: 8.4,
@@ -5889,11 +5889,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Дешифрование динамического кода',
+        threat_name: 'Dynamic code decryption',
         severity: 'info',
         app_name: 'UnoAuth Studio',
         target_process: 'StudioApp.exe',
-        details: 'Потоковая передача байткода AES-256-GCM',
+        details: 'AES-256-GCM bytecode streaming',
         node_region: 'DE-FRA',
         ip: '193.106.191.5',
         latency_ms: 11.2,
@@ -5902,11 +5902,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Периодический Heartbeat',
+        threat_name: 'Periodic heartbeat',
         severity: 'info',
         app_name: 'GameGuard Shield',
         target_process: 'GameApp.exe',
-        details: 'Подтверждение целостности процесса и токена сессии',
+        details: 'Process and session token integrity confirmation',
         node_region: 'US-EAST',
         ip: '64.227.12.99',
         latency_ms: 9.8,
@@ -5915,11 +5915,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'HWID верификация bare-metal',
+        threat_name: 'HWID bare-metal verification',
         severity: 'info',
         app_name: 'Valor Protect',
         target_process: 'ProtectedApp.exe',
-        details: 'Аппаратный слепок CPUID + TPM + Motherboard совпал',
+        details: 'Hardware fingerprint CPUID + TPM + Motherboard matched',
         node_region: 'SG-SIN',
         ip: '128.199.200.15',
         latency_ms: 12.1,
@@ -5928,11 +5928,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Смена криптографического ключа',
+        threat_name: 'Cryptographic key change',
         severity: 'info',
         app_name: 'UnoCore Loader',
         target_process: 'ClientCore.exe',
-        details: 'Плановая ротация сессионных ключей Diffie-Hellman',
+        details: 'Scheduled Diffie-Hellman session key rotation',
         node_region: 'NL-AMS',
         ip: '141.95.80.32',
         latency_ms: 10.5,
@@ -5941,11 +5941,11 @@ const sqlOps = {
       },
       {
         event_type: 'auth_success',
-        threat_name: 'Локальная валидация сертификата',
+        threat_name: 'Local certificate validation',
         severity: 'info',
         app_name: 'StudioClient.exe',
         target_process: 'StudioClient.exe',
-        details: 'Локальный ECDSA сертификат проверен без задержек',
+        details: 'Local ECDSA certificate verified without delay'
         node_region: 'RU-SPB',
         ip: '178.62.204.11',
         latency_ms: 7.6,
@@ -6074,9 +6074,9 @@ const sqlOps = {
 
       insert.run(
         'vip_unolead',
-        'Александр «UnoLead»',
-        'Главный архитектор криптографии & Ring-0',
-        'Ведущий разработчик ядра UnoAuth, проектировщик полиморфных систем обфускации кода и микроархитектурной защиты от спуферов железа. Специалист по low-level реверс-инжинирингу и защите памяти.',
+        'Alexander “UnoLead”',
+        'Chief cryptography architect & Ring-0',
+        'Lead UnoAuth core developer, designer of polymorphic code obfuscation systems and microarchitectural protection against hardware spoofers. Specialist in low-level reverse engineering and memory protection.',
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
         'https://t.me/UnoAuthSupport',
         'https://github.com/UnoAuthOffisial',
@@ -6086,9 +6086,9 @@ const sqlOps = {
 
       insert.run(
         'vip_kerneldev',
-        'Дмитрий «KernelDev»',
-        'Инженер анти-тампер и низкоуровневых драйверов',
-        'Эксперт по противодействию отладчикам x64dbg/IDA Pro/Cheat Engine, анализу дампов памяти и обнаружению инжектов нелегитимных DLL в защищённые процессы клиентов UnoAuth.',
+        'Dmitry “KernelDev”',
+        'Anti-tamper and low-level driver engineer',
+        'Expert in countering x64dbg debuggers/IDA Pro/Cheat Engine, memory dump analysis, and detection of illegitimate DLL injections into UnoAuth client protected processes.',
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
         'https://t.me/UnoAuthSupport',
         'https://github.com/UnoAuthOffisial',
@@ -6098,9 +6098,9 @@ const sqlOps = {
 
       insert.run(
         'vip_netsec',
-        'Елена «NetSec»',
-        'Архитектор облачной инфраструктуры & Anycast',
-        'Отвечает за глобальную сеть распределённых серверов валидации лицензий UnoAuth, отражение DDoS-атак уровня L7 и криптографическую целостность протоколов обмена данными на базе TLS 1.3 и RSA-4096.',
+        'Elena “NetSec”',
+        'Cloud infrastructure architect & Anycast',
+        'Responsible for the global network of distributed UnoAuth licence validation servers, L7 DDoS attack mitigation, and cryptographic integrity of data exchange protocols based on TLS 1.3 and RSA-4096.',
         'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&auto=format&fit=crop&q=80',
         'https://t.me/UnoAuthSupport',
         'https://github.com/UnoAuthOffisial',
@@ -6122,7 +6122,7 @@ const sqlOps = {
       id,
       timestamp,
       event.event_type || 'auth_success',
-      event.threat_name || 'Валидация клиента',
+      event.threat_name || 'Client validation',
       event.severity || (event.status === 'blocked' ? 'high' : 'info'),
       event.app_name || 'UnoAuth Client',
       event.target_process || 'Client.exe',
@@ -6179,14 +6179,14 @@ const sqlOps = {
     const vmPct = Math.max(0, 100 - (dbgPct + hwidPct + dumpPct));
 
     const hourly = [
-      { time: '00:00', threats: 24, successes: 1420, info: '00:00 • 24 атаки (Credential Stuffing & Port Scan)' },
-      { time: '04:00', threats: 34, successes: 890, info: '04:00 • 34 атаки (ScyllaHide Hook PEB Patch)' },
-      { time: '08:00', threats: 62, successes: 2150, info: '08:00 • 62 атаки (Registry HardwareGuid Tampering)' },
-      { time: '10:00', threats: 89, successes: 3820, info: '10:00 • 89 атак (HWID Hash Collision Spoofer)' },
-      { time: '12:00', threats: 115, successes: 4910, info: '12:00 • 115 атак (IDA Pro Remote GDB Attachment)' },
-      { time: '16:00', threats: 164, successes: 6200, info: '16:00 • 164 атаки (x64dbg VEH Dumper)' },
-      { time: '20:00', threats: 210, successes: 7100, info: '20:00 • 210 атак (DDoS + Spoofer Driver Array)' },
-      { time: '23:59', threats: 178, successes: 5400, info: '23:59 • 178 атак (Cheat Engine Pointer Memory Probe)' }
+      { time: '00:00', threats: 24, successes: 1420, info: '00:00 • 24 attacks (Credential Stuffing & Port Scan)' },
+      { time: '04:00', threats: 34, successes: 890, info: '04:00 • 34 attacks (ScyllaHide Hook PEB Patch)' },
+      { time: '08:00', threats: 62, successes: 2150, info: '08:00 • 62 attacks (Registry HardwareGuid Tampering)' },
+      { time: '10:00', threats: 89, successes: 3820, info: '10:00 • 89 attacks (HWID Hash Collision Spoofer)' },
+      { time: '12:00', threats: 115, successes: 4910, info: '12:00 • 115 attacks (IDA Pro Remote GDB Attachment)' },
+      { time: '16:00', threats: 164, successes: 6200, info: '16:00 • 164 attack (x64dbg VEH Dumper)' },
+      { time: '20:00', threats: 210, successes: 7100, info: '20:00 • 210 attacks (DDoS + Spoofer Driver Array)' },
+      { time: '23:59', threats: 178, successes: 5400, info: '23:59 • 178 attacks (Cheat Engine Pointer Memory Probe)' }
     ];
 
     const recentEvents = this.getSecurityEvents({ limit: 25 });
@@ -6206,14 +6206,14 @@ const sqlOps = {
       },
       hourly,
       threatBreakdown: [
-        { key: 'debugger', label: 'Отладчики', percent: dbgPct, count: dbgCount, color: '#ff453a' },
-        { key: 'hwid_spoof', label: 'HWID Спуф', percent: hwidPct, count: hwidCount, color: '#2997ff' },
-        { key: 'memory_dump', label: 'Дамп памяти', percent: dumpPct, count: dumpCount, color: '#bf5af2' },
-        { key: 'vm_sandbox', label: 'VM Сандбокс', percent: vmPct, count: vmCount, color: '#30d158' }
+        { key: 'debugger', label: 'Debuggers', percent: dbgPct, count: dbgCount, color: '#ff453a' },
+        { key: 'hwid_spoof', label: 'HWID Spoof', percent: hwidPct, count: hwidCount, color: '#2997ff' },
+        { key: 'memory_dump', label: 'Memory dump', percent: dumpPct, count: dumpCount, color: '#bf5af2' },
+        { key: 'vm_sandbox', label: 'VM Sandbox', percent: vmPct, count: vmCount, color: '#30d158' }
       ],
       benchmarks: [
         { id: 'unoauth', name: 'UnoAuth Edge (Rust)', latency: 11.8, isCurrent: true, color: '#30d158', widthPercent: 8 },
-        { id: 'comp_v', name: 'Competitor V (Стандартный DRM)', latency: 185, isCurrent: false, color: '#9ca3af', widthPercent: 62 },
+        { id: 'comp_v', name: 'Competitor V (Standard DRM)', latency: 185, isCurrent: false, color: '#9ca3af', widthPercent: 62 },
         { id: 'mysql', name: 'Self-hosted MySQL Auth', latency: 290, isCurrent: false, color: '#ff453a', widthPercent: 95 }
       ],
       recentEvents,
@@ -6338,7 +6338,7 @@ const sqlOps = {
           throw err;
         } else {
           db.prepare("UPDATE friends SET status = 'accepted', updated_at = ? WHERE id = ?").run(now, existing.id);
-          return { success: true, message: 'Заявка принята, теперь вы друзья!', status: 'friends', friend: target };
+          return { success: true, message: 'Request accepted, you are friends now!', status: 'friends', friend: target };
         }
       }
       db.prepare("UPDATE friends SET user_id = ?, friend_id = ?, status = 'pending', updated_at = ? WHERE id = ?")

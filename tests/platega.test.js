@@ -58,8 +58,8 @@ describe('Platega.io Gateway Unit & Integration Suite', () => {
   // ---------------------------------------------------------------------------
   describe('1. Platega Method Mapping & Configuration', () => {
     it('maps primary payment methods to correct Platega numerical IDs', () => {
-      assert.strictEqual(PLATEGA_METHOD_MAP.sbp, 2, 'СБП should be 2');
-      assert.strictEqual(PLATEGA_METHOD_MAP.mir, 11, 'МИР should be 11');
+      assert.strictEqual(PLATEGA_METHOD_MAP.sbp, 2, 'SBP should be 2');
+      assert.strictEqual(PLATEGA_METHOD_MAP.mir, 11, 'MIR should be 11');
       assert.strictEqual(PLATEGA_METHOD_MAP.sberpay, 14, 'SberPay should be 14');
       assert.strictEqual(PLATEGA_METHOD_MAP.cryptobot, 13, 'Crypto should be 13');
       assert.strictEqual(PLATEGA_METHOD_MAP.visa_usd, 12, 'International card should be 12');
@@ -356,11 +356,11 @@ describe('Platega.io Gateway Unit & Integration Suite', () => {
     it('validates amount and required fields before sending request', async () => {
       await assert.rejects(async () => {
         await createPlategaTransaction({ amount: 0, orderId: 'ord_1', returnUrl: 'a', failedUrl: 'b' });
-      }, /Некорректная сумма/);
+      }, /Invalid amount/);
 
       await assert.rejects(async () => {
         await createPlategaTransaction({ amount: 100, orderId: '', returnUrl: 'a', failedUrl: 'b' });
-      }, /Не указан идентификатор заказа/);
+      }, /Order identifier not specified/);
     });
   });
 

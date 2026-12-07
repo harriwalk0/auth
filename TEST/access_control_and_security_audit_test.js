@@ -66,7 +66,7 @@ async function run() {
     name: 'Free Dev',
     username: `free_${randSuffix}`,
     password: 'Password123!',
-    plan: 'Без подписки'
+    plan: 'No subscription'
   });
 
   const devStarterUser = sqlOps.createUser({
@@ -134,7 +134,7 @@ async function run() {
     await test('Direct sqlOps.rotateApiKey throws error on revoked key', () => {
       assert.throws(
         () => sqlOps.rotateApiKey(keyToRevoke.id, 30, devProUser.id, 'developer'),
-        /Нельзя ротировать отозванный API ключ/
+        /Cannot rotate a revoked API key/
       );
     });
 
@@ -147,7 +147,7 @@ async function run() {
         headers: { Authorization: `Bearer ${proToken}` }
       }, { expiresInDays: 30 });
       assert.strictEqual(res.statusCode, 400);
-      assert.ok(res.body.error.includes('Нельзя ротировать отозванный API ключ'));
+      assert.ok(res.body.error.includes('Cannot rotate a revoked API key'));
     });
 
     // -------------------------------------------------------------
@@ -169,7 +169,7 @@ async function run() {
       });
       assert.strictEqual(res.statusCode, 400);
       assert.strictEqual(res.body.success, false);
-      assert.ok(res.body.error.includes('Неверная сумма платежа'));
+      assert.ok(res.body.error.includes('Invalid payment amount'));
     });
 
     await test('sqlOps.completeOrderAndActivatePlan rejects underpaid amount', () => {
@@ -184,7 +184,7 @@ async function run() {
           orderId: order.id,
           amount: 50
         }),
-        /Недостаточная сумма платежа/
+        /Insufficient payment amount/
       );
     });
 
@@ -394,7 +394,7 @@ async function run() {
     // -------------------------------------------------------------
     console.log('\n\x1b[1m[6. Webhook Feature Plan Gating]\x1b[0m');
 
-    await test('User on Free plan ("Без подписки") gets 403 on GET /api/webhooks', async () => {
+    await test('User on Free plan ("No subscription") gets 403 on GET /api/webhooks', async () => {
       const res = await request({
         hostname: '127.0.0.1',
         port: TEST_PORT,
@@ -584,7 +584,7 @@ async function run() {
         newPassword: 'HackedPassword123!'
       });
       assert.strictEqual(res.statusCode, 403);
-      assert.ok(res.body.error.includes('не разрешена через API ключ'));
+      assert.ok(res.body.error.includes('not allowed via API key'));
     });
 
     await test('PUT /api/auth/profile with password is blocked for API key with 403', async () => {
@@ -599,7 +599,7 @@ async function run() {
         password: 'HackedPassword123!'
       });
       assert.strictEqual(res.statusCode, 403);
-      assert.ok(res.body.error.includes('не разрешена через API ключ'));
+      assert.ok(res.body.error.includes('not allowed via API key'));
     });
 
   } finally {

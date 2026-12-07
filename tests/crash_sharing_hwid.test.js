@@ -88,7 +88,7 @@ test('Live Crash Logs, Impossible Travel Guard & HWID Spoof/VM Detection Suite',
     });
     assert.strictEqual(travelCheck.isSuspicious, true);
     assert.strictEqual(travelCheck.impossibleTravel, true);
-    assert.ok(travelCheck.reason.includes('перемещение'));
+    assert.ok(travelCheck.reason.includes('travel'));
 
     // 2.3 Country detection helper
     assert.strictEqual(detectCountry('127.0.0.1'), 'LOCAL');
@@ -189,13 +189,13 @@ test('Live Crash Logs, Impossible Travel Guard & HWID Spoof/VM Detection Suite',
         ipAddress: '104.28.19.1',
         country: 'US'
       });
-    }, /Ключ временно заморожен из-за подозрения на несанкционированный шеринг/);
+    }, /Key temporarily frozen due to suspected unauthorised sharing/);
 
     // Check database flag
     const updatedLic = db.prepare('SELECT status, sharing_flag, sharing_reason FROM licenses WHERE id = ?').get(lic.id);
     assert.strictEqual(updatedLic.status, 'suspended');
     assert.strictEqual(updatedLic.sharing_flag, 1);
-    assert.ok(updatedLic.sharing_reason.includes('перемещение'));
+    assert.ok(updatedLic.sharing_reason.includes('travel'));
   });
 
   // Enforcement: HWID Spoofing & VM Lock Enforcement
@@ -224,7 +224,7 @@ test('Live Crash Logs, Impossible Travel Guard & HWID Spoof/VM Detection Suite',
         key: lic.key,
         hwid: '00000000000000000000000000000000'
       });
-    }, /Обнаружен фиктивный или спуфнутый HWID/);
+    }, /Fake or spoofed HWID detected/);
 
     // Attempt 2: VM markers with anti_vm = 1 -> Must be blocked
     assert.throws(() => {
@@ -234,7 +234,7 @@ test('Live Crash Logs, Impossible Travel Guard & HWID Spoof/VM Detection Suite',
         isVm: true,
         vmMarkers: 'VMware SVGA 3D'
       });
-    }, /Запуск на виртуальных машинах запрещен/);
+    }, /Launching on virtual machines is prohibited/);
 
     // Attempt 3: Legitimate HWID & real machine -> Must succeed
     const validActivation = sqlOps.activateLicense({

@@ -1692,7 +1692,7 @@ tbody tr:hover {
 }
 
 /* ==========================================================================
-   Капча и проверочные ползунки
+   Captcha and verification sliders
    ========================================================================== */
 
 .unoshield-meme-card {
@@ -1724,7 +1724,7 @@ tbody tr:hover {
   user-select: none;
 }
 
-/* Строки ползунков */
+/* Slider rows */
 .unoshield-slider-row {
   display: flex;
   align-items: center;

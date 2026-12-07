@@ -58,11 +58,11 @@ describe('UnoShield Security, Live Radar & Killswitch Tests', () => {
   test('2. Status & MOTD: updates service_status and MOTD announcement', () => {
     const updated = sqlOps.updateAppStatusConfig(testAppId, {
       service_status: 'use_at_risk',
-      motd: 'Идет тестирование нового обхода античита'
+      motd: 'Testing a new anti-cheat bypass'
     }, testUserId, 'developer');
 
     assert.equal(updated.service_status, 'use_at_risk');
-    assert.equal(updated.motd, 'Идет тестирование нового обхода античита');
+    assert.equal(updated.motd, 'Testing a new anti-cheat bypass');
   });
 
   test('3. E2EE Handshake: creates session handshake and verifies app status', () => {
@@ -73,7 +73,7 @@ describe('UnoShield Security, Live Radar & Killswitch Tests', () => {
     assert.equal(hs.status, 'use_at_risk');
     assert.ok(hs.serverNonce, 'Server nonce should be generated');
     assert.ok(hs.token, 'Session token should be generated');
-    assert.equal(hs.motd, 'Идет тестирование нового обхода античита');
+    assert.equal(hs.motd, 'Testing a new anti-cheat bypass');
   });
 
   test('4. Live Radar & Heartbeat: records heartbeat pulse and updates OS breakdown', () => {

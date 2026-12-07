@@ -69,7 +69,7 @@ function detectBrowser(userAgent) {
 }
 
 function detectOS(userAgent) {
-  if (!userAgent || typeof userAgent !== 'string') return 'Неизвестно';
+  if (!userAgent || typeof userAgent !== 'string') return 'Unknown';
   const ua = userAgent.trim();
 
   if (/windows nt 10\.0/i.test(ua)) return 'Windows 10/11';
@@ -92,7 +92,7 @@ function detectOS(userAgent) {
 
   if (/linux/i.test(ua)) return 'Linux';
 
-  return 'Неизвестно';
+  return 'Unknown';
 }
 
 function detectDevice(userAgent) {
@@ -124,7 +124,7 @@ function detectLocation(req, ip) {
   };
 
   if (isPrivate(ip)) {
-    return 'Локальная сеть';
+    return 'Local network';
   }
 
   const socketIp = req.socket?.remoteAddress || '';
@@ -357,7 +357,7 @@ function evaluateImpossibleTravel({
         impossibleTravel: true,
         sharingSuspicious: true,
         isSuspicious: true,
-        reason: `Смена страны с ${lastCountry} на ${currentCountry} за ${Math.round(diffMinutes)} мин (Невозможное географическое перемещение)`
+        reason: `Country change from ${lastCountry} to ${currentCountry} in ${Math.round(diffMinutes)} min (Impossible geographical travel)`
       };
     }
   }
@@ -375,7 +375,7 @@ function evaluateImpossibleTravel({
         impossibleTravel: true,
         sharingSuspicious: true,
         isSuspicious: true,
-        reason: `Одновременная активность с двух разных сетей (${ip1} и ${ip2}) за ${Math.round(diffMinutes * 60)} сек (Мульти-клиент шеринг)`
+        reason: `Simultaneous activity from two different networks (${ip1} and ${ip2}) in ${Math.round(diffMinutes * 60)} sec (Multi-client sharing)`
       };
     }
 
@@ -385,7 +385,7 @@ function evaluateImpossibleTravel({
         impossibleTravel: true,
         sharingSuspicious: true,
         isSuspicious: true,
-        reason: `Резкая смена сети с ${ip1} на ${ip2} за ${Math.round(diffMinutes)} мин (Физически невозможное перемещение)`
+        reason: `Sharp network change from ${ip1} to ${ip2} in ${Math.round(diffMinutes)} min (Physically impossible travel)`
       };
     }
   }

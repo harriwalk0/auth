@@ -1,53 +1,53 @@
 # UnoAuth
 
-Платформа для криптографической защиты программного обеспечения и управления лицензиями. Включает клиентский портал, панель администратора, сервер лицензирования с аппаратной привязкой (HWID) и SDK.
+A platform for cryptographic software protection and licence management. Includes a client portal, admin panel, a licensing server with hardware binding (HWID), and SDKs.
 
-## Возможности
+## Features
 
-- **Защита и аппаратная привязка**: генерация HWID отпечатка, детекция отладчиков, периодическая валидация лицензии (heartbeat).
-- **Управление лицензиями**: генерация ключей, продление, отзыв, привязка устройств, экспорт и фильтрация.
-- **Управление приложениями**: создание и настройка защищаемых программ, версионирование, вебхуки.
-- **Биллинг и тарифы**: настройка тарифов, промокодов, скидок и способов оплаты.
-- **Администрирование**: управление пользователями, черные списки (HWID, IP, аккаунты), системный аудит, обслуживание базы данных.
+- **Protection and hardware binding**: HWID fingerprint generation, debugger detection, periodic licence validation (heartbeat).
+- **Licence management**: key generation, extension, revocation, device binding, export, and filtering.
+- **Application management**: creating and configuring protected programs, versioning, webhooks.
+- **Billing and plans**: configuring plans, promo codes, discounts, and payment methods.
+- **Administration**: user management, blacklists (HWID, IP, accounts), system audit, database maintenance.
 
-## Быстрый старт
+## Quick start
 
-### Требования
-- Node.js 18+ (рекомендуется Node.js 22+)
+### Requirements
+- Node.js 18+ (Node.js 22+ recommended)
 
-### Запуск сервера
+### Starting the server
 
 ```bash
 npm start
 ```
 
-Сервер запустится по адресу: `http://localhost:3000`
+The server starts at: `http://localhost:3000`
 
-- Главная страница: `http://localhost:3000/`
-- Панель управления (Studio): `http://localhost:3000/dashboard.html`
+- Home page: `http://localhost:3000/`
+- Control panel (Studio): `http://localhost:3000/dashboard.html`
 
-### Настройка порта
+### Configuring the port
 
 ```bash
 PORT=8080 npm start
 ```
 
-## Документация
+## Documentation
 
-- [Руководство по CLI](docs/CLI_GUIDE.md)
-- [Развёртывание на Ubuntu](docs/DEPLOY_UBUNTU.md)
-- [Подключение через Tailscale](docs/TAILSCALE.md)
-- [Дизайн-система UnoAuth](docs/DESIGN.md)
+- [CLI guide](docs/CLI_GUIDE.md)
+- [Deploying on Ubuntu](docs/DEPLOY_UBUNTU.md)
+- [Connecting via Tailscale](docs/TAILSCALE.md)
+- [UnoAuth design system](docs/DESIGN.md)
 
-## Структура проекта
+## Project structure
 
-- `server.js` — HTTP-сервер и REST API.
-- `db.js` — база данных SQLite и модели данных.
-- `index.html`, `app.js` — главная страница и клиентские скрипты.
-- `dashboard.html`, `dashboard.js` — панель управления UnoAuth Studio.
-- `styles.css` — стили интерфейса.
-- `sdk/` — клиентские SDK (C++, C#, Python).
-- `docs/` — подробная документация и руководства.
-- `scripts/` — вспомогательные скрипты развёртывания и туннелирования.
-- `media/` — видеоматериалы и медиаресурсы.
-- `TEST/` — пример интеграции и тестовые приложения.
+- `server.js` — HTTP-server and REST API.
+- `db.js` — SQLite database and data models.
+- `index.html`, `app.js` — home page and client scripts.
+- `dashboard.html`, `dashboard.js` — UnoAuth Studio control panel.
+- `styles.css` — interface styles.
+- `sdk/` — client SDKs (C++, C#, Python).
+- `docs/` — detailed documentation and guides.
+- `scripts/` — auxiliary deployment and tunnelling scripts.
+- `media/` — video materials and media assets.
+- `TEST/` — integration example and test applications.

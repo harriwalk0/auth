@@ -24,7 +24,7 @@ function fetchJson(url, options = {}) {
 }
 
 async function run() {
-  console.log('--- Запуск сервера UnoAuth на порту 3019 для проверки интеграции Telegram ---');
+  console.log('--- Starting the UnoAuth server on port 3019 for Telegram integration testing ---');
   const serverProc = spawn('node', ['server.js'], {
     env: { ...process.env, PORT: '3019', HOST: '127.0.0.1' },
     cwd: __dirname + '/..'
@@ -37,7 +37,7 @@ async function run() {
 
   try {
     // 1. Check /api/telegram/status
-    console.log('\n[1] Проверка GET /api/telegram/status:');
+    console.log('\n[1] Checking GET /api/telegram/status:');
     const statusRes = await fetchJson('http://127.0.0.1:3019/api/telegram/status');
     console.log('  Status response:', statusRes);
     assert.strictEqual(statusRes.status, 200);
@@ -47,7 +47,7 @@ async function run() {
     assert.ok(statusRes.data.supportUrl);
 
     // 2. Check /api/auth/telegram/init
-    console.log('\n[2] Проверка POST /api/auth/telegram/init:');
+    console.log('\n[2] Checking POST /api/auth/telegram/init:');
     const initRes = await fetchJson('http://127.0.0.1:3019/api/auth/telegram/init', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
@@ -60,13 +60,13 @@ async function run() {
     assert.ok(initRes.data.authUrl.includes(statusRes.data.botUsername));
 
     // 3. Check /api/public/telemetry
-    console.log('\n[3] Проверка GET /api/public/telemetry:');
+    console.log('\n[3] Checking GET /api/public/telemetry:');
     const telRes = await fetchJson('http://127.0.0.1:3019/api/public/telemetry');
     assert.strictEqual(telRes.status, 200);
     assert.ok(telRes.data.kpi);
 
     console.log('\n======================================================');
-    console.log(' ВСЕ ИНТЕГРАЦИОННЫЕ ТЕСТЫ СЕРВЕРА TELEGRAM ПРОЙДЕНЫ! ');
+    console.log(' ALL TELEGRAM SERVER INTEGRATION TESTS PASSED! ');
     console.log('======================================================');
   } finally {
     serverProc.kill();

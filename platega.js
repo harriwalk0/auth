@@ -14,11 +14,11 @@ const http = require('http');
 
 /**
  * Method ID mapping per Platega specification:
- * 2  = СБП (QR-код)
- * 3  = ЕРИП
- * 11 = Карточный эквайринг (МИР, Visa, Mastercard)
- * 12 = Международная оплата
- * 13 = Криптовалюта
+ * 2  = SBP (QR code)
+ * 3  = ERIP
+ * 11 = Card acquiring (MIR, Visa, Mastercard)
+ * 12 = International payment
+ * 13 = Cryptocurrency
  * 14 = Sberpay
  */
 const PLATEGA_METHOD_MAP = {
@@ -200,21 +200,21 @@ async function createPlategaTransaction(params = {}) {
   } = params;
 
   if (!amount || amount <= 0) {
-    throw new Error('Некорректная сумма платежа');
+    throw new Error('Invalid payment amount');
   }
   if (!orderId) {
-    throw new Error('Не указан идентификатор заказа (orderId)');
+    throw new Error('Order identifier not specified (orderId)');
   }
   if (!returnUrl || !failedUrl) {
-    throw new Error('Не указаны обратные ссылки (returnUrl, failedUrl)');
+    throw new Error('Return URLs not specified (returnUrl, failedUrl)');
   }
 
   const config = getPlategaConfig(sqlOps);
   if (!config.enabled) {
-    throw new Error('Прием платежей через Platega отключен в настройках системы');
+    throw new Error('Payment acceptance via Platega is disabled in the system settings');
   }
   if (!config.isConfigured) {
-    const notConfiguredErr = new Error('Платежный шлюз Platega не настроен: укажите PLATEGA_MERCHANT_ID и PLATEGA_SECRET в настройках панели управления UnoAuth или в .env файле.');
+    const notConfiguredErr = new Error('Platega payment gateway is not configured: specify PLATEGA_MERCHANT_ID and PLATEGA_SECRET in the UnoAuth control panel settings or the .env file.');
     notConfiguredErr.code = 'PLATEGA_NOT_CONFIGURED';
     throw notConfiguredErr;
   }
@@ -222,7 +222,7 @@ async function createPlategaTransaction(params = {}) {
   const plategaMethodId = paymentMethod ? PLATEGA_METHOD_MAP[paymentMethod.toLowerCase()] : undefined;
 
   const metadataUserId = String(user?.id || user?.username || `client-${orderId}`);
-  const metadataUserName = String(user?.username || user?.name || 'Клиент UnoAuth');
+  const metadataUserName = String(user?.username || user?.name || 'UnoAuth client');
 
   const payloadData = JSON.stringify({
     orderId,
@@ -237,7 +237,7 @@ async function createPlategaTransaction(params = {}) {
       amount: Number(amount),
       currency: String(currency).toUpperCase()
     },
-    description: description || `UnoAuth: подписка ${plan} (${days} дн.) для ${metadataUserName}`,
+    description: description || `UnoAuth: subscription ${plan} (${days} d.) for ${metadataUserName}`,
     return: returnUrl,
     failedUrl: failedUrl,
     orderId: String(orderId),
@@ -288,12 +288,12 @@ async function createPlategaTransaction(params = {}) {
  */
 async function getPlategaTransaction(transactionId, sqlOps = null) {
   if (!transactionId) {
-    throw new Error('Не указан transactionId');
+    throw new Error('transactionId not specified');
   }
 
   const config = getPlategaConfig(sqlOps);
   if (!config.isConfigured) {
-    throw new Error('Platega не настроен');
+    throw new Error('Platega not configured');
   }
 
   const endpoint = `${config.apiUrl}/transaction/${encodeURIComponent(transactionId)}`;

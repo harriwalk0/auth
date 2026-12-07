@@ -18,31 +18,31 @@ echo -e "${BLUE}=======================================================${NC}"
 
 # Check root privileges
 if [ "$(id -u)" -ne 0 ]; then
-    echo -e "${RED}[ERROR] Этот скрипт необходимо запускать с правами root или через sudo!${NC}"
-    echo "Пример: sudo bash setup-ubuntu.sh"
+    echo -e "${RED}[ERROR] This script must be run as root or through sudo!${NC}"
+    echo "Example: sudo bash setup-ubuntu.sh"
     exit 1
 fi
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-echo -e "${YELLOW}[1/7] Рабочая директория проекта: ${APP_DIR}${NC}"
+echo -e "${YELLOW}[1/7] Project working directory: ${APP_DIR}${NC}"
 
 # 1. Update system and install essential packages
-echo -e "${YELLOW}[2/7] Обновление пакетов системы и установка базовых утилит...${NC}"
+echo -e "${YELLOW}[2/7] Updating system packages and installing base utilities...${NC}"
 apt-get update -y
 apt-get install -y curl wget git ufw nginx ca-certificates gnupg lsb-release
 
 # 2. Install Node.js 22 LTS (Required for built-in node:sqlite)
-echo -e "${YELLOW}[3/7] Проверка и установка Node.js 22 LTS (NodeSource)...${NC}"
+echo -e "${YELLOW}[3/7] Checking and installing Node.js 22 LTS (NodeSource)...${NC}"
 NEED_NODE_INSTALL=1
 if command -v node >/dev/null 2>&1; then
     NODE_VER=$(node -v | sed 's/v//')
     NODE_MAJOR=$(echo "$NODE_VER" | cut -d. -f1)
     NODE_MINOR=$(echo "$NODE_VER" | cut -d. -f2)
     if [ "$NODE_MAJOR" -gt 22 ] || { [ "$NODE_MAJOR" -eq 22 ] && [ "$NODE_MINOR" -ge 5 ]; }; then
-        echo -e "${GREEN}✓ Уже установлена подходящая версия Node.js: v${NODE_VER}${NC}"
+        echo -e "${GREEN}✓ A suitable Node.js version is already installed: v${NODE_VER}${NC}"
         NEED_NODE_INSTALL=0
     else
-        echo -e "${YELLOW}Текущая версия Node.js (v${NODE_VER}) устарела для node:sqlite. Обновляем до Node.js 22...${NC}"
+        echo -e "${YELLOW}The current Node.js version (v${NODE_VER}) is too old for node:sqlite. Upgrading to Node.js 22...${NC}"
     fi
 fi
 
@@ -55,31 +55,31 @@ if [ "$NEED_NODE_INSTALL" -eq 1 ]; then
 fi
 
 NODE_INSTALLED_VER=$(node -v)
-echo -e "${GREEN}✓ Node.js готов: ${NODE_INSTALLED_VER}${NC}"
+echo -e "${GREEN}✓ Node.js ready: ${NODE_INSTALLED_VER}${NC}"
 
 # 3. Prepare data directory and environment file
-echo -e "${YELLOW}[4/7] Настройка базы данных и конфигурации окружения (.env)...${NC}"
+echo -e "${YELLOW}[4/7] Setting up the database and the environment configuration (.env)...${NC}"
 mkdir -p "${APP_DIR}/data"
 chmod 755 "${APP_DIR}/data"
 
 if [ ! -f "${APP_DIR}/.env" ]; then
     if [ -f "${APP_DIR}/.env.example" ]; then
         cp "${APP_DIR}/.env.example" "${APP_DIR}/.env"
-        echo -e "${GREEN}✓ Файл .env создан на основе .env.example. Вы сможете настроить его позже.${NC}"
+        echo -e "${GREEN}✓ .env created from .env.example. You can adjust it later.${NC}"
     else
         cat << 'EOF' > "${APP_DIR}/.env"
 PORT=3000
 HOST=127.0.0.1
 NODE_ENV=production
 EOF
-        echo -e "${GREEN}✓ Создан базовый файл .env${NC}"
+        echo -e "${GREEN}✓ Base .env file created${NC}"
     fi
 else
-    echo -e "${GREEN}✓ Файл .env уже существует${NC}"
+    echo -e "${GREEN}✓ .env file already exists${NC}"
 fi
 
 # 4. Configure Systemd Service
-echo -e "${YELLOW}[5/7] Настройка системной службы UnoAuth (systemd)...${NC}"
+echo -e "${YELLOW}[5/7] Setting up the UnoAuth systemd service...${NC}"
 NODE_BIN_PATH=$(which node)
 
 cat << EOF > /etc/systemd/system/unoauth.service
@@ -112,10 +112,10 @@ EOF
 systemctl daemon-reload
 systemctl enable unoauth
 systemctl restart unoauth
-echo -e "${GREEN}✓ Служба unoauth.service запущена и добавлена в автозагрузку${NC}"
+echo -e "${GREEN}✓ unoauth.service started and enabled at boot${NC}"
 
 # 5. Configure Nginx Reverse Proxy
-echo -e "${YELLOW}[6/7] Настройка Nginx Reverse Proxy...${NC}"
+echo -e "${YELLOW}[6/7] Setting up the Nginx reverse proxy...${NC}"
 NGINX_CONF_AVAILABLE="/etc/nginx/sites-available/unoauth.conf"
 NGINX_CONF_ENABLED="/etc/nginx/sites-enabled/unoauth.conf"
 
@@ -160,31 +160,31 @@ fi
 
 nginx -t
 systemctl reload nginx
-echo -e "${GREEN}✓ Nginx настроен и перезагружен${NC}"
+echo -e "${GREEN}✓ Nginx configured and reloaded${NC}"
 
 # 6. Configure UFW Firewall
-echo -e "${YELLOW}[7/7] Настройка фаервола (UFW)...${NC}"
+echo -e "${YELLOW}[7/7] Setting up the firewall (UFW)...${NC}"
 # Allow SSH first to avoid lockout!
 ufw allow 22/tcp || true
 ufw allow 'Nginx Full' || true
 ufw --force enable || true
-echo -e "${GREEN}✓ Фаервол UFW настроен (SSH, HTTP, HTTPS разрешены)${NC}"
+echo -e "${GREEN}✓ UFW firewall configured (SSH, HTTP, HTTPS allowed)${NC}"
 
 # Final Check
 SERVER_IP=$(curl -s -4 https://ifconfig.me || hostname -I | awk '{print $1}')
 
 echo ""
 echo -e "${GREEN}=======================================================${NC}"
-echo -e "${GREEN}   УСТАНОВКА УСПЕШНО ЗАВЕРШЕНА!                        ${NC}"
+echo -e "${GREEN}   INSTALLATION COMPLETED SUCCESSFULLY!                ${NC}"
 echo -e "${GREEN}=======================================================${NC}"
-echo -e "UnoAuth запущен и доступен по адресу:"
-echo -e "  🌐 Главная:    ${BLUE}http://${SERVER_IP}/${NC}"
-echo -e "  📊 Панель:     ${BLUE}http://${SERVER_IP}/dashboard.html${NC}"
+echo -e "UnoAuth is running and reachable at:"
+echo -e "  🌐 Home:       ${BLUE}http://${SERVER_IP}/${NC}"
+echo -e "  📊 Dashboard:  ${BLUE}http://${SERVER_IP}/dashboard.html${NC}"
 echo -e "  ⚡ API Stats:  ${BLUE}http://${SERVER_IP}/api/stats${NC}"
 echo ""
-echo -e "Полезные команды:"
-echo -e "  • Статус сервиса:    ${YELLOW}systemctl status unoauth${NC}"
-echo -e "  • Логи в реальном времени: ${YELLOW}journalctl -u unoauth -f${NC}"
-echo -e "  • Перезапуск:        ${YELLOW}systemctl restart unoauth${NC}"
-echo -e "  • Настройка SSL (HTTPS):  ${YELLOW}apt install -y certbot python3-certbot-nginx && certbot --nginx${NC}"
+echo -e "Useful commands:"
+echo -e "  • Service status:    ${YELLOW}systemctl status unoauth${NC}"
+echo -e "  • Live logs:         ${YELLOW}journalctl -u unoauth -f${NC}"
+echo -e "  • Restart:           ${YELLOW}systemctl restart unoauth${NC}"
+echo -e "  • SSL setup (HTTPS): ${YELLOW}apt install -y certbot python3-certbot-nginx && certbot --nginx${NC}"
 echo "======================================================="

@@ -217,7 +217,7 @@ test('UnoAuth 5 Features Expansion Suite', async (t) => {
         appId: testAppId,
         plan: 'VIP'
       });
-    }, /Квота генерации ключей исчерпана/);
+    }, /Key generation quota exhausted/);
 
     // Verify licenses are in dashboard
     const dashAfter = sqlOps.getResellerDashboard(resellerUser.id);

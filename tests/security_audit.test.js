@@ -344,7 +344,7 @@ describe('UnoAuth API Security Audit & Authorization Verification', () => {
       plan: 'Developer Pro'
     });
     assert.strictEqual(res.status, 400);
-    assert.match(res.body.error, /прав/);
+    assert.match(res.body.error, /permission/);
   });
 
   it('Developer A can legitimately read and manage own license', async () => {

@@ -57,7 +57,7 @@ async function runBackup() {
     if (sqlOps && typeof sqlOps.backupDatabaseToTelegram === 'function') {
       console.log(`[Backup] Sending to Telegram channel/admins...`);
       const tgRes = await sqlOps.backupDatabaseToTelegram({
-        customCaption: `📦 <b>Автоматический бэкап базы данных UnoAuth</b>\n📁 Файл: <code>${path.basename(gzPath)}</code> (${gzSizeMb} MB)`
+        customCaption: `📦 <b>Automatic UnoAuth database backup</b>\n📁 File: <code>${path.basename(gzPath)}</code> (${gzSizeMb} MB)`
       });
       console.log(`[Backup] Telegram delivery successful:`, tgRes.results);
     }

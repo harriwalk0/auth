@@ -182,7 +182,7 @@ describe('Friends & Profile Customization Test Suite', () => {
     }, { image: fakeData });
 
     assert.strictEqual(res.status, 400);
-    assert.match(res.body.error, /Неподдерживаемый формат/i);
+    assert.match(res.body.error, /Unsupported format/i);
   });
 
   let uploadedAvatarUrl = '';
@@ -354,7 +354,7 @@ describe('Friends & Profile Customization Test Suite', () => {
     });
     assert.strictEqual(res1.status, 200);
     assert.strictEqual(res1.headers['content-type'], 'text/html; charset=utf-8');
-    assert.ok(typeof res1.body === 'string' && res1.body.includes('Профиль разработчика'));
+    assert.ok(typeof res1.body === 'string' && res1.body.includes('Developer profile'));
 
     const res2 = await request({
       method: 'GET',
@@ -375,7 +375,7 @@ describe('Friends & Profile Customization Test Suite', () => {
     }, { target: user1.username });
 
     assert.strictEqual(res.status, 400);
-    assert.match(res.body.error, /самого себя|самому себе/i);
+    assert.match(res.body.error, /yourself|yourself/i);
   });
 
   it('POST /api/friends/request successfully sends request from User1 to User2', async () => {
@@ -398,7 +398,7 @@ describe('Friends & Profile Customization Test Suite', () => {
     }, { target: user2.username });
 
     assert.strictEqual(res.status, 400);
-    assert.match(res.body.error, /уже отправлен/i);
+    assert.match(res.body.error, /already sent/i);
   });
 
   it('Friendship status shows pending_sent for sender and pending_received for recipient', async () => {
@@ -573,7 +573,7 @@ describe('Friends & Profile Customization Test Suite', () => {
     }, { audio: fakeData });
 
     assert.strictEqual(res.status, 400);
-    assert.match(res.body.error, /Неподдерживаемый аудиоформат/i);
+    assert.match(res.body.error, /Unsupported audio format/i);
   });
 
   let uploadedMusicUrl = '';

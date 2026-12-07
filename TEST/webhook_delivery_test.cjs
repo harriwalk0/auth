@@ -38,7 +38,7 @@ function makeUser() {
   const uname = `test_wh_${crypto.randomBytes(4).toString('hex')}`;
   db.prepare(`
     INSERT INTO users (id, name, username, password_hash, salt, role, plan, company, created_at)
-    VALUES (?, ?, ?, 'x', 'y', 'developer', 'Без подписки', '', ?)
+    VALUES (?, ?, ?, 'x', 'y', 'developer', 'No subscription', '', ?)
   `).run(id, uname, uname, nowIso());
   return id;
 }
@@ -106,7 +106,7 @@ async function runTests() {
   try {
     queue.stopWorker();
 
-    console.log('--- [1] Состояния и атомарные переходы ---');
+    console.log('--- [1] States and atomic transitions ---');
     {
       const owner = makeUser();
       ids.users.push(owner);
@@ -115,36 +115,36 @@ async function runTests() {
       queue.setTransport(async () => ({ ok: true, statusCode: 200, bodyPreview: 'ok' }));
       const [dlvId] = queue.enqueueEvent('user.updated', { id: owner }, { ownerId: owner });
       ids.deliveries.push(dlvId);
-      assert.ok(dlvId.startsWith('dlv_'), 'delivery id должен быть idempotency-friendly (dlv_...)');
+      assert.ok(dlvId.startsWith('dlv_'), 'delivery id must be idempotency-friendly (dlv_...)');
 
-      // claim: первый выигрывает, второй проигрывает (защита от двух worker'ов)
-      assert.strictEqual(queue.claimDelivery(dlvId), true, 'первый claim побеждает');
-      assert.strictEqual(queue.claimDelivery(dlvId), false, 'второй claim проигрывает');
-      assert.strictEqual(getDelivery(dlvId).status, 'processing', 'статус processing после claim');
+      // claim: first wins, second loses (protection against two workers)
+      assert.strictEqual(queue.claimDelivery(dlvId), true, 'first claim wins');
+      assert.strictEqual(queue.claimDelivery(dlvId), false, 'second claim loses');
+      assert.strictEqual(getDelivery(dlvId).status, 'processing', 'status processing after claim');
 
-      // transitionDelivery: легальный переход проходит, нелегальный — нет
+      // transitionDelivery: legal transition passes, illegal — none
       assert.strictEqual(
         queue.transitionDelivery(dlvId, 'delivered', { from: ['pending'], patch: { attempt_count: 1 } }),
         false,
-        'processing -> delivered с guard from=[pending] не должен проходить'
+        'processing -> delivered with guard from=[pending] must not pass'
       );
       assert.strictEqual(
         queue.transitionDelivery(dlvId, 'delivered', { from: ['processing'], patch: { attempt_count: 1, delivered_at: nowIso() } }),
         true,
-        'processing -> delivered атомарно проходит'
+        'processing -> delivered passes atomically'
       );
       assert.strictEqual(
         queue.transitionDelivery(dlvId, 'retrying', { from: ['processing'], patch: { attempt_count: 2 } }),
         false,
-        'терминальный delivered нельзя перезаписать в retrying'
+        'terminal delivered cannot be overwritten to retrying'
       );
-      // manual retry: delivered -> pending разрешён оператору
+      // manual retry: delivered -> pending allowed for the operator
       const retried = queue.retryDelivery(dlvId, owner, 'developer');
-      assert.strictEqual(retried.status, 'pending', 'ручной retry возвращает в pending');
-      console.log('✓ claim single-winner + атомарные переходы работают');
+      assert.strictEqual(retried.status, 'pending', 'manual retry returns it to pending');
+      console.log('✓ claim single-winner + atomic transitions work');
     }
 
-    console.log('--- [2] Атомарный fan-out + idempotency ключи ---');
+    console.log('--- [2] Atomic fan-out + idempotency keys ---');
     {
       const owner = makeUser();
       ids.users.push(owner);
@@ -158,16 +158,16 @@ async function runTests() {
       });
       const out = queue.enqueueEvent('user.updated', { id: owner }, { ownerId: owner });
       ids.deliveries.push(...out);
-      assert.strictEqual(out.length, 2, 'одно событие -> две delivery (по числу подписок)');
-      assert.notStrictEqual(out[0], out[1], 'delivery id уникальны');
+      assert.strictEqual(out.length, 2, 'one event -> two deliveries (one per subscription)');
+      assert.notStrictEqual(out[0], out[1], 'delivery id are unique');
       for (const d of out) {
         const row = getDelivery(d);
-        assert.strictEqual(row.status, 'pending', 'новая delivery всегда pending');
+        assert.strictEqual(row.status, 'pending', 'a new delivery is always pending');
         const payload = JSON.parse(row.payload);
-        assert.strictEqual(payload.id, d, 'payload.id === delivery id (стабильный idempotency key)');
+        assert.strictEqual(payload.id, d, 'payload.id === delivery id (stable idempotency key)'
       }
       const settled = await settleMine(out);
-      assert.ok(settled.every((r) => r.status === 'delivered'), 'обе delivery доставлены');
+      assert.ok(settled.every((r) => r.status === 'delivered'), 'both deliveries delivered');
       const mySeen = seen.filter((s) => {
         try {
           return out.includes(JSON.parse(s.rawBody).id);
@@ -175,13 +175,13 @@ async function runTests() {
           return false;
         }
       });
-      assert.strictEqual(mySeen.length, 2, 'обе delivery доставлены (по одной POST на каждую)');
+      assert.strictEqual(mySeen.length, 2, 'both deliveries delivered (one POST each)');
       for (const s of mySeen) {
         const body = JSON.parse(s.rawBody);
-        assert.strictEqual(s.headers['X-UnoAuth-Delivery'], body.id, 'заголовок X-UnoAuth-Delivery === payload.id');
-        assert.ok(out.includes(body.id), 'idempotency key соответствует созданной delivery');
+        assert.strictEqual(s.headers['X-UnoAuth-Delivery'], body.id, 'X-UnoAuth-Delivery header === payload.id');
+        assert.ok(out.includes(body.id), 'idempotency key matches the created delivery');
       }
-      console.log('✓ fan-out атомарен, delivery id стабилен (header + payload)');
+      console.log('✓ fan-out atomic, delivery id stable (header + payload)');
     }
 
     console.log('--- [3] Retry, backoff, max attempts, permanent failure ---');
@@ -198,8 +198,8 @@ async function runTests() {
       const [dlvId] = queue.enqueueEvent('user.updated', { id: owner }, { ownerId: owner });
       ids.deliveries.push(dlvId);
 
-      // Гоняем до permanent failure (чужие строки и фоновые kick могут
-      // подгонять очередь — цикл доводит именно нашу delivery до failed).
+      // Run until permanent failure (foreign rows and background kicks may
+      // shift the queue — the loop drives exactly our delivery to failed).
       const deadline = Date.now() + 30000;
       for (let i = 0; i < queue.MAX_ATTEMPTS + 5; i += 1) {
         const row = getDelivery(dlvId);
@@ -212,28 +212,28 @@ async function runTests() {
         await sleep(25);
       }
       const fin = getDelivery(dlvId);
-      assert.strictEqual(fin.status, 'failed', 'после исчерпания попыток — permanent failure');
-      assert.strictEqual(fin.attempt_count, queue.MAX_ATTEMPTS, `ровно MAX_ATTEMPTS (${queue.MAX_ATTEMPTS}) попыток`);
-      assert.strictEqual(fin.next_retry_at, null, 'у failed нет next_retry_at');
-      assert.match(fin.last_error, /exhausted after/, 'last_error объясняет исчерпание');
+      assert.strictEqual(fin.status, 'failed', 'after the attempts are exhausted — permanent failure');
+      assert.strictEqual(fin.attempt_count, queue.MAX_ATTEMPTS, `exactly MAX_ATTEMPTS (${queue.MAX_ATTEMPTS}) attempts`);
+      assert.strictEqual(fin.next_retry_at, null, 'failed has no next_retry_at');
+      assert.match(fin.last_error, /exhausted after/, 'last_error explains the exhaustion');
       const mine = myPosts.filter((id) => id === dlvId);
-      assert.strictEqual(mine.length, queue.MAX_ATTEMPTS, 'каждая попытка — один POST с тем же delivery id');
-      assert.strictEqual(new Set(myPosts.filter((id) => id === dlvId)).size, 1, 'все retry с ОДНИМ id (дедупликация у получателя)');
+      assert.strictEqual(mine.length, queue.MAX_ATTEMPTS, 'each attempt — one POST with the same delivery id');
+      assert.strictEqual(new Set(myPosts.filter((id) => id === dlvId)).size, 1, 'all retries with ONE id (deduplication at the receiver)');
 
-      // Backoff растёт: проверяем nextRetryAt напрямую.
+      // Backoff grows: we check nextRetryAt directly.
       const delays = [];
       for (let a = 1; a <= 6; a += 1) {
         const t = new Date(queue.nextRetryAt(a)).getTime() - Date.now();
         delays.push(t);
       }
       for (let i = 1; i < delays.length; i += 1) {
-        assert.ok(delays[i] >= delays[i - 1], 'backoff монотонно растёт (exponential)');
+        assert.ok(delays[i] >= delays[i - 1], 'backoff grows monotonically (exponential)');
       }
-      assert.strictEqual(queue.nextRetryAt(queue.MAX_ATTEMPTS), null, 'после MAX попыток расписания нет');
-      console.log(`✓ retry/backoff/maxAttempts/permanent-failure ок (моих POST: ${mine.length})`);
+      assert.strictEqual(queue.nextRetryAt(queue.MAX_ATTEMPTS), null, 'after MAX attempts there is no schedule');
+      console.log(`✓ retry/backoff/maxAttempts/permanent-failure ok (my POSTs: ${mine.length})`);
     }
 
-    console.log('--- [4] Crash/restart: stuck processing продолжает работу ---');
+    console.log('--- [4] Crash/restart: stuck processing keeps running ---');
     {
       const owner = makeUser();
       ids.users.push(owner);
@@ -243,27 +243,27 @@ async function runTests() {
       const [dlvId] = queue.enqueueEvent('user.updated', { id: owner }, { ownerId: owner });
       ids.deliveries.push(dlvId);
 
-      // Симулируем падение: worker сделал claim и умер до POST.
+      // Simulate a crash: the worker claimed and died before POST.
       assert.strictEqual(queue.claimDelivery(dlvId), true);
       assert.strictEqual(getDelivery(dlvId).status, 'processing');
-      // Свежая processing-строка НЕ должна подбираться recovery (ещё не stuck).
+      // A fresh processing row must NOT be picked up by recovery (it is not stuck yet).
       const before = getDelivery(dlvId).status;
       queue.recoverStuckDeliveries(60 * 60 * 1000);
-      assert.strictEqual(getDelivery(dlvId).status, before, 'свежий processing не трогаем');
-      // ...а после "перезапуска" (порог пройден) — requeue в pending/retrying.
+      assert.strictEqual(getDelivery(dlvId).status, before, 'we leave fresh processing alone');
+      // ...and after the "restart" (threshold passed) — requeue back to pending/retrying.
       const requeued = queue.recoverStuckDeliveries(0);
-      assert.ok(requeued >= 1, 'stuck processing requeued после restart');
+      assert.ok(requeued >= 1, 'stuck processing requeued after restart');
       const afterRecover = getDelivery(dlvId);
-      assert.ok(['pending', 'retrying'].includes(afterRecover.status), 'stuck вернулся в очередь');
+      assert.ok(['pending', 'retrying'].includes(afterRecover.status), 'stuck returned to the queue');
 
-      // Очередь продолжает работу: доставка завершается.
+      // The queue keeps running: the delivery completes.
       const settled = await settleMine([dlvId]);
-      assert.strictEqual(settled[0].status, 'delivered', 'pending/retry переживают restart и доставляются');
-      assert.ok(settled[0].delivered_at, 'delivered_at проставлен');
-      console.log('✓ recovery после restart работает, события не теряются');
+      assert.strictEqual(settled[0].status, 'delivered', 'pending/retry survive a restart and are delivered');
+      assert.ok(settled[0].delivered_at, 'delivered_at stamped in');
+      console.log('✓ recovery works after restart, events are not lost');
     }
 
-    console.log('--- [5] Concurrent workers: одна delivery — один POST ---');
+    console.log('--- [5] Concurrent workers: one delivery — one POST ---');
     {
       const owner = makeUser();
       ids.users.push(owner);
@@ -271,15 +271,15 @@ async function runTests() {
       ids.webhooks.push(wh.id);
       const [dlvId] = queue.enqueueEvent('user.updated', { id: owner }, { ownerId: owner });
       ids.deliveries.push(dlvId);
-      // Считаем строго наши POST по id заголовка (чужие due-строки игнорируем).
+      // We count strictly our own POSTs by header id (foreign due rows are ignored).
       let mine = 0;
       queue.setTransport(async (url, rawBody, headers) => {
         if (headers['X-UnoAuth-Delivery'] === dlvId) mine += 1;
-        await sleep(150); // широкое окно гонки
+        await sleep(150); // wide race window
         return { ok: true, statusCode: 200, bodyPreview: 'ok' };
       });
 
-      // 5 параллельных worker'ов + фоновые kick: победитель ровно один.
+      // 5 parallel workers + background kicks: exactly one winner.
       await Promise.all([
         queue.processDueDeliveries(100),
         queue.processDueDeliveries(100),
@@ -287,15 +287,15 @@ async function runTests() {
         queue.processDueDeliveries(100),
         queue.processDueDeliveries(100),
       ]);
-      // Добиваем, если наша строка не попала в батч из-за чужих due-строк.
+      // We push again if our row missed the batch because of foreign due rows.
       const settled = await settleMine([dlvId]);
-      assert.strictEqual(mine, 1, `ровно один POST при 5 concurrent workers (получено ${mine})`);
+      assert.strictEqual(mine, 1, `exactly one POST with 5 concurrent workers (received ${mine})`);
       assert.strictEqual(settled[0].status, 'delivered');
-      assert.strictEqual(settled[0].attempt_count, 1, 'без дублирующих попыток');
-      console.log('✓ concurrent workers защищены атомарным claim');
+      assert.strictEqual(settled[0].attempt_count, 1, 'with no duplicate attempts');
+      console.log('✓ concurrent workers protected by an atomic claim');
     }
 
-    console.log('--- [6] Duplicate guard: повторный attempt не шлёт дважды ---');
+    console.log('--- [6] Duplicate guard: a repeated attempt does not send twice ---');
     {
       const owner = makeUser();
       ids.users.push(owner);
@@ -317,8 +317,8 @@ async function runTests() {
       ]);
       assert.ok(['delivered', 'skipped-duplicate', 'conflict-already-handled'].includes(r1));
       assert.ok(['delivered', 'skipped-duplicate', 'conflict-already-handled'].includes(r2));
-      assert.strictEqual(posts, 1, 'in-process дубликат не уходит в сеть');
-      console.log('✓ duplicate deliveries подавлены (inFlight + atomic transition)');
+      assert.strictEqual(posts, 1, 'in-process the duplicate does not go out to the network');
+      console.log('✓ duplicate deliveries suppressed (inFlight + atomic transition)');
     }
 
     console.log('--- [7] Graceful shutdown: drain + requeue owned ---');
@@ -337,22 +337,22 @@ async function runTests() {
       const shut = await queue.shutdownWorker(5000);
       await p;
       const fin = getDelivery(dlvId);
-      // Либо worker успел доставить до drain-timeout, либо shutdown requeue'нул
-      // owned processing обратно в очередь — в обоих случаях событие НЕ потеряно.
-      assert.ok(['delivered', 'pending', 'retrying'].includes(fin.status), `после shutdown событие живо (${fin.status})`);
+      // Either the worker delivered before the drain timeout, or shutdown requeued it
+      // owned processing back into the queue — in both cases the event is NOT lost.
+      assert.ok(['delivered', 'pending', 'retrying'].includes(fin.status), `after shutdown the event is alive (${fin.status})`);
       assert.strictEqual(shut.inFlight, 0, 'in-flight drained');
-      // Если requeue произошёл — очередь снова доводит до delivered.
+      // If a requeue happened — the queue drives it to delivered again.
       if (fin.status !== 'delivered') {
         queue.setTransport(async () => ({ ok: true, statusCode: 200, bodyPreview: 'ok' }));
         const settled = await settleMine([dlvId]);
         assert.strictEqual(settled[0].status, 'delivered');
       }
-      console.log('✓ graceful shutdown без потери событий');
+      console.log('✓ graceful shutdown without losing events');
     }
 
     console.log('\n======================================================');
-    console.log(' ВСЕ ТЕСТЫ WEBHOOK RELIABILITY УСПЕШНО ПРОЙДЕНЫ! ');
-    console.log(' AT-LEAST-ONCE: без потерь, с дедупликацией по delivery id. ');
+    console.log(' ALL WEBHOOK RELIABILITY TESTS PASSED SUCCESSFULLY! ');
+    console.log(' AT-LEAST-ONCE: lossless, with deduplication by delivery id. ');
     console.log('======================================================\n');
   } finally {
     cleanup(ids);
@@ -360,6 +360,6 @@ async function runTests() {
 }
 
 runTests().catch((err) => {
-  console.error('ТЕСТ НЕ ПРОЙДЕН:', err);
+  console.error('TEST FAILED:', err);
   process.exit(1);
 });

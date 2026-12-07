@@ -64,7 +64,7 @@ async function runTests() {
     const res1 = await verifyRecaptcha('', null, { secretKey: 'dummy_secret' });
     assert.strictEqual(res1.success, false);
     assert.strictEqual(res1.errorCode, 'missing-input-response');
-    assert.ok(res1.error.includes('отсутствует токен капчи') || res1.error.includes('подтвердите'));
+    assert.ok(res1.error.includes('no captcha token') || res1.error.includes('confirm'))
 
     const res2 = await verifyRecaptcha(null, null, { secretKey: 'dummy_secret' });
     assert.strictEqual(res2.success, false);
@@ -166,7 +166,7 @@ async function runTests() {
 
     assert.strictEqual(res.success, false);
     assert.strictEqual(res.errorCode, 'invalid-input-response');
-    assert.ok(res.error.includes('Недействительный токен капчи'));
+    assert.ok(res.error.includes('Invalid captcha token'));
   });
 
   await test('Google timeout or network abort is safely handled without throwing', async () => {
@@ -183,7 +183,7 @@ async function runTests() {
 
     assert.strictEqual(res.success, false);
     assert.strictEqual(res.errorCode, 'timeout');
-    assert.ok(res.error.includes('Превышено время ожидания'));
+    assert.ok(res.error.includes('Timeout exceeded'));
   });
 
   await test('Hostname validation verifies expected hostname matches', async () => {

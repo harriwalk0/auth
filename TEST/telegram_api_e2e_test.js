@@ -8,7 +8,7 @@ async function wait(ms) {
 }
 
 async function runE2ETest() {
-  console.log('--- Запуск сервера UnoAuth на тестовом порту 3009 ---');
+  console.log('--- Starting the UnoAuth server on test port 3009 ---');
   const serverProc = spawn(process.execPath, ['server.js'], {
     cwd: process.cwd(),
     env: { ...process.env, PORT: '3009', HOST: '127.0.0.1' },
@@ -31,11 +31,11 @@ async function runE2ETest() {
     await wait(200);
   }
 
-  assert.ok(serverReady, 'Сервер должен успешно запуститься');
-  console.log('✓ Сервер запущен на http://127.0.0.1:3009');
+  assert.ok(serverReady, 'The server must start successfully');
+  console.log('✓ Server running at http://127.0.0.1:3009');
 
   try {
-    console.log('--- [1] Проверка POST /api/auth/telegram/init ---');
+    console.log('--- [1] Checking POST /api/auth/telegram/init ---');
     const initRes = await fetch('http://127.0.0.1:3009/api/auth/telegram/init', {
       method: 'POST',
       headers: {
@@ -45,22 +45,22 @@ async function runE2ETest() {
       }
     });
 
-    assert.strictEqual(initRes.status, 201, 'Статус init должен быть 201 Created');
+    assert.strictEqual(initRes.status, 201, 'The init status must be 201 Created');
     const initData = await initRes.json();
     assert.strictEqual(initData.success, true);
     assert.ok(initData.token);
-    assert.strictEqual(initData.ip, '185.220.101.55', 'IP-адрес должен быть извлечен из заголовка');
+    assert.strictEqual(initData.ip, '185.220.101.55', 'IP-the address must be extracted from the header');
     assert.ok(initData.authUrl.includes(`start=auth_${initData.token}`));
-    console.log('✓ Инициализация прошла успешно, зафиксирован IP:', initData.ip);
+    console.log('✓ Initialisation successful, IP recorded:', initData.ip);
 
-    console.log('--- [2] Проверка GET /api/auth/telegram/check (Pending) ---');
+    console.log('--- [2] Checking GET /api/auth/telegram/check (Pending) ---');
     const checkRes = await fetch(`http://127.0.0.1:3009/api/auth/telegram/check?token=${initData.token}`);
     assert.strictEqual(checkRes.status, 200);
     const checkData = await checkRes.json();
     assert.strictEqual(checkData.status, 'pending');
-    console.log('✓ Проверка статуса вернула pending');
+    console.log('✓ The status check returned pending');
 
-    console.log('--- [3] Эмуляция подтверждения входа через Telegram Bot ---');
+    console.log('--- [3] Simulating sign-in confirmation via Telegram Bot ---');
     const testTgUser = { id: 88442211, username: 'telegram_pro_dev', first_name: 'Pro', last_name: 'Dev' };
     const user = sqlOps.findOrCreateTelegramUser(testTgUser);
     const sessionToken = sqlOps.createSession(user.id, 30);
@@ -73,9 +73,9 @@ async function runE2ETest() {
     assert.strictEqual(approvedData.status, 'approved');
     assert.strictEqual(approvedData.token, sessionToken);
     assert.strictEqual(approvedData.user.id, user.id);
-    console.log('✓ Проверка статуса после подтверждения вернула approved и sessionToken');
+    console.log('✓ The status check after confirmation returned approved and sessionToken');
 
-    console.log('--- [4] Проверка доступа к /api/auth/me по полученному сессионному токену ---');
+    console.log('--- [4] Checking access to /api/auth/me using the received session token ---');
     const meRes = await fetch('http://127.0.0.1:3009/api/auth/me', {
       headers: { Authorization: `Bearer ${approvedData.token}` }
     });
@@ -83,10 +83,10 @@ async function runE2ETest() {
     const meData = await meRes.json();
     assert.strictEqual(meData.user.id, user.id);
     assert.strictEqual(meData.user.telegram_id, '88442211');
-    console.log('✓ Пользователь успешно авторизован в системе UnoAuth по Telegram токену');
+    console.log('✓ User successfully authorised in UnoAuth via Telegram token');
 
     console.log('\n======================================================');
-    console.log(' ВСЕ E2E API ТЕСТЫ TELEGRAM АВТОРИЗАЦИИ ПРОЙДЕНЫ! ');
+    console.log(' ALL TELEGRAM AUTHORISATION E2E API TESTS PASSED! ');
     console.log('======================================================\n');
   } finally {
     serverProc.kill();
@@ -94,6 +94,6 @@ async function runE2ETest() {
 }
 
 runE2ETest().catch(err => {
-  console.error('E2E ТЕСТ НЕ ПРОЙДЕН:', err);
+  console.error('E2E TEST FAILED:', err);
   process.exit(1);
 });

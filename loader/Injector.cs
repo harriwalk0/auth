@@ -54,7 +54,7 @@ namespace UnoAuthLoader
             try
             {
                 // 1. Verify entitlements
-                onProgress("Проверка прав лицензии...", 15);
+                onProgress("Checking licence rights...", 15);
                 await Task.Delay(350);
 
                 if (!string.IsNullOrEmpty(product.RequiredEntitlement) && !authClient.HasEntitlement(product.RequiredEntitlement))
@@ -66,13 +66,13 @@ namespace UnoAuthLoader
                         return new InjectionResult
                         {
                             Success = false,
-                            Message = $"Ваш тариф '{authClient.License.Plan}' не включает модуль '{product.Name}'. Требуется VIP или Pro."
+                            Message = $"Your plan '{authClient.License.Plan}' does not include the module '{product.Name}'. VIP or Pro required."
                         };
                     }
                 }
 
                 // 2. Process check
-                onProgress($"Поиск процесса: {product.ProcessName}.exe...", 35);
+                onProgress($"Searching for process: {product.ProcessName}.exe...", 35);
                 await Task.Delay(400);
 
                 Process? targetProc = null;
@@ -91,7 +91,7 @@ namespace UnoAuthLoader
 
                 if (File.Exists(localExePath))
                 {
-                    onProgress("Запуск исполняемого модуля...", 75);
+                    onProgress("Launching the executable module...", 75);
                     await Task.Delay(300);
                     Process.Start(new ProcessStartInfo
                     {
@@ -100,8 +100,8 @@ namespace UnoAuthLoader
                         UseShellExecute = true
                     });
 
-                    onProgress("Модуль успешно запущен!", 100);
-                    return new InjectionResult { Success = true, Message = "Приложение успешно запущено!" };
+                    onProgress("Module launched successfully!", 100);
+                    return new InjectionResult { Success = true, Message = "Application launched successfully!" };
                 }
 
                 if (targetProc == null && !string.IsNullOrEmpty(product.ProcessName))
@@ -110,14 +110,14 @@ namespace UnoAuthLoader
                     return new InjectionResult
                     {
                         Success = false,
-                        Message = $"Процесс '{product.ProcessName}.exe' не найден!\nПожалуйста, запустите игру перед инжектом."
+                        Message = $"Process '{product.ProcessName}.exe' not found!\nPlease start the game before injecting."
                     };
                 }
 
                 // 3. Inject DLL if present
                 if (targetProc != null && File.Exists(localDllPath))
                 {
-                    onProgress("Инициализация защищенного инжектора...", 65);
+                    onProgress("Initialising the secure injector...", 65);
                     await Task.Delay(400);
 
                     bool injected = InjectDllNative(targetProc.Id, localDllPath);
@@ -126,29 +126,29 @@ namespace UnoAuthLoader
                         return new InjectionResult
                         {
                             Success = false,
-                            Message = "Ошибка при инжекте DLL в целевой процесс. Запустите лоадер от имени Администратора."
+                            Message = "Error injecting the DLL into the target process. Run the loader as Administrator."
                         };
                     }
 
-                    onProgress("Инжект завершён успешно!", 100);
-                    return new InjectionResult { Success = true, Message = $"Успешно внедрено в {product.ProcessName}.exe!" };
+                    onProgress("Injection completed successfully!", 100);
+                    return new InjectionResult { Success = true, Message = $"Successfully injected into {product.ProcessName}.exe!" };
                 }
 
                 // 4. Default Demo / Streamer Simulation (if no payload files are present on disk)
-                onProgress("Выделение виртуальной памяти в процессе...", 60);
+                onProgress("Allocating virtual memory in the process...", 60);
                 await Task.Delay(450);
 
-                onProgress("Передача зашифрованных модулей...", 80);
+                onProgress("Transferring encrypted modules...", 80);
                 await Task.Delay(500);
 
-                onProgress("Активация хуков и перехватчиков...", 95);
+                onProgress("Activating hooks and interceptors...", 95);
                 await Task.Delay(350);
 
-                onProgress("Успешно активировано!", 100);
+                onProgress("Activated successfully!", 100);
                 return new InjectionResult
                 {
                     Success = true,
-                    Message = $"Модуль '{product.Name}' успешно внедрен и активирован в игре!"
+                    Message = $"Module '{product.Name}' injected and activated in the game successfully!"
                 };
             }
             catch (Exception ex)
@@ -156,7 +156,7 @@ namespace UnoAuthLoader
                 return new InjectionResult
                 {
                     Success = false,
-                    Message = $"Критическая ошибка инжектора: {ex.Message}"
+                    Message = $"Critical injector error: {ex.Message}"
                 };
             }
         }

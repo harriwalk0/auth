@@ -9,105 +9,105 @@ date_added: "2026-10-03"
 
 # UnoAuth Integration Guide (C++, Python, C#, Lua Roblox, Node.js & REST)
 
-Официальное практическое руководство и база знаний по интеграции системы лицензирования и защиты **UnoAuth** (`https://unoauth.su`) в клиентские приложения, загрузчики (лоадеры), читы, десктопный софт, скрипты Roblox и бэкенд-сервисы.
+Official practical guide and knowledge base for integrating the licensing and protection system **UnoAuth** (`https://unoauth.su`) into client applications, loaders, cheats, desktop software, Roblox scripts, and backend services.
 
 ---
 
-## 1. Архитектура и золотые правила безопасности
+## 1. Architecture and golden security rules
 
-### 1.1. Клиентские SDK vs. Серверный API разработчика
+### 1.1. Client SDKs vs. Developer Server API
 
-| Сущность | Где используется | Допустимые реквизиты | Доступные эндпоинты |
+| Entity | Where used | Allowed credentials | Available endpoints |
 | :--- | :--- | :--- | :--- |
-| **Клиентский софт (End-User)** | C++, C#, Python, Lua Roblox, Electron | `AppId` (slug), `HWID`, `License Key`, публичный URL сервера | `/api/v1/license/activate`, `/api/v1/roblox/activate`, `/api/v1/roblox/verify`, `/api/v1/update/check` |
-| **Сервер разработчика (Admin)** | Бэкенд магазина, Telegram-бот, Discord-бот | `App Secret` (`uas_...`), API-токены | `/api/v1/developer/*`, `/api/v1/seller/*`, `/api/v1/admin/*` |
+| **Client software (End-User)** | C++, C#, Python, Lua Roblox, Electron | `AppId` (slug), `HWID`, `License Key`, public server URL | `/api/v1/license/activate`, `/api/v1/roblox/activate`, `/api/v1/roblox/verify`, `/api/v1/update/check` |
+| **Developer server (Admin)** | Shop backend, Telegram bot, Discord bot | `App Secret` (`uas_...`), API-tokens | `/api/v1/developer/*`, `/api/v1/seller/*`, `/api/v1/admin/*` |
 
 > [!CAUTION]
-> **Главное правило безопасности (Zero-Client-Secrets):**
-> **НИКОГДА** не зашивайте `App Secret` (`uas_...`) или приватные ключи в клиентские `.exe`, `.dll`, `.py`, `.lua` файлы! 
-> Клиентские SDK работают **исключительно с публичными данными** (`AppId` + `Ключ пользователя` + `HWID`). Сервер сам верифицирует лицензию и возвращает статус, срок действия и список разрешённых фич (Entitlements).
+> **The main security rule (Zero-Client-Secrets):**
+> **NEVER** embed `App Secret` (`uas_...`) or private keys in client `.exe`, `.dll`, `.py`, `.lua` files! 
+> Client SDKs work **exclusively with public data** (`AppId` + `The user's key` + `HWID`). The server verifies the licence itself and returns the status, expiry, and list of allowed features (Entitlements).
 
 ---
 
-## 2. Интеграция C++ (Header-Only `UnoAuth.hpp`)
+## 2. C++ integration (Header-Only `UnoAuth.hpp`)
 
-* **Расположение в репозитории:** [`sdk/UnoAuth.hpp`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/UnoAuth.hpp)
-* **Совместимость:** Windows 10 / 11 (MSVC, MinGW, Clang), C++17 и выше.
-* **Зависимости:** Не требует сторонних библиотек. Использует только стандартный Win32 API (`winhttp.lib`, `bcrypt.lib`/CryptoAPI).
+* **Repository location:** [`sdk/UnoAuth.hpp`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/UnoAuth.hpp)
+* **Compatibility:** Windows 10 / 11 (MSVC, MinGW, Clang), C++17 and above.
+* **Dependencies:** No third-party libraries required. Uses only the standard Win32 API (`winhttp.lib`, `bcrypt.lib`/CryptoAPI).
 
-### 2.1. Возможности C++ SDK
-* Автоматическая генерация надежного аппаратного HWID (`MachineGuid` + `VolumeSerialNumber` + `ComputerName` + `SHA-256`).
-* Встроенный антиотладочный щит **UnoShield** (`IsDebuggerPresent`, `CheckRemoteDebuggerPresent`, проверка PEB `BeingDebugged`, флаги кучи `NtGlobalFlag`).
-* Активация лицензий через защищённый HTTPS (`WinHTTP`).
-* Проверка прав и тарифных фич (`HasEntitlement("aimbot")`).
-* Автоматическая проверка обновлений приложения (`CheckUpdate`).
+### 2.1. C++ SDK features
+* Automatic generation of a reliable hardware HWID (`MachineGuid` + `VolumeSerialNumber` + `ComputerName` + `SHA-256`).
+* Built-in anti-debug shield **UnoShield** (`IsDebuggerPresent`, `CheckRemoteDebuggerPresent`, PEB check `BeingDebugged`, heap flags `NtGlobalFlag`).
+* Licence activation over secure HTTPS (`WinHTTP`).
+* Entitlement and plan feature checks (`HasEntitlement("aimbot")`).
+* Automatic application update check (`CheckUpdate`).
 
-### 2.2. Готовый пример интеграции C++
+### 2.2. Ready C++ integration example
 
 ```cpp
 #include <iostream>
 #include <string>
 #include "sdk/UnoAuth.hpp"
 
-// Линковка WinHTTP (если не указано в свойствах проекта)
+// WinHTTP linking (if not specified in the project properties)
 #pragma comment(lib, "winhttp.lib")
 
 int main() {
-    // 1. Инициализация (передаем App ID вашего приложения из панели unoauth.su)
+    // 1. Initialisation (pass the App ID of your application from the unoauth.su panel)
     UnoAuthSDK::UnoAuth auth("my_cool_app", L"unoauth.su", 443, true);
 
-    std::cout << "[UnoAuth] Ваш HWID: " << auth.getHWID() << std::endl;
+    std::cout << "[UnoAuth] Your HWID: " << auth.getHWID() << std::endl;
 
-    // 2. Проверка на наличие отладчиков (Cheat Engine, x64dbg, IDA Pro)
+    // 2. Debugger check (Cheat Engine, x64dbg, IDA Pro)
     if (UnoAuthSDK::UnoAuth::CheckDebuggerPresent()) {
-        std::cerr << "[ОШИБКА] Обнаружен отладчик! Завершение процесса." << std::endl;
+        std::cerr << "[ERROR] Debugger detected! Terminating the process." << std::endl;
         return 1;
     }
 
-    // 3. Запрос ключа у пользователя
-    std::cout << "Введите лицензионный ключ: ";
+    // 3. Request the key from the user
+    std::cout << "Enter the licence key: ";
     std::string key;
     std::cin >> key;
 
-    // 4. Активация лицензии и привязка к HWID
-    std::cout << "Авторизация на сервере unoauth.su..." << std::endl;
+    // 4. Licence activation and HWID binding
+    std::cout << "Authorising on the unoauth.su server..." << std::endl;
     if (!auth.Login(key)) {
-        std::cerr << "[ОШИБКА] Не удалось войти: " << auth.getLastError() << std::endl;
+        std::cerr << "[ERROR] Sign-in failed: " << auth.getLastError() << std::endl;
         system("pause");
         return 1;
     }
 
-    // 5. Успешный вход — получение данных лицензии
+    // 5. Successful sign-in — retrieving licence data
     const auto& lic = auth.getLicenseInfo();
     std::cout << "========================================" << std::endl;
-    std::cout << " Успешный вход в приложение: " << lic.appName << std::endl;
-    std::cout << " Тарифный план: " << lic.plan << std::endl;
-    std::cout << " Действителен до: " << lic.expiresAt << std::endl;
+    std::cout << " Signed in to the application successfully: " << lic.appName << std::endl;
+    std::cout << " Plan: " << lic.plan << std::endl;
+    std::cout << " Valid until: " << lic.expiresAt << std::endl;
     std::cout << "========================================" << std::endl;
 
-    // 6. Проверка доступа к отдельным функциям (Entitlements / Фичи)
+    // 6. Checking access to individual features (Entitlements / Features)
     if (auth.HasEntitlement("vip_features")) {
-        std::cout << "[+] VIP функции разблокированы!" << std::endl;
+        std::cout << "[+] VIP features unlocked!" << std::endl;
     } else {
-        std::cout << "[-] VIP функции недоступны для вашего тарифа." << std::endl;
+        std::cout << "[-] VIP features are unavailable on your plan." << std::endl;
     }
 
-    // 7. Проверка обновлений (Auto-Updater)
+    // 7. Update check (Auto-Updater)
     UnoAuthSDK::UpdateInfo update;
     if (auth.CheckUpdate("1.0.0", "stable", update)) {
         if (update.updateAvailable) {
-            std::cout << "[!] Доступно обновление до версии " << update.latestVersion << std::endl;
-            std::cout << "    Ссылка: " << update.downloadUrl << std::endl;
+            std::cout << "[!] An update to version " << update.latestVersion << std::endl;
+            std::cout << "    Link: " << update.downloadUrl << std::endl;
             if (update.isMandatory) {
-                std::cout << "[!] Обновление обязательно. Пожалуйста, обновитесь!" << std::endl;
+                std::cout << "[!] The update is mandatory. Please update!" << std::endl;
                 system("pause");
                 return 0;
             }
         }
     }
 
-    std::cout << "\nЗапуск основного функционала программы..." << std::endl;
-    // [Основной код вашего приложения]
+    std::cout << "\nStarting the main functionality of the program..." << std::endl;
+    // [Your application's main code]
     system("pause");
     return 0;
 }
@@ -115,67 +115,67 @@ int main() {
 
 ---
 
-## 3. Интеграция Python
+## 3. Python integration
 
-* **Расположение в репозитории:** [`sdk/license_sdk.py`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/license_sdk.py)
-* **Зависимости:** `pip install requests cryptography`
+* **Repository location:** [`sdk/license_sdk.py`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/license_sdk.py)
+* **Dependencies:** `pip install requests cryptography`
 
-В Python поддерживается два варианта интеграции:
-1. **Защищенный криптографический клиент (`UnoAuthLicenseSDK`)** — использует эфемерные ключи RSA-2048, Challenge-Response рукопожатие, шифрование AES-256-GCM и защиту от подделки запросов (TamperingDetectedError).
-2. **Простой легковесный REST-клиент** — стандартный HTTPS запрос.
+Python supports two integration options:
+1. **Secure cryptographic client (`UnoAuthLicenseSDK`)** — uses ephemeral RSA-2048 keys, a Challenge-Response handshake, AES-256-GCM encryption, and request tamper protection (TamperingDetectedError).
+2. **Simple lightweight REST client** — standard HTTPS request.
 
-### 3.1. Защищенный клиент с шифрованием (`UnoAuthLicenseSDK`)
+### 3.1. Secure client with encryption (`UnoAuthLicenseSDK`)
 
 ```python
 import sys
 from sdk.license_sdk import UnoAuthLicenseSDK, LicenseError, TamperingDetectedError
 
 def main():
-    # 1. Инициализация SDK с вашим App ID
+    # 1. Initialise the SDK with your App ID
     sdk = UnoAuthLicenseSDK(
         app_id="app-4a363011",
         server_url="https://unoauth.su",
         verify_tls=True
     )
 
-    # 2. Получение аппаратного HWID машины
+    # 2. Get the machine's hardware HWID
     hwid = sdk.get_hwid()
-    print(f"[*] Локальный HWID: {hwid}")
+    print(f"[*] Local HWID: {hwid}")
 
-    # 3. Ввод ключа
-    license_key = input("Введите лицензионный ключ: ").strip()
+    # 3. Key input
+    license_key = input("Enter the licence key: ").strip()
 
     try:
-        # 4. Активация с криптографическим подтверждением
-        print("[*] Проверка лицензии...")
+        # 4. Activation with cryptographic confirmation
+        print("[*] Checking the licence...")
         data = sdk.activate_license(license_key=license_key, hwid=hwid)
         
         print("=" * 40)
-        print(f"[+] Лицензия подтверждена! Добро пожаловать, {data.get('appName')}")
-        print(f"[+] Тариф: {data.get('plan')}")
-        print(f"[+] Окончание: {data.get('expiresAt')}")
+        print(f"[+] Licence confirmed! Welcome, {data.get('appName')}")
+        print(f"[+] Plan: {data.get('plan')}")
+        print(f"[+] Expiry: {data.get('expiresAt')}")
         print("=" * 40)
 
-        # 5. Проверка прав (Entitlements)
+        # 5. Entitlement check (Entitlements)
         entitlements = data.get("entitlements", [])
         if "premium" in entitlements:
-            print("[+] Премиум режим активирован")
+            print("[+] Premium mode activated")
 
     except TamperingDetectedError as e:
-        print(f"[КРИТИЧЕСКАЯ ОШИБКА] Обнаружена попытка подделки ответов сервера: {e}")
+        print(f"[CRITICAL ERROR] Server response tampering detected: {e}")
         sys.exit(1)
     except LicenseError as e:
-        print(f"[-] Ошибка лицензии: {e}")
+        print(f"[-] Licence error: {e}")
         sys.exit(1)
     except Exception as e:
-        print(f"[-] Ошибка подключения: {e}")
+        print(f"[-] Connection error: {e}")
         sys.exit(1)
 
 if __name__ == "__main__":
     main()
 ```
 
-### 3.2. Легковесный вариант (через чистый `requests`)
+### 3.2. Lightweight option (via plain `requests`)
 
 ```python
 import requests
@@ -199,21 +199,21 @@ def login_unoauth(app_id, license_key):
     )
     data = resp.json()
     if data.get("valid"):
-        print(f"Успешный вход! План: {data.get('plan')}")
+        print(f"Signed in successfully! Plan: {data.get('plan')}")
         return True, data
     else:
-        print(f"Ошибка: {data.get('error', 'Неверный ключ')}")
+        print(f"Error: {data.get('error', 'Invalid key')}")
         return False, None
 ```
 
 ---
 
-## 4. Интеграция C# / .NET
+## 4. Integration for C# / .NET
 
-* **Расположение в репозитории:** [`sdk/UnoAuth.cs`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/UnoAuth.cs)
-* **Совместимость:** .NET Framework 4.6.1+, .NET Standard 2.0, .NET 6/7/8/9 (WPF, WinForms, Console, Unity).
+* **Repository location:** [`sdk/UnoAuth.cs`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/UnoAuth.cs)
+* **Compatibility:** .NET Framework 4.6.1+, .NET Standard 2.0, .NET 6/7/8/9 (WPF, WinForms, Console, Unity).
 
-### 4.1. Готовый пример C# (.NET)
+### 4.1. Ready C example# (.NET)
 
 ```csharp
 using System;
@@ -224,143 +224,143 @@ class Program
 {
     static async Task Main(string[] args)
     {
-        // 1. Создание экземпляра клиента
+        // 1. Creating a client instance
         var auth = new UnoAuth("my_cool_app", "https://unoauth.su");
 
-        Console.WriteLine($"[UnoAuth] HWID устройства: {auth.HWID}");
+        Console.WriteLine($"[UnoAuth] HWID device: {auth.HWID}");
 
-        // 2. Проверка на запущенный отладчик (Anti-Debug)
+        // 2. Debugger check (Anti-Debug)
         if (UnoAuth.IsDebuggerAttached())
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("[UnoShield] Обнаружен отладчик. Завершение работы.");
+            Console.WriteLine("[UnoShield] Debugger detected. Shutting down.");
             return;
         }
 
-        // 3. Запрос ключа
-        Console.Write("Введите ваш ключ лицензии: ");
+        // 3. Request the key
+        Console.Write("Enter your licence key: ");
         string key = Console.ReadLine()?.Trim();
 
-        // 4. Асинхронная валидация ключа
-        Console.WriteLine("Проверка лицензии на unoauth.su...");
+        // 4. Asynchronous key validation
+        Console.WriteLine("Checking the licence on unoauth.su...");
         bool success = await auth.LoginAsync(key);
 
         if (!success)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"[Ошибка] {auth.LastError}");
+            Console.WriteLine($"[ERROR] {auth.LastError}");
             Console.ReadKey();
             return;
         }
 
-        // 5. Успешная активация
+        // 5. Successful activation
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine("========================================");
-        Console.WriteLine($"Авторизовано! Программа: {auth.License.AppName}");
-        Console.WriteLine($"Тариф: {auth.License.Plan}");
-        Console.WriteLine($"Срок действия: {auth.License.ExpiresAt}");
+        Console.WriteLine($"Authorised! Program: {auth.License.AppName}");
+        Console.WriteLine($"Plan: {auth.License.Plan}");
+        Console.WriteLine($"Expiry: {auth.License.ExpiresAt}");
         Console.WriteLine("========================================");
         Console.ResetColor();
 
-        // 6. Проверка фич (Entitlements)
+        // 6. Feature check (Entitlements)
         if (auth.HasEntitlement("aimbot"))
         {
-            Console.WriteLine("[+] Модуль Aimbot активен");
+            Console.WriteLine("[+] Aimbot module active");
         }
 
-        // 7. Проверка авто-обновления
+        // 7. Auto-update check
         var update = await auth.CheckUpdateAsync("1.0.0", "stable");
         if (update != null && update.UpdateAvailable)
         {
-            Console.WriteLine($"[!] Доступна новая версия: {update.LatestVersion}");
-            Console.WriteLine($"    Скачать: {update.DownloadUrl}");
+            Console.WriteLine($"[!] New version available: {update.LatestVersion}");
+            Console.WriteLine($"    Download: {update.DownloadUrl}");
         }
 
-        Console.WriteLine("\nОсновной поток приложения запущен...");
+        Console.WriteLine("\nApplication main thread started...");
         Console.ReadKey();
     }
 }
 ```
 
-### 4.2. Готовый визуальный лоадер (C# WPF Desktop Hub)
+### 4.2. Ready-made visual loader (C# WPF Desktop Hub)
 
-В папке [`loader/`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/loader) доступен готовый шаблон десктопного лоадера с безрамочным Cyberpunk-интерфейсом:
-* **Экран входа и активации:** ввод ключа, авто-логин, ссылки на покупку и Discord.
-* **Каталог софта:** карточки игр со статусами `UNDETECTED`, описанием и списком фич.
-* **Встроенный инжектор:** поиск процесса (`cs2.exe`, `RustClient.exe`), внедрение DLL или запуск EXE.
-* **UnoShield:** фоновое сканирование черного списка процессов (`x64dbg`, `cheatengine`, `ida64`, `dnspy` и др.).
-* **Сборка одной командой:** `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ./publish` (получается `.exe` файл размером ~250 КБ).
+In the folder [`loader/`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/loader) a ready desktop loader template with a frameless Cyberpunk interface is available:
+* **Sign-in and activation screen:** key input, auto-login, purchase and Discord links.
+* **Software catalogue:** game cards with statuses `UNDETECTED`, description, and feature list.
+* **Built-in injector:** process search (`cs2.exe`, `RustClient.exe`), DLL injection or EXE launch.
+* **UnoShield:** background process blacklist scanning (`x64dbg`, `cheatengine`, `ida64`, `dnspy` etc.).
+* **Single-command build:** `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ./publish` (you get `.exe` a file sized ~250 KB).
 
 ---
 
-## 5. Интеграция Lua / Roblox
+## 5. Lua integration / Roblox
 
-* **Расположение в репозитории:** [`sdk/UnoAuth.lua`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/UnoAuth.lua)
-* **URL удаленной загрузки:** `https://unoauth.su/api/v1/roblox/sdk.lua`
-* **Поддерживаемые исполнители (Executors):** Solara, Wave, Delta, KRNL, Fluxus, Arceus X, Codex, Synapse Z и др.
+* **Repository location:** [`sdk/UnoAuth.lua`](file:///c:/Users/MISHA%20LITVIN/Documents/GitHub/auth/sdk/UnoAuth.lua)
+* **URL remote loading:** `https://unoauth.su/api/v1/roblox/sdk.lua`
+* **Supported executors:** Solara, Wave, Delta, KRNL, Fluxus, Arceus X, Codex, Synapse Z etc.
 
-### 5.1. Возможности Roblox SDK
-* Автоматический сбор аппаратного HWID исполнителя (поддерживает функции `gethwid()`, `syn.get_hwid`, `fluxus.get_hwid`, `RbxAnalyticsService`).
-* Готовый встроенный тёмный UI-диалог ввода ключа (`auth:PromptKey`) с проверкой ошибок и анимацией загрузки.
-* Функция **AutoLogin**: автоматическое сохранение ключа в файл (`app-4a363011_key.txt`) и мгновенный вход при повторном запуске скрипта без показа диалоговых окон.
-* Защитный шлюз: функционал скрипта запускается только внутри коллбэка подтверждения `onApproved`.
-* Кнопка «Скопировать ссылку на покупку ключа» прямо в окне ввода.
+### 5.1. Roblox SDK features
+* Automatic collection of the executor's hardware HWID (supports the functions `gethwid()`, `syn.get_hwid`, `fluxus.get_hwid`, `RbxAnalyticsService`).
+* Ready built-in dark key input UI dialog (`auth:PromptKey`) with error checking and loading animation.
+* Function **AutoLogin**: automatic key saving to a file (`app-4a363011_key.txt`) and instant sign-in on the next script run without showing dialogs.
+* Protection gate: the script's functionality only runs inside the confirmation callback `onApproved`.
+* “Copy the key purchase link” button right in the input window.
 
-### 5.2. Готовый пример скрипта для Roblox (Loader Pattern)
+### 5.2. Ready Roblox script example (Loader Pattern)
 
 ```lua
 -- ============================================================================
--- Загрузчик скрипта с защитой UnoAuth (Loader Gate)
+-- Script loader with UnoAuth protection (Loader Gate)
 -- ============================================================================
 
--- 1. Загрузка SDK UnoAuth через HttpGet
+-- 1. Loading the UnoAuth SDK via HttpGet
 local UnoAuth = loadstring(game:HttpGet("https://unoauth.su/api/v1/roblox/sdk.lua"))()
 
--- 2. Создание клиента с вашим App ID
+-- 2. Creating a client with your App ID
 local auth = UnoAuth.new({
     AppId = "app-4a363011",
     ServerUrl = "https://unoauth.su",
     AppName = "My Roblox Hub"
 })
 
--- 3. Авторизация (авто-вход по сохраненному ключу или окно ввода)
+-- 3. Authorisation (auto sign-in with the saved key or the input window)
 auth:PromptKey({
     Title = "My Roblox Hub",
-    AutoLogin = true,                -- Автоматический вход без показа окон, если ключ уже сохранён
-    GetKeyUrl = "https://unoauth.su" -- Ссылка, которая скопируется при нажатии "Получить ключ"
+    AutoLogin = true,                -- Automatic sign-in without showing windows if the key is already saved
+    GetKeyUrl = "https://unoauth.su" -- The link copied when pressing “Get key”
 }, function(licenseData)
     -- ========================================================================
-    -- АВТОРИЗАЦИЯ УСПЕШНА: ЗДЕСЬ ЗАПУСКАЕТСЯ ВЕСЬ ОСНОВНОЙ КОД ВАШЕГО ХАБА
+    -- AUTHORISATION SUCCESSFUL: THIS IS WHERE ALL THE MAIN CODE OF YOUR HUB RUNS
     -- ========================================================================
     
-    auth:Notify("UnoAuth Protected", "Доступ открыт! Тариф: " .. auth:GetPlan(), 4)
+    auth:Notify("UnoAuth Protected", "Access granted! Plan: " .. auth:GetPlan(), 4)
 
-    print("[+] Лицензия действительна до:", auth.ExpiresAt)
-    print("[+] Осталось дней:", auth:GetDaysLeft())
+    print("[+] Licence valid until:", auth.ExpiresAt)
+    print("[+] Days left:", auth:GetDaysLeft())
 
-    -- Пример проверки прав на фичу
+    -- Feature entitlement check example
     if auth:HasEntitlement("esp") then
-        print("[+] Модуль ESP разблокирован для данного ключа")
+        print("[+] ESP module unlocked for this key")
     end
 
-    -- Загрузка вашего UI интерфейса (например, Luna, Rayfield, Fluent, Orion)
-    -- [Код интерфейса чита / хаба]
+    -- Loading your UI (e.g. Luna, Rayfield, Fluent, Orion)
+    -- [Cheat interface code / hub]
 
 end, function(deniedReason)
-    -- Действие при отказе / неверном ключе / закрытии окна
-    game.Players.LocalPlayer:Kick("Доступ запрещен: " .. tostring(deniedReason or "Неверный ключ лицензии"))
+    -- Action on refusal / invalid key / window close
+    game.Players.LocalPlayer:Kick("Access denied: " .. tostring(deniedReason or "Invalid licence key"))
 end)
 ```
 
 ---
 
-## 6. Прямой REST API / Node.js / cURL
+## 6. Direct REST API / Node.js / cURL
 
-Если вы пишете софт на Go, Rust, Java, PHP или чистом Node.js, используйте прямые HTTP эндпоинты UnoAuth.
+If you write software in Go, Rust, Java, PHP, or plain Node.js, use the direct UnoAuth HTTP endpoints.
 
-### 6.1. Активация лицензии десктопного софта (`/api/v1/license/activate`)
+### 6.1. Desktop software licence activation (`/api/v1/license/activate`)
 
-**Запрос:**
+**Request:**
 ```http
 POST /api/v1/license/activate HTTP/1.1
 Host: unoauth.su
@@ -373,7 +373,7 @@ Content-Type: application/json
 }
 ```
 
-**Ответ при успехе (HTTP 200):**
+**Success response (HTTP 200):**
 ```json
 {
   "valid": true,
@@ -385,17 +385,17 @@ Content-Type: application/json
 }
 ```
 
-**Ответ при ошибке (HTTP 400 / 403):**
+**Error response (HTTP 400 / 403):**
 ```json
 {
   "valid": false,
-  "error": "Лицензионный ключ привязан к другому устройству (HWID Mismatch)"
+  "error": "The licence key is bound to another device (HWID Mismatch)"
 }
 ```
 
-### 6.2. Активация лицензии Roblox (`/api/v1/roblox/activate`)
+### 6.2. Roblox licence activation (`/api/v1/roblox/activate`)
 
-**Запрос:**
+**Request:**
 ```http
 POST /api/v1/roblox/activate HTTP/1.1
 Host: unoauth.su
@@ -411,15 +411,15 @@ Content-Type: application/json
 }
 ```
 
-### 6.3. Проверка авто-обновлений (`/api/v1/update/check`)
+### 6.3. Auto-update check (`/api/v1/update/check`)
 
-**Запрос:**
+**Request:**
 ```http
 GET /api/v1/update/check?app_id=app-4a363011&current_version=1.0.0&channel=stable HTTP/1.1
 Host: unoauth.su
 ```
 
-**Ответ:**
+**Response:**
 ```json
 {
   "update_available": true,
@@ -428,11 +428,11 @@ Host: unoauth.su
   "download_url": "https://unoauth.su/api/v1/releases/download?release_id=rel_123",
   "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "file_size": "15420120",
-  "notes": "Добавлены новые функции и улучшена оптимизация"
+  "notes": "New features added and optimisation improved"
 }
 ```
 
-### 6.4. Пример на Node.js (fetch)
+### 6.4. Node.js example (fetch)
 
 ```javascript
 async function verifyLicense(appId, licenseKey, hwid) {
@@ -448,7 +448,7 @@ async function verifyLicense(appId, licenseKey, hwid) {
 
     const result = await response.json();
     if (!result.valid) {
-        throw new Error(result.error || "Недействительная лицензия");
+        throw new Error(result.error || "Invalid licence");
     }
 
     return result;
@@ -457,10 +457,10 @@ async function verifyLicense(appId, licenseKey, hwid) {
 
 ---
 
-## 7. Чек-лист проверки перед релизом
+## 7. Pre-release checklist
 
-1. [ ] **Проверен App ID:** Убедитесь, что в коде указан правильный `appSlug` / `AppId` из панели управления `unoauth.su`.
-2. [ ] **Никаких секретов в коде:** Убедитесь, что строка `uas_...` отсутствует в исходниках и бинарниках.
-3. [ ] **Включена защита от отладчиков:** В C++ и C# проектах вызывайте проверку `CheckDebuggerPresent()` / `IsDebuggerAttached()`.
-4. [ ] **Обфускация клиентского кода:** Для защиты от вскрытия накройте скомпилированный `.exe` / `.dll` протектором (VMProtect, Themida) или обфусцируйте Python/Lua скрипты перед публикацией.
-5. [ ] **Обработка разрыва сети:** Предусмотрите показ понятного сообщения пользователю, если у него отсутствует интернет-соединение с `unoauth.su`.
+1. [ ] **App ID verified:** Make sure the correct `appSlug` / `AppId` from the control panel is specified in the code `unoauth.su`.
+2. [ ] **No secrets in the code:** Make sure the string `uas_...` is absent from the sources and binaries.
+3. [ ] **Debugger protection enabled:** In C++ and C# projects, call the check `CheckDebuggerPresent()` / `IsDebuggerAttached()`.
+4. [ ] **Client code obfuscation:** To protect against cracking, cover the compiled `.exe` / `.dll` with a protector (VMProtect, Themida) or obfuscate Python/Lua scripts before publishing.
+5. [ ] **Network loss handling:** Provide a clear message to the user if they have no internet connection with `unoauth.su`.

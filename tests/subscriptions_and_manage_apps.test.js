@@ -64,12 +64,12 @@ describe('Subscriptions and Manage Applications Tests', () => {
     // Conflict on duplicate name
     assert.throws(() => {
       sqlOps.createAppSubscription(testAppId, { name: 'vip tier', level: 3 }, testUserId, 'developer');
-    }, /уже существует/);
+    }, /already exists/);
 
     // Conflict on duplicate level
     assert.throws(() => {
       sqlOps.createAppSubscription(testAppId, { name: 'Diamond Tier', level: 2 }, testUserId, 'developer');
-    }, /уже существует/);
+    }, /already exists/);
   });
 
   test('3. Toggle & Update Subscription status and metadata', () => {
@@ -110,7 +110,7 @@ describe('Subscriptions and Manage Applications Tests', () => {
     // Attempt to delete last subscription -> throws error
     assert.throws(() => {
       sqlOps.deleteAppSubscription(testAppId, defaultSub.id, testUserId, 'developer');
-    }, /Нельзя удалить последнюю подписку/);
+    }, /Cannot delete the last subscription/);
   });
 
   test('5. Application Lifecycle: pause, resume, rename, and update description', () => {

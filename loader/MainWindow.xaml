@@ -237,7 +237,7 @@
                     <!-- Telemetry Pulse -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Ellipse Width="5" Height="5" Fill="{StaticResource StatusGreen}" Margin="0,0,6,0"/>
-                        <TextBlock Text="СЕРВЕР ДОСТУПЕН" FontFamily="{StaticResource UiFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextMedium}"/>
+                        <TextBlock Text="SERVER REACHABLE" FontFamily="{StaticResource UiFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextMedium}"/>
                     </StackPanel>
 
                     <!-- Controls (Minimize / Close) -->
@@ -275,7 +275,7 @@
                             <StackPanel>
                                 <!-- Eyebrow Tag -->
                                 <Border Background="#101217" BorderBrush="#1C1F27" BorderThickness="1" CornerRadius="3" Padding="6,2" HorizontalAlignment="Left" Margin="0,0,0,10">
-                                    <TextBlock Text="АВТОРИЗАЦИЯ ЛИЦЕНЗИИ" FontFamily="{StaticResource UiFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextLowContrast}"/>
+                                    <TextBlock Text="LICENCE AUTHORISATION" FontFamily="{StaticResource UiFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextLowContrast}"/>
                                 </Border>
 
                                 <!-- Heading in Crovas Font -->
@@ -288,14 +288,14 @@
                                            Margin="0,0,0,2"/>
 
                                 <TextBlock x:Name="TxtLoginSubtitle" 
-                                           Text="Введите лицензионный ключ для синхронизации с сервером" 
+                                           Text="Enter your licence key to sync with the server" 
                                            FontFamily="{StaticResource UiFont}" 
                                            FontSize="11" 
                                            Foreground="{StaticResource TextMedium}" 
                                            Margin="0,0,0,20"/>
 
                                 <!-- Key Input Section -->
-                                <TextBlock Text="КЛЮЧ ДОСТУПА" FontFamily="{StaticResource MonoFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextLowContrast}" Margin="0,0,0,5"/>
+                                <TextBlock Text="ACCESS KEY" FontFamily="{StaticResource MonoFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextLowContrast}" Margin="0,0,0,5"/>
                                 <Grid Margin="0,0,0,12">
                                     <TextBox x:Name="TxtLicenseKey" 
                                              Height="38" 
@@ -303,7 +303,7 @@
                                              KeyDown="TxtLicenseKey_KeyDown"/>
                                     
                                     <Button Style="{StaticResource SecondaryButtonStyle}" 
-                                            Content="Вставить" 
+                                            Content="Paste" 
                                             Width="58" Height="26" 
                                             HorizontalAlignment="Right" 
                                             Margin="0,0,6,0" 
@@ -312,7 +312,7 @@
 
                                 <!-- Remember Key Toggle -->
                                 <CheckBox x:Name="ChkRememberKey" 
-                                          Content="Запомнить ключ на этом устройстве" 
+                                          Content="Remember the key on this device" 
                                           FontFamily="{StaticResource UiFont}"
                                           IsChecked="True" 
                                           FontSize="11" 
@@ -323,7 +323,7 @@
                                 <Button x:Name="BtnLogin" 
                                         Style="{StaticResource PrimaryButtonStyle}" 
                                         Height="40" 
-                                        Content="ВОЙТИ" 
+                                        Content="SIGN IN" 
                                         FontSize="12"
                                         Click="BtnLogin_Click" 
                                         Margin="0,0,0,10"/>
@@ -342,9 +342,9 @@
                                 <!-- Minimal Action Tabs -->
                                 <Border BorderBrush="{StaticResource HairlineBorder}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,12,0,0">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Купить ключ" Padding="10,4" Margin="0,0,6,0" Click="BtnBuyKey_Click"/>
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Buy a key" Padding="10,4" Margin="0,0,6,0" Click="BtnBuyKey_Click"/>
                                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="Discord" Padding="10,4" Margin="0,0,6,0" Click="BtnDiscord_Click"/>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Сброс HWID" Padding="10,4" Click="BtnResetHwid_Click"/>
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Reset HWID" Padding="10,4" Click="BtnResetHwid_Click"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -378,20 +378,20 @@
                                         <Border x:Name="BadgePlan" Background="{StaticResource StatusGreenBg}" BorderBrush="{StaticResource StatusGreenBorder}" BorderThickness="1" CornerRadius="3" Padding="5,1" Margin="0,0,8,0">
                                             <TextBlock x:Name="TxtDashPlan" Text="LIFETIME VIP" FontFamily="{StaticResource MonoFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource StatusGreen}"/>
                                         </Border>
-                                        <TextBlock x:Name="TxtDashExpires" Text="Осталось: Бессрочно" FontFamily="{StaticResource UiFont}" FontSize="11" Foreground="{StaticResource TextMedium}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtDashExpires" Text="Remaining: Unlimited" FontFamily="{StaticResource UiFont}" FontSize="11" Foreground="{StaticResource TextMedium}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Ключ: " FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource TextLowContrast}"/>
+                                        <TextBlock Text="Key: " FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource TextLowContrast}"/>
                                         <TextBlock x:Name="TxtDashKeyMasked" Text="UNO-****-****-9921" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource TextMedium}" Margin="0,0,12,0"/>
                                         <TextBlock Text="HWID: " FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource TextLowContrast}"/>
-                                        <TextBlock Text="Привязан" FontFamily="{StaticResource UiFont}" FontSize="10" Foreground="{StaticResource StatusGreen}"/>
+                                        <TextBlock Text="Bound" FontFamily="{StaticResource UiFont}" FontSize="10" Foreground="{StaticResource StatusGreen}"/>
                                     </StackPanel>
                                 </StackPanel>
 
                                 <!-- Actions -->
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Style="{StaticResource SecondaryButtonStyle}" Content="Discord" Padding="10,5" Margin="0,0,6,0" Click="BtnDiscord_Click"/>
-                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="Выйти" Padding="10,5" Click="BtnLogout_Click"/>
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="Sign out" Padding="10,5" Click="BtnLogout_Click"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -406,7 +406,7 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Text="МОДУЛИ И ПРОДУКТЫ" FontFamily="{StaticResource MonoFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextLowContrast}" Margin="0,0,0,8"/>
+                                <TextBlock Grid.Row="0" Text="MODULES AND PRODUCTS" FontFamily="{StaticResource MonoFont}" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextLowContrast}" Margin="0,0,0,8"/>
 
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                     <StackPanel x:Name="PanelProductsList">
@@ -426,7 +426,7 @@
                             </Grid.RowDefinitions>
 
                             <Grid Grid.Row="0" Margin="0,0,0,4">
-                                <TextBlock x:Name="TxtInjectStatus" Text="Готов к работе. Выберите продукт и нажмите «Запустить»." FontFamily="{StaticResource UiFont}" FontSize="11" Foreground="{StaticResource TextMedium}"/>
+                                <TextBlock x:Name="TxtInjectStatus" Text="Ready. Select a product and press &quot;Launch&quot;." FontFamily="{StaticResource UiFont}" FontSize="11" Foreground="{StaticResource TextMedium}"/>
                                 <TextBlock x:Name="TxtInjectPercent" Text="0%" FontFamily="{StaticResource MonoFont}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMedium}" HorizontalAlignment="Right"/>
                             </Grid>
 
@@ -450,7 +450,7 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="UnoShield v2.4" FontFamily="{StaticResource MonoFont}" FontSize="9" Foreground="{StaticResource TextLowContrast}" Margin="0,0,8,0"/>
                         <TextBlock Text="•" FontSize="9" Foreground="#2A2E38" Margin="0,0,8,0"/>
-                        <TextBlock x:Name="TxtBottomHWID" Text="HWID: Загрузка..." FontFamily="{StaticResource MonoFont}" FontSize="9" Foreground="{StaticResource TextLowContrast}"/>
+                        <TextBlock x:Name="TxtBottomHWID" Text="HWID: Loading..." FontFamily="{StaticResource MonoFont}" FontSize="9" Foreground="{StaticResource TextLowContrast}"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

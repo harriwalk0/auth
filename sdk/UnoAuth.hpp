@@ -160,13 +160,13 @@ private:
     bool HttpRequest(const std::wstring& method, const std::wstring& path, const std::string& jsonBody, std::string& outResponse) {
         HINTERNET hSession = WinHttpOpen(L"UnoAuth-Native-Cpp/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
         if (!hSession) {
-            m_lastError = "Не удалось инициализировать WinHttp";
+            m_lastError = "Failed to initialise WinHttp";
             return false;
         }
 
         HINTERNET hConnect = WinHttpConnect(hSession, m_serverHost.c_str(), (INTERNET_PORT)m_serverPort, 0);
         if (!hConnect) {
-            m_lastError = "Ошибка подключения к серверу UnoAuth";
+            m_lastError = "Connection to the UnoAuth server failed";
             WinHttpCloseHandle(hSession);
             return false;
         }
@@ -174,7 +174,7 @@ private:
         DWORD flags = m_useHttps ? WINHTTP_FLAG_SECURE : 0;
         HINTERNET hRequest = WinHttpOpenRequest(hConnect, method.c_str(), path.c_str(), NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, flags);
         if (!hRequest) {
-            m_lastError = "Ошибка создания HTTP запроса";
+            m_lastError = "Failed to create the HTTP request";
             WinHttpCloseHandle(hConnect);
             WinHttpCloseHandle(hSession);
             return false;
@@ -213,7 +213,7 @@ private:
 
             outResponse = respBuffer;
         } else {
-            m_lastError = "Сервер UnoAuth не ответил на сетевой запрос (Error: " + std::to_string(GetLastError()) + ")";
+            m_lastError = "The UnoAuth server did not answer the network request (Error: " + std::to_string(GetLastError()) + ")";
         }
 
         WinHttpCloseHandle(hRequest);
@@ -272,7 +272,7 @@ public:
     // Authenticate / Activate License Key
     bool Login(const std::string& licenseKey) {
         if (CheckDebuggerPresent()) {
-            m_lastError = "[UnoShield] Обнаружен сторонний отладчик в памяти процесса";
+            m_lastError = "[UnoShield] A third-party debugger was detected in the process memory";
             return false;
         }
 
@@ -291,7 +291,7 @@ public:
 
         bool isValid = ExtractJsonBool(response, "valid");
         if (!isValid) {
-            m_lastError = "Лицензионный ключ не прошел проверку";
+            m_lastError = "The licence key failed validation";
             return false;
         }
 
