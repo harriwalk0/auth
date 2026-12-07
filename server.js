@@ -2524,7 +2524,7 @@ const server = http.createServer(async (req, res) => {
       const licId = pathname.split('/')[3];
       const deleted = sqlOps.deleteLicense(licId, currentUser.id, currentUser.role);
       if (!deleted) {
-        return sendJson(res, 404, { error: 'Лицензия не найдена или у вас нет прав на ее удаление' });
+        return sendJson(res, 404, { error: 'License not found or access denied' });
       }
       sqlOps.addAuditLog({
         actorId: currentUser.id,
@@ -2533,7 +2533,7 @@ const server = http.createServer(async (req, res) => {
         targetType: 'license',
         targetId: deleted.license.key,
         action: 'license.deleted',
-        details: `Лицензия ${deleted.license.key} полностью удалена`,
+        details: `License ${deleted.license.key} permanently deleted`,
         ip: clientIp,
         userAgent,
         metadata: { license_id: deleted.license.id, key: deleted.license.key, app_id: deleted.license.app_id }
@@ -3108,7 +3108,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, resultData);
         }
 
-        return sendJson(res, 403, { success: false, error: 'Не удалось зашифровать ответ клиенту', code: 'ENCRYPTION_FAILED' });
+        return sendJson(res, 403, { success: false, error: 'Failed to encrypt client response', code: 'ENCRYPTION_FAILED' });
       } catch (err) {
         sqlOps.addAuditLog({
           actorId: null,
@@ -3210,7 +3210,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, resultData);
         }
 
-        return sendJson(res, 403, { success: false, error: 'Не удалось зашифровать ответ клиенту', code: 'ENCRYPTION_FAILED' });
+        return sendJson(res, 403, { success: false, error: 'Failed to encrypt client response', code: 'ENCRYPTION_FAILED' });
       } catch (err) {
         if (envelopeCheck.isSecure) {
           const errData = { success: false, valid: false, error: err.message };

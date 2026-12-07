@@ -2272,12 +2272,12 @@ const sqlOps = {
 
   activateLicense({ key, hwid, osName = 'Windows', appSlug, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false }) {
     if (!key || !hwid) {
-      throw new Error('Ключ лицензии и HWID обязательны');
+      throw new Error('License key and HWID are required');
     }
 
     const ban = this.checkBlacklist({ hwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[UnoShield Blacklist] Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`);
+      throw new Error(`[UnoShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
@@ -2290,26 +2290,26 @@ const sqlOps = {
     `).get(key.trim());
 
     if (!lic) {
-      throw new Error('Лицензионный ключ не найден');
+      throw new Error('License key not found');
     }
 
     if (lic.status !== 'active') {
-      throw new Error(`Лицензия неактивна (текущий статус: ${lic.status})`);
+      throw new Error(`License is not active (status: ${lic.status})`);
     }
 
     if (lic.expires_at && new Date(lic.expires_at) < new Date()) {
       db.prepare("UPDATE licenses SET status = 'expired' WHERE id = ?").run(lic.id);
-      throw new Error('Срок действия лицензии истек');
+      throw new Error('License has expired');
     }
 
     if (appSlug) {
       if (lic.app_slug !== appSlug && lic.app_id !== appSlug) {
-        throw new Error('Ключ принадлежит другому приложению');
+        throw new Error('License key belongs to a different application');
       }
     } else {
       const appCount = db.prepare('SELECT COUNT(*) as c FROM applications WHERE owner_id = ?').get(lic.app_owner_id).c;
       if (appCount > 1) {
-        throw new Error('Укажите appSlug или appId приложения');
+        throw new Error('Application appSlug or appId is required');
       }
     }
 
@@ -2454,15 +2454,15 @@ const sqlOps = {
   },
 
   verifyLicense({ key, hwid, appSlug = null, ipAddress = '127.0.0.1', country = null, renderer = '', displayRes = '', vmMarkers = '', isVm = false, osName = 'Windows' }) {
-    if (!key) throw new Error('Ключ лицензии обязателен');
+    if (!key) throw new Error('License key is required');
     if (!hwid || typeof hwid !== 'string' || !hwid.trim()) {
-      throw new Error('HWID отпечаток устройства обязателен для проверки лицензии');
+      throw new Error('HWID is required to verify license');
     }
 
     const cleanHwid = hwid.trim();
     const ban = this.checkBlacklist({ hwid: cleanHwid, ip: ipAddress });
     if (ban) {
-      throw new Error(`[UnoShield Blacklist] Доступ заблокирован (${ban.type.toUpperCase()}). Причина: ${ban.reason}`);
+      throw new Error(`[UnoShield Blacklist] Access blocked (${ban.type.toUpperCase()}). Reason: ${ban.reason}`);
     }
 
     const lic = db.prepare(`
@@ -2474,18 +2474,18 @@ const sqlOps = {
       WHERE l.key = ?
     `).get(key.trim());
 
-    if (!lic) throw new Error('Ключ не найден');
-    if (lic.status !== 'active') throw new Error(`Лицензия ${lic.status}`);
-    if (lic.expires_at && new Date(lic.expires_at) < new Date()) throw new Error('Лицензия просрочена');
+    if (!lic) throw new Error('License key not found');
+    if (lic.status !== 'active') throw new Error(`License is ${lic.status}`);
+    if (lic.expires_at && new Date(lic.expires_at) < new Date()) throw new Error('License has expired');
 
     if (appSlug) {
       if (lic.app_slug !== appSlug && lic.app_id !== appSlug) {
-        throw new Error('Ключ принадлежит другому приложению');
+        throw new Error('License key belongs to a different application');
       }
     } else {
       const appCount = db.prepare('SELECT COUNT(*) as c FROM applications WHERE owner_id = ?').get(lic.app_owner_id).c;
       if (appCount > 1) {
-        throw new Error('Укажите appSlug или appId приложения');
+        throw new Error('Application appSlug or appId is required');
       }
     }
 
