@@ -6103,7 +6103,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname.startsWith('/api/')) {
-      return sendJson(res, 404, { error: 'Маршрут API не найден' });
+      return sendJson(res, 404, { error: 'API route not found' });
     }
 
     // Serve uploaded user media (avatars, banners, music) from data/uploads
