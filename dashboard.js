@@ -2705,11 +2705,11 @@ std::thread([&]() {
         const licId = btn.getAttribute('data-id');
         const key = btn.getAttribute('data-key');
         showConfirmDialog(
-          `Отозвать лицензию ${key}?`,
-          `Вы действительно хотите аннулировать лицензию "${key}"? Все привязанные устройства немедленно потеряют доступ к софту.`,
+          `Revoke license ${key}?`,
+          `Are you sure you want to revoke license "${key}"? All bound devices will immediately lose access.`,
           async () => {
             await apiFetch(`/api/licenses/${licId}/revoke`, { method: 'POST' });
-            showToast(`Лицензия ${key} отозвана`, 'error');
+            showToast(`License ${key} revoked`, 'error');
             loadLicensesView();
           }
         );
@@ -2721,11 +2721,11 @@ std::thread([&]() {
         const licId = btn.getAttribute('data-id');
         const key = btn.getAttribute('data-key');
         showConfirmDialog(
-          `Удалить лицензию ${key}?`,
-          `Вы действительно хотите полностью удалить отозванную лицензию "${key}" из базы? Это действие необратимо.`,
+          `Delete license ${key}?`,
+          `Are you sure you want to permanently delete revoked license "${key}"? This cannot be undone.`,
           async () => {
             await apiFetch(`/api/licenses/${licId}`, { method: 'DELETE' });
-            showToast(`Лицензия ${key} удалена`, 'error');
+            showToast(`License ${key} deleted`, 'error');
             loadLicensesView();
           }
         );
@@ -2932,7 +2932,7 @@ std::thread([&]() {
     const app_id = document.getElementById('create-lic-app').value;
     const plan = document.getElementById('create-lic-plan')?.value || 'Developer Pro';
     const durationDays = document.getElementById('create-lic-duration').value;
-    const customer_name = document.getElementById('create-lic-customer').value || 'Новый клиент';
+    const customer_name = document.getElementById('create-lic-customer').value || 'New Customer';
     const max_devices = document.getElementById('create-lic-max-devices').value || 3;
     const prefix = document.getElementById('create-lic-prefix')?.value.trim() || null;
 
@@ -2951,7 +2951,7 @@ std::thread([&]() {
 
       modalCreateLicense?.classList.add('hidden');
       formCreateLicense.reset();
-      showToast(`Ключ ${newLic.key} успешно сгенерирован и сохранен`);
+      showToast(`Key ${newLic.key} generated and saved`);
       loadLicensesView();
       loadDashboardStats();
     } catch (err) {
