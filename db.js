@@ -2197,7 +2197,7 @@ const sqlOps = {
     if (userId && userRole !== 'admin') {
       const app = this.getApplicationById(targetAppId, userId, userRole);
       if (!app) {
-        throw new Error('Приложение не найдено или у вас нет прав на выпуск лицензий для него');
+        throw new Error('Application not found or you do not have permission to issue licenses for it');
       }
     }
 
@@ -2323,11 +2323,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[UnoShield Anti-Spoof] Обнаружен фиктивный или спуфнутый HWID (${hwidCheck.flags.join(', ')}). Активация отклонена.`);
+      throw new Error(`[UnoShield Anti-Spoof] Spoofed or invalid HWID detected (${hwidCheck.flags.join(', ')}). Activation rejected.`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[UnoShield Anti-VM] Запуск на виртуальных машинах запрещен разработчиком (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[UnoShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -2499,11 +2499,11 @@ const sqlOps = {
     });
 
     if (lic.anti_spoof_enforce === 1 && hwidCheck.isSpoofed) {
-      throw new Error(`[UnoShield Anti-Spoof] Обнаружен фиктивный или спуфнутый HWID (${hwidCheck.flags.join(', ')}). Проверка отклонена.`);
+      throw new Error(`[UnoShield Anti-Spoof] Spoofed or invalid HWID detected (${hwidCheck.flags.join(', ')}). Verification rejected.`);
     }
 
     if (lic.anti_vm === 1 && (hwidCheck.isVm || isVm)) {
-      throw new Error(`[UnoShield Anti-VM] Запуск на виртуальных машинах запрещен разработчиком (${hwidCheck.flags.join(', ')}).`);
+      throw new Error(`[UnoShield Anti-VM] Virtual machines are blocked by the developer (${hwidCheck.flags.join(', ')}).`);
     }
 
     // 2. Impossible Travel & Account Sharing Detection
@@ -3819,7 +3819,7 @@ const sqlOps = {
     if (userId && userRole !== 'admin') {
       const app = this.getApplicationById(appId, userId, userRole);
       if (!app) {
-        throw new Error('Приложение не найдено или у вас нет прав на выпуск лицензий для него');
+        throw new Error('Application not found or you do not have permission to issue licenses for it');
       }
     }
     const realApp = db.prepare('SELECT id, name FROM applications WHERE id = ? OR slug = ?').get(appId, appId);
